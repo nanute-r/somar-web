@@ -157,6 +157,7 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
   .pin.av{background:#2f7f80;color:#fff;box-shadow:0 0 0 0 rgba(108,195,193,.7);animation:pulse 2.2s infinite}@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(108,195,193,0)}100%{box-shadow:0 0 0 0 rgba(108,195,193,0)}}
   .pin:hover::after,.pin:focus-visible::after{content:attr(data-t);position:absolute;bottom:115%;white-space:nowrap;background:#fff;color:#1f3138;font:600 13px var(--sans);padding:6px 10px;border-radius:8px}
   .legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;margin:20px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+  .scroll{overflow-x:auto}
   .cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.cmp th,.cmp td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.12);text-align:right;white-space:nowrap}.cmp th:first-child,.cmp td:first-child{text-align:left;white-space:normal}.cmp thead th{font:500 22px var(--serif);color:#fff}
   .strip{margin-top:64px}.strip .rail2{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
   .strip figure{flex:0 0 min(78vw,560px);scroll-snap-align:start;margin:0}.strip img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block}.strip figcaption{font-size:14px;color:var(--mute);margin-top:8px}
@@ -278,6 +279,7 @@ textarea{min-height:110px;resize:vertical}.two{display:grid;grid-template-column
     <label><span lang="es">Mensaje</span><span lang="en">Message</span><textarea id="f-msg"></textarea></label>
     <button class="btn fill" type="submit"><span lang="es">Enviar por WhatsApp</span><span lang="en">Send via WhatsApp</span> →</button>
     <p class="note" id="f-note"><span lang="es">Se abrirá WhatsApp con tu mensaje listo para enviar.</span><span lang="en">WhatsApp will open with your message ready to send.</span></p>
+    <p class="note" id="f-fallback" hidden><span lang="es">Si WhatsApp no se ha abierto, escríbenos al +34 617 44 30 29 o a info@gruposomarproperties.com.</span><span lang="en">If WhatsApp did not open, message us on +34 617 44 30 29 or info@gruposomarproperties.com.</span></p>
   </form>
 </div></section>
 
@@ -312,7 +314,7 @@ footer{background:#152328;color:#a9b5b5;padding:34px max(5vw,18px);font-size:14p
 <script>
 {
 const T=(es,en)=>({es,en});
-let L='es';try{L=localStorage.getItem('somar-lang')||'es'}catch(e){}
+let L='es';try{L=localStorage.getItem('somar-lang')==='en'?'en':'es'}catch(e){}
 const villas=[
  {id:4,img:'r4-000',plot:'680,93',built:'347,64',ter:'121,35',cov:'47,40',park:'94,30',tot:'529,56',bath:'4',pool:'18,73',base:'157,82',
   d:T('La más amplia de las tres: 4 dormitorios y 4 baños. Salón-comedor abierto a la piscina, dormitorio de invitados o despacho en planta baja, suite principal con vestidor y gran terraza, y un sótano de 157,82 m² con luz natural para gimnasio, cine o zona de ocio.','The largest of the three: 4 bedrooms and 4 bathrooms. Living and dining open to the pool, a guest bedroom or office on the ground floor, a master suite with dressing room and large terrace, and a 157.82 m² basement with natural light for a gym, cinema or games room.')},
@@ -341,32 +343,33 @@ const lbl={plot:T('Parcela','Plot'),built:T('Construido','Built'),ter:T('Terraza
 function renderVillas(){
  $('#vgrid').innerHTML=villas.map(v=>`<button class="villa" data-v="${v.id}"><div class="ph"><img src="img/${v.img}.jpg" alt="Villa ${v.id}" loading="lazy"></div><div class="bd"><h3>Villa ${v.id}<small>${tx(T('Disponible','Available'))}</small></h3><div class="specs"><div><b>${v.plot} m²</b><span>${tx(lbl.plot)}</span></div><div><b>${v.tot} m²</b><span>${tx(lbl.tot)}</span></div><div><b>4 / ${v.bath.replace(' + aseo','½')}</b><span>${tx(T('Dorm. / baños','Bed / bath'))}</span></div></div><span class="more">${tx(T('Fotos, planos y detalles','Photos, plans and details'))} →</span></div></button>`).join('');
 }
-let cur=null,last=null;
+let last=null;
 function openVilla(id){
- const v=villas.find(x=>x.id==id);cur=v;last=document.activeElement;
+ const v=villas.find(x=>x.id===Number(id));
+ last=document.activeElement;
  $('#lb-t').textContent='Villa '+v.id+' · Campanario Golf';
  const g=gal(v.id);
  $('#rail').innerHTML=g.map((f,i)=>`<figure><img src="img/${f}" alt="Villa ${v.id}, ${f.startsWith('plan')?'plano':'imagen'} ${i+1}" loading="lazy"></figure>`).join('');
  const rows=['plot','built','ter','cov','park','tot','base','pool'].map(k=>`<tr><td>${tx(lbl[k])}</td><td>${v[k]} m²</td></tr>`).join('')+`<tr><td>${tx(T('Dormitorios / baños','Bedrooms / bathrooms'))}</td><td>4 / ${L==='es'?v.bath:v.bath.replace('aseo','WC')}</td></tr>`;
  $('#det').innerHTML=`<div><p>${tx(v.d)}</p><p class="price">${tx(T('Precio a consultar','Price on request'))}</p><a class="btn fill" href="https://wa.me/34617443029?text=${encodeURIComponent((L==='es'?'Hola, me interesa la Villa ':'Hello, I am interested in Villa ')+v.id)}">${tx(T('Pedir precio por WhatsApp','Ask for price on WhatsApp'))} →</a><p style="margin-top:12px;font-size:13px">+34 617 44 30 29 · info@gruposomarproperties.com</p></div><table>${rows}</table>`;
- $('#lb').classList.add('open');document.body.style.overflow='hidden';upd();$('#lb-x').focus();
+ $('#lb').classList.add('open');document.body.style.overflow='hidden';rail.scrollLeft=0;$('#lb .body').scrollTop=0;upd();$('#lb-x').focus();
 }
 function close(){$('#lb').classList.remove('open');document.body.style.overflow='';last&&last.focus()}
 const rail=$('#rail');
 const idx=()=>Math.round(rail.scrollLeft/(rail.clientWidth+12));
 const upd=()=>{$('#count').textContent=(idx()+1)+' / '+rail.children.length};
-const go=d=>{const i=Math.max(0,Math.min(rail.children.length-1,idx()+d));rail.children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})};
+const go=d=>{const i=Math.max(0,Math.min(rail.children.length-1,idx()+d));rail.scrollTo({left:i*(rail.clientWidth+12),behavior:'auto'})};
 rail.addEventListener('scroll',()=>requestAnimationFrame(upd));
 $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);$('#lb-x').onclick=close;
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;renderProjects()}const v=e.target.closest('[data-v]');if(v)openVilla(v.dataset.v)});
 function setLang(l){L=l;document.documentElement.dataset.lang=l;document.documentElement.lang=l;try{localStorage.setItem('somar-lang',l)}catch(e){}
- document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));renderProjects();renderVillas();renderPlan();if($('#lb').classList.contains('open'))openVilla(cur.id)}
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));renderProjects();renderVillas();renderPlan()}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 $('#form').addEventListener('submit',e=>{e.preventDefault();
  const m=`${L==='es'?'Hola, soy':'Hello, I am'} ${$('#f-name').value} (${$('#f-contact').value}). ${L==='es'?'Me interesa':'Interested in'}: ${$('#f-topic').value}. ${$('#f-msg').value}`;
  const a=document.createElement('a');a.href='https://wa.me/34617443029?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
- $('#f-note').textContent=L==='es'?'Si WhatsApp no se ha abierto, escríbenos al +34 617 44 30 29 o a info@gruposomarproperties.com.':'If WhatsApp did not open, message us on +34 617 44 30 29 or info@gruposomarproperties.com.'});
+ $('#f-note').hidden=true;$('#f-fallback').hidden=false;});
 const nav=$('#nav');const onS=()=>nav.classList.toggle('solid',scrollY>window.innerHeight*.6);addEventListener('scroll',onS,{passive:true});onS();
 $('#yr').textContent=new Date().getFullYear();
 
