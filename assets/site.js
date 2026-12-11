@@ -37,13 +37,15 @@ smallNav.addEventListener('change',()=>toggleMenu(false));
 
 /* aparición */
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
-if('IntersectionObserver' in window&&!reducedMotion.matches){
- const io=new IntersectionObserver(entries=>entries.forEach(({isIntersecting,target})=>{
-  if(isIntersecting){target.classList.remove('rv-pending');io.unobserve(target)}
- }));
- $$('.rv').forEach(el=>{
-  if(el.getBoundingClientRect().top>=innerHeight){el.classList.add('rv-pending');io.observe(el)}
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(({isIntersecting,target})=>{
+   if(!isIntersecting)return;
+   if(!reducedMotion.matches)target.classList.add('rv-entered');
+   observer.unobserve(target);
+  });
  });
+ $$('.rv').filter(el=>el.getBoundingClientRect().top>=innerHeight).forEach(el=>observer.observe(el));
 }
 
 /* portada: imágenes que se suceden */
@@ -113,6 +115,37 @@ if(chips){
  fromHash();
 }
 
+/* Plano y tabla de villas */
+const masterplan=$('#masterplan');
+if(masterplan){
+ const items=$$('[data-villa]',masterplan),panels=$$('[data-plot]',masterplan);
+ let selected,hovered,focused;
+ const update=()=>items.forEach(item=>item.classList.toggle('is-highlighted',item.dataset.villa===(hovered||focused||selected)));
+ const select=villa=>{
+  selected=villa;
+  panels.forEach(panel=>panel.hidden=panel.dataset.plot!==villa);
+  update();
+ };
+ items.forEach(item=>{
+  item.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=item.dataset.villa;update()}});
+  item.addEventListener('pointerleave',()=>{hovered=undefined;update()});
+  item.addEventListener('focusin',()=>{focused=item.dataset.villa;update()});
+  item.addEventListener('focusout',()=>{focused=undefined;update()});
+ });
+ $$('.pin',masterplan).forEach(pin=>{
+  pin.addEventListener('click',e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   select(pin.dataset.villa);
+  });
+ });
+ masterplan.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  hovered=focused=undefined;
+  select(undefined);
+ });
+}
+
 /* visor de fotos */
 const lb=$('#lb'),galleryButtons=$$('[data-gal]');
 if(galleryButtons.length){
@@ -120,6 +153,7 @@ if(galleryButtons.length){
  let group=[],index=0,trigger,bodyOverflow;
  const show=()=>{
   const button=group[index],thumb=$('img',button);
+  $('.stage',lb).classList.toggle('is-plan',button.dataset.gal.startsWith('p'));
   const picture=document.createElement('picture'),source=document.createElement('source'),img=document.createElement('img');
   source.type='image/webp';source.srcset=button.dataset.full;
   picture.append(source,img);

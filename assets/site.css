@@ -159,7 +159,6 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 .tbl thead th{font:400 20px var(--sans);letter-spacing:-.02em;color:var(--ink);text-transform:none}
 .dark .tbl th,.dark .tbl td{border-color:var(--line-dark)}.dark .tbl thead th{color:#fff}
 .dark .tbl tbody th,.dark .rail figcaption{color:var(--mute-dark)}
-.scroll{overflow-x:auto}
 
 /* galería en carril */
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
@@ -236,6 +235,72 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 .wa svg{width:28px;height:28px}
 
 /* aparición al hacer scroll */
-.rv{transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
-.rv-pending:not(:focus-within){opacity:0;transform:translateY(32px)}
+.rv-entered:not(:focus-within){animation:enter .45s ease-out both}
+@keyframes enter{from{opacity:.7;translate:0 10px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}@view-transition{navigation:none}}
+
+/* Ritmo y lectura de portada */
+.band{padding:clamp(52px,7.2vw,112px) 0}
+.band.page-intro{padding-top:clamp(108px,12vw,150px)}
+.home-hero h1{font-size:clamp(43px,7.1vw,106px);max-width:15ch}
+.home-hero .in{padding-bottom:clamp(28px,5vh,64px)}
+.home-hero .stats{max-width:780px}
+.hero .in::before{background:linear-gradient(transparent,rgba(11,16,18,.72) 36px,rgba(11,16,18,.2))}
+.hero .lead{color:rgba(255,255,255,.94)}
+.card.ghost .ph{aspect-ratio:16/7;background-color:var(--dark2);background-image:linear-gradient(var(--line-dark) 1px,transparent 1px),linear-gradient(90deg,var(--line-dark) 1px,transparent 1px);background-size:28px 28px}
+.card.ghost .ph svg{width:clamp(68px,20%,118px)}
+.card.ghost[data-cat=anterior] .ph svg{color:var(--on-dark);stroke:currentColor}
+
+/* Plano y comparación */
+.plan-column{width:100%;max-width:640px;margin-inline:auto}
+.plot-details{min-height:58px;padding-top:10px}
+.plot-details>div:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border:1px solid var(--line-dark);border-radius:10px}
+.plot-details a{display:inline-flex;align-items:center;gap:6px;color:var(--acc-glow);margin-left:auto}
+.plot-details span{color:var(--mute-dark)}
+.pin.is-highlighted{outline:2px solid var(--acc-glow);outline-offset:3px;z-index:2}
+.pin.is-highlighted .tip{opacity:1}
+.tbl{margin-top:20px;table-layout:fixed}
+.tbl th:first-child,.tbl td:first-child{width:32%;overflow-wrap:anywhere}
+.dark .tbl [data-villa].is-highlighted{background:var(--dark2);color:var(--acc-glow)}
+@media(max-width:520px){
+ .tbl{font-size:clamp(11px,3.3vw,14px)}
+ .tbl th,.tbl td{padding:10px 4px}
+ .tbl th:first-child{font-size:10px}
+ .tbl thead th{font-size:14px;letter-spacing:0}
+ .pin .tip{display:none}
+}
+
+/* Páginas de villa */
+.villa-contact{display:none}
+.band.villa-gallery{padding-top:0}
+.villa-gallery .mosaic{grid-auto-rows:clamp(115px,15vw,226px)}
+.villa-plans{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.plan-preview{aspect-ratio:2/1;background:var(--dark2)}
+.plan-preview img{object-fit:contain}
+.villa-plans figcaption a{display:inline-block;margin-left:8px;padding-block:8px}
+@media(max-width:700px){
+ .villa-contact{position:fixed;z-index:36;inset:auto max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px 7px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 32px -12px var(--ink)}
+ .villa-contact b,.villa-contact div>span{display:block}
+ .villa-contact div>span{font:500 11px var(--mono);color:var(--mute)}
+ .villa-contact .btn{min-height:44px;padding-inline:14px}
+ body:has(.villa-contact){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ body:has(.villa-contact)>.wa{display:none}
+ :root:has(.villa-contact){scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .villa-gallery .mosaic .w4{grid-row:span 2}
+ .nav{gap:8px;padding-inline:13px 6px}
+ .lang button{min-width:44px;min-height:44px}
+ .lb:has(.stage.is-plan) .stage{grid-template-columns:1fr 1fr;align-content:center}
+ .lb:has(.stage.is-plan) #lb-photo{grid-area:1 / 1 / 2 / 3}
+ .lb:has(.stage.is-plan) #lb-nx{justify-self:end}
+}
+
+/* Ficha y preguntas frecuentes */
+.faq h2{margin-bottom:22px}
+.faq details{border-top:1px solid var(--line);padding:18px 0}
+.faq details:last-of-type{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:300 26px var(--sans);color:var(--acc-text)}
+.faq details[open] summary::after{content:"–"}
+.faq .lead{margin:14px 0 0;max-width:75ch}
+summary:focus-visible{outline:2px solid var(--acc-text);outline-offset:3px}
