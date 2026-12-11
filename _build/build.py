@@ -93,7 +93,7 @@ def page(path, title, desc, body, og="r5-014"):
   </div>
 </footer>
 <a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="{t('Galería','Gallery')}">
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Galería / Gallery">
   <div class="top"><span id="lb-n"></span><button type="button" id="lb-x" aria-label="Cerrar / Close">×</button></div>
   <div class="stage"><button type="button" id="lb-p" aria-label="Anterior / Previous">‹</button><img alt=""><button type="button" id="lb-nx" aria-label="Siguiente / Next">›</button></div>
 </div>
