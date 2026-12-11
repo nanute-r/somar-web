@@ -43,8 +43,22 @@ if('IntersectionObserver' in window&&!reducedMotion.matches){
 }
 
 /* portada: imágenes que se suceden */
-const slides=$$('.hero .slides img');
-if(slides.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let i=0;setInterval(()=>{slides[i].classList.remove('on');i=(i+1)%slides.length;slides[i].classList.add('on')},6500)}
+const slideContainer=$('.hero .slides');
+if(slideContainer&&!reducedMotion.matches){
+ let index=0;
+ const advance=async()=>{
+  const pending=$('template',slideContainer);
+  if(pending)pending.replaceWith(pending.content);
+  const slides=$$('img',slideContainer),next=(index+1)%slides.length;
+  if(await slides[next].decode().then(()=>true,()=>false)){
+   $('img.on',slideContainer).classList.remove('on');
+   slides[next].classList.add('on');
+  }
+  index=next;
+  setTimeout(advance,6500);
+ };
+ setTimeout(advance,6500);
+}
 
 /* carriles con flechas */
 $$('[data-rail]').forEach(w=>{

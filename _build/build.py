@@ -2,6 +2,7 @@
 """Genera la web estática de Grupo SOMAR. Uso: python3 _build/build.py (desde la raíz del repo).
 Edita aquí textos y datos; no edites a mano los index.html generados."""
 import os, html, json, hashlib
+from functools import lru_cache
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,28 +19,70 @@ def t(es, en=None):
     if es == en: return es
     return f'<span lang="es">{es}</span><span lang="en">{en}</span>'
 
-def ensure_webp(stem):
+@lru_cache(maxsize=None)
+def ensure_webp(stem, portrait=False):
     src = f"img/{stem}.jpg"
-    im = Image.open(src).convert("RGB")
-    for suf, w in (("", 1600), ("-800", 800)):
-        out = f"img/{stem}{suf}.webp"
-        if not os.path.exists(out):
-            x = im if im.width <= w else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-            x.save(out, quality=74, method=6)
-    return im.size
+    with Image.open(src) as original:
+        w, h = original.size
+        variants = [("", min(w, 1600))]
+        if w > 800:
+            variants.append(("-800", 800))
+        for suffix, width in variants:
+            out = f"img/{stem}{suffix}.webp"
+            if not os.path.exists(out):
+                image = original if width == w else original.resize((width, round(h * width / w)), Image.Resampling.LANCZOS)
+                image.save(out, quality=86, method=6)
+        out = f"img/{stem}-portrait.webp"
+        if portrait and not os.path.exists(out):
+            width = min(w, round(h * 0.8))
+            left = (w - width) // 2
+            original.crop((left, 0, left + width, h)).save(out, quality=86, method=6)
+    return w, h
 
-def pic(stem, alt, sizes="100vw", eager=False, cls=""):
-    w, h = ensure_webp(stem)
+@lru_cache(maxsize=None)
+def portrait_srcset(stem):
+    full = f"img/{stem}-portrait.webp"
+    with Image.open(full) as portrait:
+        w, h = portrait.size
+    if w <= 800:
+        return f'srcset="{{P}}{full}"'
+
+    small = f"img/{stem}-portrait-736.webp"
+    if not os.path.exists(small):
+        with Image.open(f"img/{stem}.jpg") as original:
+            left = (original.width - w) // 2
+            cropped = original.crop((left, 0, left + w, h))
+            cropped.resize((736, round(h * 736 / w)), Image.Resampling.LANCZOS).save(small, quality=86, method=6)
+    return f'srcset="{{P}}{small} 736w, {{P}}{full} {w}w" sizes="100vw"'
+
+def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
+    w, h = ensure_webp(stem, portrait=hero)
     a = html.escape(alt, quote=True)
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    if hero and not eager:
+        load = 'fetchpriority="low" decoding="async"'
     full = min(w, 1600)
-    return (f'<picture><source type="image/webp" srcset="{{P}}img/{stem}-800.webp 800w, {{P}}img/{stem}.webp {full}w" sizes="{sizes}">'
+    srcset = f"{{P}}img/{stem}.webp {full}w"
+    if w > 800:
+        srcset = f"{{P}}img/{stem}-800.webp 800w, {srcset}"
+    portrait_source = (f'<source type="image/webp" media="(max-aspect-ratio: 2/3)" {portrait_srcset(stem)}>'
+                       if hero else "")
+    return (f'<picture>{portrait_source}<source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
             f'<img src="{{P}}img/{stem}.jpg" alt="{a}" width="{w}" height="{h}" {load}{" class=%s" % cls if cls else ""}></picture>')
 
 def gal_btn(stem, alt, gal, cls=""):
-    ensure_webp(stem)
+    if gal == "camp":
+        sizes = "min(80vw, 620px)"
+    elif stem.startswith("plan"):
+        sizes = "(max-width:640px) 90vw, 33vw"
+    elif "w4" in cls:
+        sizes = "90vw"
+    elif "w2" in cls:
+        sizes = "(max-width:700px) 90vw, 45vw"
+    else:
+        sizes = "(max-width:700px) 45vw, 23vw"
     return (f'<button type="button" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp" data-alt="{html.escape(alt, quote=True)}" '
-            f'aria-label="{html.escape(alt, quote=True)}">{pic(stem, alt, "(max-width:700px) 50vw, 25vw")}</button>')
+            f'aria-label="{html.escape(alt, quote=True)}">{pic(stem, alt, sizes)}</button>')
 
 ARROW = '<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
@@ -167,7 +210,7 @@ pages = []
 P = ""
 body = f'''
 <section class="hero">
-  <div class="bg slides">{pic("r5-014", "Villa contemporánea al atardecer con piscina privada en El Campanario Golf", eager=True, cls="on")}{pic("r4-000", "Villa con piscina y jardín frente al golf")}{pic("r8-002", "Villa con piscina entre cipreses y palmeras")}</div>
+  <div class="bg slides">{pic("r5-014", "Villa contemporánea al atardecer con piscina privada en El Campanario Golf", eager=True, cls="on", hero=True)}<template>{pic("r4-000", "Villa con piscina y jardín frente al golf", hero=True)}{pic("r8-002", "Villa con piscina entre cipreses y palmeras", hero=True)}</template></div>
   <div class="hud"><span><span class="dot"></span>{t("Costa del Sol · España", "Costa del Sol · Spain")}</span><span>36.47° N · 5.03° W</span></div>
   <div class="in">
     <span class="label" style="color:rgba(255,255,255,.8)">Grupo SOMAR Properties</span>
@@ -243,7 +286,7 @@ SPECS = [
 specs = "".join(f'<div class="rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">{i}</svg><h3>{h}</h3><p>{p}</p></div>' for i, h, p in SPECS)
 body = f'''
 <section class="hero">
-  <div class="bg">{pic("r5-014", "Villa de Campanario Golf al atardecer", eager=True)}</div>
+  <div class="bg">{pic("r5-014", "Villa de Campanario Golf al atardecer", eager=True, hero=True)}</div>
   <div class="hud"><span><span class="dot"></span>{t("En venta · fase final de obra", "For sale · final stage of construction")}</span><span>El Campanario · Estepona</span></div>
   <div class="in">
     <nav class="crumbs" aria-label="Ruta"><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
@@ -260,7 +303,7 @@ body = f'''
   <div class="ph rv" style="aspect-ratio:4/5">{pic("r4-002", "Villa con piscina y palmeras", "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 <section class="band dark grid-lines compact" id="masterplan"><div class="wrap split">
-  <div class="plan rv"><img src="{P}img/masterplan.jpg" alt="Plano de situación de las 8 villas junto al campo de golf" width="1100" height="1062" loading="lazy">{pins}</div>
+  <div class="plan rv">{pic("masterplan", "Plano de situación de las 8 villas junto al campo de golf", "(max-width:860px) 90vw, 50vw")}{pins}</div>
   <div class="rv"><span class="label">Masterplan</span><h2 style="margin-top:16px">{t("Ocho parcelas frente al golf", "Eight plots facing the golf course")}</h2>
   <p class="lead" style="margin-top:18px">{t("Las villas 4, 5 y 8 siguen disponibles. Pulsa una para ver fotos, planos y superficies.", "Villas 4, 5 and 8 are still available. Tap one to see photos, plans and areas.")}</p>
   <div class="scroll" style="margin-top:24px"><table class="tbl"><thead><tr><th></th>{"".join(f'<th><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)}</tr></thead><tbody>{rows}</tbody></table></div></div>
@@ -292,7 +335,7 @@ for n, v in VILLAS.items():
     i = ids.index(n); prv, nxt = ids[i - 1], ids[(i + 1) % len(ids)]
     body = f'''
 <section class="hero short">
-  <div class="bg">{pic(v["hero"], f"Villa {n}, Campanario Golf Villas", eager=True)}</div>
+  <div class="bg">{pic(v["hero"], f"Villa {n}, Campanario Golf Villas", eager=True, hero=True)}</div>
   <div class="hud"><span><span class="dot"></span>{t("Disponible","Available")}</span><span>{t("Parcela","Plot")} {n} / 8</span></div>
   <div class="in">
     <nav class="crumbs" aria-label="Ruta"><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../../">{t("Proyectos","Projects")}</a><span>/</span><a href="../">Campanario Golf Villas</a><span>/</span><span>Villa {n}</span></nav>
@@ -326,7 +369,7 @@ TYPES = [("35 m²", "Loft", t("Para 2 · hasta 3", "Sleeps 2 · up to 3")), ("60
          ("55 m²", t("Dúplex 2 dormitorios", "2-bedroom duplex"), t("Terraza con vistas a la Alcazaba", "Terrace facing the Alcazaba"))]
 body = f'''
 <section class="hero">
-  <div class="bg">{pic("museo-fachada", "Fachada blanca del edificio con balcones de forja en el centro de Málaga", eager=True)}</div>
+  <div class="bg">{pic("museo-fachada", "Fachada blanca del edificio con balcones de forja en el centro de Málaga", eager=True, hero=True)}</div>
   <div class="hud"><span><span class="dot"></span>{t("En gestión · Soho Boutique Hotels","Under management · Soho Boutique Hotels")}</span><span>36.72° N · 4.42° W</span></div>
   <div class="in">
     <nav class="crumbs" aria-label="Ruta"><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>{t("Edificio Museo","Museo building")}</span></nav>
@@ -359,7 +402,7 @@ VALS = [(t("Largo plazo","Long term"), t("Invertimos nuestro propio patrimonio: 
         (t("Trato directo","Direct contact"), t("Hablas con la familia que está detrás del proyecto, de la primera llamada a la entrega de llaves.","You speak with the family behind the project, from first call to handover."))]
 body = f'''
 <section class="hero short">
-  <div class="bg">{pic("r4-014", "Villa al atardecer con el salón iluminado", eager=True)}</div>
+  <div class="bg">{pic("r4-014", "Villa al atardecer con el salón iluminado", eager=True, hero=True)}</div>
   <div class="in"><nav class="crumbs" aria-label="Ruta"><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Nosotros","About")}</span></nav>
   <h1>{t("Una familia que construye para quedarse","A family that builds to stay")}</h1></div>
 </section>
