@@ -70,6 +70,9 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 .hero .bg.slides img.on{opacity:1;transform:scale(1)}
 .hero .bg.slides img:not(.on){view-transition-name:none}
 .slide-toggle{position:absolute;z-index:1;inset:126px var(--pad) auto auto;width:44px;height:44px;border:1px solid currentColor;border-radius:50%;background:var(--dark);color:#fff;cursor:pointer;font:500 14px var(--mono)}
+.slide-toggle span{display:block;width:9px;height:12px;margin:auto;border-inline:2px solid currentColor}
+.slide-toggle.is-paused span{width:0;height:0;border:0;border-block:6px solid transparent;border-left:9px solid currentColor}
+
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,16,18,.55) 0,rgba(11,16,18,0) 26%,rgba(11,16,18,0) 48%,rgba(11,16,18,.88) 100%)}
 .hero .in{position:relative;isolation:isolate;width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--pad) clamp(36px,7vh,80px)}
 .hero .in::before{content:"";position:absolute;inset:-36px calc((100% - 100vw)/2) 0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,rgba(11,16,18,.72) 36px,rgba(11,16,18,.2))}

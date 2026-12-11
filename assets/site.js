@@ -72,7 +72,7 @@ if(slideContainer){
   clearTimeout(timer);
   timer=on?setTimeout(advance,6500):undefined;
   control.hidden=reducedMotion.matches;
-  $('span',control).textContent=on?'Ⅱ':'▶';
+  control.classList.toggle('is-paused',!on);
   label.es=on?'Pausar fotos':'Reanudar fotos';
   label.en=on?'Pause photos':'Resume photos';
   control.setAttribute(label.attr,label[root.dataset.lang]);
@@ -124,6 +124,7 @@ if(masterplan){
  const select=villa=>{
   selected=villa;
   panels.forEach(panel=>panel.hidden=panel.dataset.plot!==villa);
+  $$('.pin',masterplan).forEach(pin=>pin.setAttribute('aria-expanded',pin.dataset.villa===villa));
   update();
  };
  items.forEach(item=>{
@@ -133,14 +134,20 @@ if(masterplan){
   item.addEventListener('focusout',()=>{focused=undefined;update()});
  });
  $$('.pin',masterplan).forEach(pin=>{
+  pin.setAttribute('aria-controls','plot-details');
+  pin.setAttribute('aria-expanded','false');
   pin.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
    e.preventDefault();
    select(pin.dataset.villa);
+   if(!e.detail)$('[data-plot]:not([hidden]) a',masterplan)?.focus();
   });
  });
  masterplan.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
+  if(selected){
+   $(`.pin[data-villa="${selected}"]`,masterplan).focus({preventScroll:true});
+  }
   hovered=focused=undefined;
   select(undefined);
  });

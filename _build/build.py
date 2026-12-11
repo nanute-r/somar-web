@@ -304,7 +304,7 @@ P = ""
 body = f'''
 <section class="hero home-hero">
   <div class="bg slides" aria-hidden="true">{pic("r5-014", "", eager=True, cls="on", hero=True)}<template>{pic("r4-000", "", hero=True)}{pic("r8-002", "", hero=True)}</template></div>
-  <button class="slide-toggle" type="button" {localized_attr("aria-label", ("Pausar fotos", "Pause photos"))} hidden><span aria-hidden="true">Ⅱ</span></button>
+  <button class="slide-toggle" type="button" {localized_attr("aria-label", ("Pausar fotos", "Pause photos"))} hidden><span aria-hidden="true"></span></button>
   <div class="hud"><span><span class="dot"></span>{t("Costa del Sol · España", "Costa del Sol · Spain")}</span><span>36.47° N · 5.03° W</span></div>
   <div class="in">
     <span class="label" style="color:rgba(255,255,255,.8)">Grupo SOMAR Properties</span>
