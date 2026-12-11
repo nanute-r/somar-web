@@ -92,10 +92,67 @@ HOUSE = '<svg viewBox="0 0 120 90" fill="none" stroke="#46e0d4" stroke-width="1.
 NAV = [("proyectos/", t("Proyectos", "Projects")), ("proyectos/campanario-golf-villas/", t("Villas en venta", "Villas for sale")),
        ("proyectos/edificio-museo/", "Málaga"), ("nosotros/", t("Nosotros", "About"))]
 
+OG_ALT = {
+    "r5-014": "Villa de Campanario Golf al atardecer con piscina privada",
+    "r8-002": "Villa con piscina entre cipreses y palmeras",
+    "r4-000": "Villa 4 con piscina en El Campanario Golf",
+    "r5-000": "Villa 5 con piscina en El Campanario Golf",
+    "r8-000": "Villa 8 con piscina en El Campanario Golf",
+    "museo-fachada": "Fachada del Edificio Museo con balcones de forja",
+    "r4-014": "Villa al atardecer con el salón iluminado",
+}
+
+def structured_data(route, title, desc, image):
+    url = f"{SITE}/{route}"
+    company = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Grupo SOMAR Properties",
+               "url": f"{SITE}/", "telephone": f"+{WA}", "email": MAIL, "areaServed": "Costa del Sol"}
+    types = {"nosotros/": "AboutPage", "contacto/": "ContactPage", "proyectos/": "CollectionPage", CAMP: "CollectionPage"}
+    document = {"@type": types.get(route, "WebPage"), "@id": f"{url}#webpage", "url": url, "name": title,
+                "description": desc, "primaryImageOfPage": {"@type": "ImageObject", "url": image}, "inLanguage": ["es", "en"],
+                "publisher": {"@id": company["@id"]}}
+    graph = [company, document]
+    if route:
+        names = {"": "Inicio", "proyectos": "Proyectos", "campanario-golf-villas": "Campanario Golf Villas",
+                 "edificio-museo": "Edificio Museo", "nosotros": "Nosotros", "contacto": "Contacto"}
+        names.update({f"villa-{n}": f"Villa {n}" for n in VILLAS})
+        crumbs = [{"@type": "ListItem", "position": 1, "name": names[""], "item": f"{SITE}/"}]
+        prefix = ""
+        for segment in route.rstrip("/").split("/"):
+            prefix += segment + "/"
+            crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1,
+                           "name": names[segment], "item": f"{SITE}/{prefix}"})
+        document["breadcrumb"] = {"@type": "BreadcrumbList", "itemListElement": crumbs}
+
+    villas = {f"{CAMP}villa-{n}/": n for n in VILLAS}
+    if route == CAMP:
+        document["mainEntity"] = {
+            "@type": "ItemList", "name": "Campanario Golf Villas",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": f"Villa {n}", "item": f"{SITE}/{villa_url}"}
+                for i, (villa_url, n) in enumerate(villas.items(), 1)
+            ],
+        }
+    elif route in villas:
+        n = villas[route]
+        document["mainEntity"] = {
+            "@type": "SingleFamilyResidence", "name": f"Villa {n} · Campanario Golf Villas", "url": url, "image": image,
+            "numberOfBedrooms": 4,
+            "floorSize": {"@type": "QuantitativeValue", "value": float(VILLAS[n]["built"].replace(",", ".")), "unitCode": "MTK"},
+            "address": {"@type": "PostalAddress", "addressLocality": "Estepona", "addressRegion": "Málaga", "addressCountry": "ES"},
+        }
+    elif route == "proyectos/edificio-museo/":
+        document["mainEntity"] = {
+            "@type": "ApartmentComplex", "name": "Edificio Museo", "url": url, "image": image,
+            "address": {"@type": "PostalAddress", "streetAddress": "Calle Marquesa de Moya",
+                        "addressLocality": "Málaga", "addressCountry": "ES"},
+        }
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
+
 def page(path, title, desc, body, og="r5-014"):
     depth = path.count("/")
     P = "../" * depth
-    url = SITE + "/" + path.replace("index.html", "")
+    route = path.removesuffix("index.html")
+    url = f"{SITE}/{route}"
     current = next((h for h, _ in reversed(NAV) if path.startswith(h)), None)
     navl = "".join(f'<a href="{P}{h}"{" aria-current=page" if h == current else ""}>{l}</a>' for h, l in NAV)
     contact = t("Contacto", "Contact")
@@ -105,6 +162,18 @@ def page(path, title, desc, body, og="r5-014"):
         'document.querySelector("base").href="/somar-web/"</script>'
         if path == "404.html" else ""
     )
+    if path == "404.html":
+        search_meta = '<meta name="robots" content="noindex">'
+    else:
+        w, h = ensure_webp(og)
+        image = f"{SITE}/img/{og}.jpg"
+        search_meta = f'''<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Grupo SOMAR Properties"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{image}">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="{w}"><meta property="og:image:height" content="{h}">
+<meta property="og:image:alt" content="{html.escape(OG_ALT[og], quote=True)}"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{structured_data(route, title, desc, image)}</script>'''
     doc = f'''<!DOCTYPE html>
 <html lang="es" data-lang="es">
 <head>
@@ -113,12 +182,9 @@ def page(path, title, desc, body, og="r5-014"):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
-<link rel="canonical" href="{url}">
+{search_meta}
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b1012">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Grupo SOMAR Properties"><meta property="og:locale" content="es_ES">
-<meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}">
-<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/{og}.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{P}fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{P}assets/site.css?v={VER}">
 <script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}}catch(e){{}}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
