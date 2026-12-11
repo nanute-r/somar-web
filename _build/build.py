@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Genera la web estática de Grupo SOMAR. Uso: python3 _build/build.py (desde la raíz del repo).
 Edita aquí textos y datos; no edites a mano los index.html generados."""
-import os, html, json
+import os, html, json, hashlib
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 SITE = "https://www.gruposomarproperties.com"
+VER = hashlib.md5(open("assets/site.css","rb").read()+open("assets/site.js","rb").read()).hexdigest()[:8]
 WA = "34617443029"
 PHONE = "+34 617 44 30 29"
 MAIL = "info@gruposomarproperties.com"
@@ -67,7 +68,7 @@ def page(path, title, desc, body, og="r5-014"):
 <meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/{og}.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{P}fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{P}assets/site.css">
+<link rel="stylesheet" href="{P}assets/site.css?v={VER}">
 <script>try{{var l=localStorage.getItem('somar-lang')||((navigator.language||'es').indexOf('es')===0?'es':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}}catch(e){{}}</script>
 </head>
 <body>
@@ -96,7 +97,7 @@ def page(path, title, desc, body, og="r5-014"):
   <div class="top"><span id="lb-n"></span><button type="button" id="lb-x" aria-label="Cerrar / Close">×</button></div>
   <div class="stage"><button type="button" id="lb-p" aria-label="Anterior / Previous">‹</button><img alt=""><button type="button" id="lb-nx" aria-label="Siguiente / Next">›</button></div>
 </div>
-<script src="{P}assets/site.js" defer></script>
+<script src="{P}assets/site.js?v={VER}" defer></script>
 </body>
 </html>
 '''
