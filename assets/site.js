@@ -1,6 +1,9 @@
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const root=document.documentElement;
+const localizedAttributes=['alt','aria-label'].flatMap(attr=>
+ $$('[data-'+attr+'-en]').map(el=>({el,attr,es:el.getAttribute('data-'+attr+'-es'),en:el.getAttribute('data-'+attr+'-en')}))
+);
 
 /* idioma */
 const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
@@ -8,6 +11,7 @@ const setLang=l=>{
  root.dataset.lang=l;root.lang=l;
  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
+ localizedAttributes.forEach(({el,attr,es,en})=>el.setAttribute(attr,l==='en'?en:es));
 };
 setLang(root.dataset.lang==='en'?'en':'es');
 $$('.lang button').forEach(b=>b.addEventListener('click',()=>{
@@ -44,20 +48,36 @@ if('IntersectionObserver' in window&&!reducedMotion.matches){
 
 /* portada: imágenes que se suceden */
 const slideContainer=$('.hero .slides');
-if(slideContainer&&!reducedMotion.matches){
- let index=0;
+if(slideContainer){
+ const control=$('.slide-toggle'),label=localizedAttributes.find(({el})=>el===control);
+ let index=0,timer,playing;
  const advance=async()=>{
+  const started=timer;
   const pending=$('template',slideContainer);
   if(pending)pending.replaceWith(pending.content);
   const slides=$$('img',slideContainer),next=(index+1)%slides.length;
-  if(await slides[next].decode().then(()=>true,()=>false)){
+  const decoded=await slides[next].decode().then(()=>true,()=>false);
+  if(!playing||timer!==started)return;
+  if(decoded){
    $('img.on',slideContainer).classList.remove('on');
    slides[next].classList.add('on');
   }
   index=next;
-  setTimeout(advance,6500);
+  timer=setTimeout(advance,6500);
  };
- setTimeout(advance,6500);
+ const update=on=>{
+  playing=on;
+  clearTimeout(timer);
+  timer=on?setTimeout(advance,6500):undefined;
+  control.hidden=reducedMotion.matches;
+  $('span',control).textContent=on?'Ⅱ':'▶';
+  label.es=on?'Pausar fotos':'Reanudar fotos';
+  label.en=on?'Pause photos':'Resume photos';
+  control.setAttribute(label.attr,label[root.dataset.lang]);
+ };
+ control.addEventListener('click',()=>update(!playing));
+ reducedMotion.addEventListener('change',()=>update(!reducedMotion.matches));
+ update(!reducedMotion.matches);
 }
 
 /* carriles con flechas */
@@ -94,16 +114,49 @@ if(chips){
 }
 
 /* visor de fotos */
-const lb=$('#lb');
-if(lb){let list=[],i=0,last;const img=$('img',lb),cnt=$('#lb-n');
- const show=()=>{const it=list[i];img.src=it.dataset.full;img.alt=it.dataset.alt||'';cnt.textContent=(i+1)+' / '+list.length};
- const open=(g,k)=>{list=$$(`[data-gal="${g}"]`);i=k;last=document.activeElement;show();lb.classList.add('open');document.body.style.overflow='hidden';$('#lb-x').focus()};
- const close=()=>{lb.classList.remove('open');document.body.style.overflow='';last&&last.focus()};
- const go=d=>{i=(i+d+list.length)%list.length;show()};
- $$('[data-gal]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.gal,$$(`[data-gal="${b.dataset.gal}"]`).indexOf(b))));
- $('#lb-x').addEventListener('click',close);$('#lb-p').addEventListener('click',()=>go(-1));$('#lb-nx').addEventListener('click',()=>go(1));
- lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('stage'))close()});
- document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Tab'){const f=$$('button',lb);const a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}})}
+const lb=$('#lb'),galleryButtons=$$('[data-gal]');
+if(galleryButtons.length){
+ const closeButton=$('#lb-x'),nextButton=$('#lb-nx'),previousButton=$('#lb-p');
+ let group=[],index=0,trigger,bodyOverflow;
+ const show=()=>{
+  const button=group[index],thumb=$('img',button);
+  const picture=document.createElement('picture'),source=document.createElement('source'),img=document.createElement('img');
+  source.type='image/webp';source.srcset=button.dataset.full;
+  picture.append(source,img);
+  $('#lb-photo').replaceChildren(picture);
+  img.alt=button.getAttribute('aria-label');
+  img.src=thumb.src;
+  $('#lb-n').textContent=`${index+1} / ${group.length}`;
+ };
+ const go=delta=>{index=(index+delta+group.length)%group.length;show()};
+ galleryButtons.forEach(button=>button.addEventListener('click',()=>{
+  if(lb.open)return;
+  trigger=button;
+  group=galleryButtons.filter(item=>item.dataset.gal===button.dataset.gal);
+  index=group.indexOf(button);
+  bodyOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  show();
+  lb.showModal();
+  closeButton.focus();
+ }));
+ lb.addEventListener('close',()=>{
+  document.body.style.overflow=bodyOverflow;
+  trigger.focus({preventScroll:true});
+ });
+ closeButton.addEventListener('click',()=>lb.close());
+ previousButton.addEventListener('click',()=>go(-1));
+ nextButton.addEventListener('click',()=>go(1));
+ lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('stage'))lb.close()});
+ lb.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   go(e.key==='ArrowRight'?1:-1);
+  }
+  if(e.key==='Tab'&&e.shiftKey&&document.activeElement===closeButton){e.preventDefault();nextButton.focus()}
+  if(e.key==='Tab'&&!e.shiftKey&&document.activeElement===nextButton){e.preventDefault();closeButton.focus()}
+ });
+}
 
 /* formulario de contacto → WhatsApp */
 const form=$('#form');
