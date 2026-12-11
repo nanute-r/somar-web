@@ -54,7 +54,7 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 .nav .btn{min-height:44px;padding:0 18px;font-size:14px}
 .menu{display:none;border:0;background:none;width:44px;height:44px;border-radius:50%;cursor:pointer}
 .menu span{display:block;width:18px;height:1.5px;background:var(--ink);margin:4px auto;transition:transform .3s}
-@media(max-width:920px){.nav nav{position:fixed;top:70px;left:0;right:0;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:10px;display:none;margin:0}.nav.open nav{display:flex}.nav nav a{font-size:18px;padding:14px 16px}.menu{display:block;margin-left:auto}.nav .btn{display:none}.lang{margin-left:4px}}
+@media(max-width:920px){.nav nav{position:fixed;top:70px;left:0;right:0;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:10px;display:none;margin:0}.nav.open nav{display:flex}.nav nav a{font-size:18px;padding:14px 16px}.menu{display:block}.nav .btn{display:none}.lang{margin-left:auto}}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--dark);isolation:isolate}
@@ -163,7 +163,7 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 .mosaic button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .mosaic img{width:100%;height:100%;object-fit:cover;transition:transform 1s}
 .mosaic button:hover img{transform:scale(1.05)}
-.mosaic .w2{grid-column:span 2}.mosaic .h2{grid-row:span 2}
+.mosaic .w2{grid-column:span 2}.mosaic .w4{grid-column:1/-1}.mosaic .h2{grid-row:span 2}
 @media(max-width:700px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* lista de especificaciones */

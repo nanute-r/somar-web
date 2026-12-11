@@ -276,7 +276,7 @@ pages.append(page(CAMP + "index.html", "Campanario Golf Villas · Villas en vent
 ids = list(VILLAS)
 for n, v in VILLAS.items():
     P = "../../../"
-    gal = "".join(gal_btn(f"r{n}-{r}", f"Villa {n} · {ROOM_ALT[i][0]}", f"v{n}", cls) for i, (r, cls) in enumerate(zip(ROOMS, ["w2 h2", "", "", "w2", "", "", "w2", "w2"])))
+    gal = "".join(gal_btn(f"r{n}-{r}", f"Villa {n} · {ROOM_ALT[i][0]}", f"v{n}", cls) for i, (r, cls) in enumerate(zip(ROOMS, ["w2 h2", "", "", "w2", "", "", "w2", "w4 h2"])))
     plans = "".join(f'<figure style="margin:0"><div class="ph" style="aspect-ratio:16/8.6;background:#233540">{gal_btn(f"plan{n}-{k}", f"Villa {n} · plano", f"p{n}")}</div><figcaption class="mono mute" style="font-size:12px;margin-top:10px;text-transform:uppercase">{l}</figcaption></figure>' for k, l in PLANS)
     data = "".join(f'<div><b>{v[k]} m²</b><span>{LBL[k]}</span></div>' for k in ("plot", "built", "ter", "cov", "park", "base", "pool", "tot"))
     i = ids.index(n); prv, nxt = ids[i - 1], ids[(i + 1) % len(ids)]
