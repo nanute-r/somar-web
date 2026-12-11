@@ -136,11 +136,19 @@ if(masterplan){
  $$('.pin',masterplan).forEach(pin=>{
   pin.setAttribute('aria-controls','plot-details');
   pin.setAttribute('aria-expanded','false');
+  const openPin=focusLink=>{
+   select(pin.dataset.villa);
+   if(focusLink)$('[data-plot]:not([hidden]) a',masterplan)?.focus();
+  };
   pin.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
    e.preventDefault();
-   select(pin.dataset.villa);
-   if(!e.detail)$('[data-plot]:not([hidden]) a',masterplan)?.focus();
+   openPin(e.detail===0);
+  });
+  pin.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   openPin(true);
   });
  });
  masterplan.addEventListener('keydown',e=>{
