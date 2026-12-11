@@ -122,7 +122,7 @@ def structured_data(route, title, desc, image):
     url = f"{SITE}/{route}"
     company = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Grupo SOMAR Properties",
                "url": f"{SITE}/", "telephone": f"+{WA}", "email": MAIL, "areaServed": "Costa del Sol"}
-    types = {"nosotros/": "AboutPage", "contacto/": "ContactPage", "proyectos/": "CollectionPage", CAMP: "CollectionPage"}
+    types = {"nosotros/": "AboutPage", "contacto/": "ContactPage", "proyectos/": "CollectionPage", "datos/": "FAQPage", CAMP: "CollectionPage"}
     document = {"@type": types.get(route, "WebPage"), "@id": f"{url}#webpage", "url": url, "name": title,
                 "description": desc, "primaryImageOfPage": {"@type": "ImageObject", "url": image}, "inLanguage": ["es", "en"],
                 "publisher": {"@id": company["@id"]}}
@@ -163,8 +163,10 @@ def structured_data(route, title, desc, image):
                         "addressLocality": "Málaga", "addressCountry": "ES"},
         }
     if route == "datos/":
-        graph.append({"@type": "FAQPage", "@id": f"{url}#faq", "inLanguage": "es", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, _, r, _ in FAQ]})
+        document["mainEntity"] = [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}}
+            for q, _, r, _ in FAQ
+        ]
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
 
 def page(path, title, desc, body, og="r5-014", hero_image=None):
@@ -567,6 +569,18 @@ body = f'''
 pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
 
 # SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
+def villa_facts():
+    es = ["Quedan las villas 4, 5 y 8. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente."]
+    en = ["Villas 4, 5 and 8 remain. All have 4 bedrooms, a private pool, a garden facing the golf course and a multi-purpose basement."]
+    for n, v in VILLAS.items():
+        baths_es, baths_en = ("4 baños", "4 bathrooms") if v["bathn"] == "4" else ("3 baños y aseo", "3 bathrooms plus WC")
+        garage_es = " con garaje para dos coches" if n == 5 else ""
+        garage_en = " with a two-car garage" if n == 5 else ""
+        plot_en, total_en, base_en = (v[key].replace(",", ".") for key in ("plot", "tot", "base"))
+        es.append(f"Villa {n}: parcela de {v['plot']} m², {v['tot']} m² construidos en total, {baths_es} y sótano de {v['base']} m²{garage_es}.")
+        en.append(f"Villa {n}: {plot_en} m² plot, {total_en} m² total built, {baths_en}, {base_en} m² basement{garage_en}.")
+    return " ".join(es), " ".join(en)
+
 FAQ = [
  ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
   "Es una empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). Promueve viviendas residenciales pensadas para crear valor a largo plazo e invierte en activos que gestiona con socios profesionales.",
@@ -578,8 +592,7 @@ FAQ = [
   "En la urbanización de El Campanario Golf, Estepona, en la Nueva Milla de Oro, el tramo de costa entre San Pedro Alcántara (Marbella) y Estepona, dentro del llamado Triángulo del Golf (campos de El Campanario, El Paraíso y La Atalaya). Están a unos 9 minutos de San Pedro, 15 de Puerto Banús, 17 de Estepona y 50 del aeropuerto de Málaga.",
   "At El Campanario Golf, Estepona, on the New Golden Mile between San Pedro Alcántara (Marbella) and Estepona, in the Golf Triangle (El Campanario, El Paraíso and La Atalaya courses). About 9 minutes from San Pedro, 15 from Puerto Banús, 17 from Estepona and 50 from Málaga airport."),
  ("¿Qué villas quedan disponibles y cómo son?", "Which villas are still available and what are they like?",
-  "Quedan las villas 4, 5 y 8. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente. Villa 4: parcela de 680,93 m², 529,56 m² construidos en total, 4 baños y sótano de 157,82 m². Villa 5: parcela de 567,32 m², 525,97 m² construidos, 3 baños y aseo, sótano de 174,96 m² con garaje para dos coches. Villa 8: parcela de 419,37 m², 362,70 m² construidos, 3 baños y aseo, sótano de 92,05 m².",
-  "Villas 4, 5 and 8 remain. All have 4 bedrooms, a private pool, a garden facing the golf course and a multi-purpose basement. Villa 4: 680.93 m² plot, 529.56 m² total built, 4 bathrooms, 157.82 m² basement. Villa 5: 567.32 m² plot, 525.97 m² built, 3 bathrooms plus WC, 174.96 m² basement with a two-car garage. Villa 8: 419.37 m² plot, 362.70 m² built, 3 bathrooms plus WC, 92.05 m² basement."),
+  *villa_facts()),
  ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
   "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
   "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
@@ -590,8 +603,8 @@ FAQ = [
   "El precio se facilita a consulta, junto con el dossier completo con planos y calidades. Las villas están en la fase final de obra.",
   "Prices are given on request, together with the full dossier with plans and specifications. The villas are in the final stage of construction."),
  ("¿Cómo puedo visitarlas o pedir información?", "How can I visit or get information?",
-  "Directamente con la familia: WhatsApp o teléfono +34 617 44 30 29, email info@gruposomarproperties.com, o el formulario de la web.",
-  "Directly with the family: WhatsApp or phone +34 617 44 30 29, email info@gruposomarproperties.com, or the website form."),
+  f"Directamente con la familia: WhatsApp o teléfono {PHONE}, email {MAIL}, o el formulario de la web.",
+  f"Directly with the family: WhatsApp or phone {PHONE}, email {MAIL}, or the website form."),
  ("¿Qué es el Edificio Museo?", "What is the Museo building?",
   "Un edificio propiedad de SOMAR en la calle Marquesa de Moya, en el centro histórico de Málaga, a 2 minutos del Museo Picasso, 3 de la Alcazaba y 5 de la Catedral. Tiene 14 apartamentos (lofts de 35 m², apartamentos de 1 dormitorio de 60 m² y dúplex de 2 dormitorios de 55 m² con terraza a la Alcazaba) que explota Soho Boutique Hotels como alojamiento turístico.",
   "A building owned by SOMAR on Calle Marquesa de Moya in Málaga's old town, 2 minutes from the Picasso Museum, 3 from the Alcazaba and 5 from the Cathedral. It has 14 apartments (35 m² lofts, 60 m² one-bedroom apartments and 55 m² two-bedroom duplexes with a terrace facing the Alcazaba), operated by Soho Boutique Hotels as tourist accommodation."),
@@ -629,8 +642,8 @@ with open("llms.txt", "w") as f:
         f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, 4 dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
     f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
     f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n## Preguntas frecuentes\n\n")
-    for qe, _, ae, _ in FAQ:
-        f.write(f"### {qe}\n{ae}\n\n")
+    for qe, qn, ae, an in FAQ:
+        f.write(f"### {qe}\n{ae}\n\n### {qn}\n{an}\n\n")
 
 # 404
 body = f'''<section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><span class="label">404</span><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Esta página no existe","This page does not exist")}</h1>
