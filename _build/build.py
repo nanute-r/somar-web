@@ -45,35 +45,45 @@ def ensure_webp(stem, portrait=False):
             original.crop((left, 0, left + width, h)).save(out, quality=86, method=6)
     return w, h
 
-@lru_cache(maxsize=None)
-def portrait_srcset(stem):
-    full = f"img/{stem}-portrait.webp"
-    with Image.open(full) as portrait:
-        w, h = portrait.size
-    if w <= 800:
-        return f'srcset="{{P}}{full}"'
+PORTRAIT_MEDIA = "(max-aspect-ratio: 2/3)"
 
-    small = f"img/{stem}-portrait-736.webp"
-    if not os.path.exists(small):
-        with Image.open(f"img/{stem}.jpg") as original:
-            left = (original.width - w) // 2
-            cropped = original.crop((left, 0, left + w, h))
-            cropped.resize((736, round(h * 736 / w)), Image.Resampling.LANCZOS).save(small, quality=86, method=6)
-    return f'srcset="{{P}}{small} 736w, {{P}}{full} {w}w" sizes="100vw"'
+@lru_cache(maxsize=None)
+def image_sources(stem, sizes, hero):
+    w, _ = ensure_webp(stem, portrait=hero)
+    full = min(w, 1600)
+    sources = []
+    if hero:
+        portrait = f"img/{stem}-portrait.webp"
+        with Image.open(portrait) as image:
+            pw, ph = image.size
+        srcset = f"{{P}}{portrait} {pw}w"
+        if pw > 640:
+            small = f"img/{stem}-portrait-576.webp"
+            if not os.path.exists(small):
+                with Image.open(f"img/{stem}.jpg") as original:
+                    left = (original.width - pw) // 2
+                    crop = original.crop((left, 0, left + pw, ph))
+                    crop.resize((576, round(ph * 576 / pw)), Image.Resampling.LANCZOS).save(small, quality=84, method=6)
+            srcset = f"{{P}}{small} 576w, {srcset}"
+        sources.append((PORTRAIT_MEDIA, srcset, "(max-width:480px) 78vw, 100vw"))
+    landscape = f"{{P}}img/{stem}.webp {full}w"
+    if w > 800:
+        landscape = f"{{P}}img/{stem}-800.webp 800w, {landscape}"
+    sources.append((f"not {PORTRAIT_MEDIA}" if hero else "", landscape, sizes))
+    return sources
 
 def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
+    sources = image_sources(stem, sizes, hero)
     w, h = ensure_webp(stem, portrait=hero)
     attrs = localized_attr("alt", alt)
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     if hero and not eager:
         load = 'fetchpriority="low" decoding="async"'
-    full = min(w, 1600)
-    srcset = f"{{P}}img/{stem}.webp {full}w"
-    if w > 800:
-        srcset = f"{{P}}img/{stem}-800.webp 800w, {srcset}"
-    portrait_source = (f'<source type="image/webp" media="(max-aspect-ratio: 2/3)" {portrait_srcset(stem)}>'
-                       if hero else "")
-    return (f'<picture>{portrait_source}<source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
+    source_tags = "".join(
+        f'<source type="image/webp" srcset="{srcset}" sizes="{size}"' + (f' media="{media}"' if media else "") + ">"
+        for media, srcset, size in sources
+    )
+    return (f'<picture>{source_tags}'
             f'<img src="{{P}}img/{stem}.jpg" {attrs} width="{w}" height="{h}" {load}{" class=%s" % cls if cls else ""}></picture>')
 
 def gal_btn(stem, alt, gal, cls=""):
@@ -157,7 +167,7 @@ def structured_data(route, title, desc, image):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, _, r, _ in FAQ]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
 
-def page(path, title, desc, body, og="r5-014"):
+def page(path, title, desc, body, og="r5-014", hero_image=None):
     depth = path.count("/")
     P = "../" * depth
     route = path.removesuffix("index.html")
@@ -183,6 +193,10 @@ def page(path, title, desc, body, og="r5-014"):
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="{w}"><meta property="og:image:height" content="{h}">
 <meta property="og:image:alt" content="{html.escape(OG_ALT[og], quote=True)}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{structured_data(route, title, desc, image)}</script>'''
+    hero_preload = "\n".join(
+        f'<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="{media}" imagesrcset="{srcset}" imagesizes="{size}">'
+        for media, srcset, size in image_sources(hero_image, "100vw", True)
+    ) if hero_image else ""
     doc = f'''<!DOCTYPE html>
 <html lang="es" data-lang="es">
 <head>
@@ -191,6 +205,7 @@ def page(path, title, desc, body, og="r5-014"):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
+{hero_preload}
 {search_meta}
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b1012">
@@ -315,7 +330,7 @@ body = f'''
 {cta(P)}
 '''
 pages.append(page("index.html", "Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
-     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
+     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 dormitorios con piscina privada en El Campanario Golf, Estepona.", body, hero_image="r5-014"))
 
 # PROYECTOS
 body = f'''
@@ -415,7 +430,7 @@ body = f'''
 {cta(P, interes="Campanario")}
 '''
 pages.append(page(CAMP + "index.html", "Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
-     "Últimas 3 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
+     "Últimas 3 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002", hero_image="r5-014"))
 
 # VILLA (una página por villa)
 ids = list(VILLAS)
@@ -461,7 +476,7 @@ for n, v in VILLAS.items():
 {cta(P, img=v["hero"].replace("000", "014"), title=t(f"Visita la Villa {n}", f"Visit Villa {n}"), interes=f"Villa%20{n}")}
 '''
     pages.append(page(f"{CAMP}villa-{n}/index.html", f"Villa {n} · Campanario Golf Villas, Estepona · Grupo SOMAR",
-         f"Villa {n} en El Campanario Golf, Estepona: 4 dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"]))
+         f"Villa {n} en El Campanario Golf, Estepona: 4 dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"], hero_image=v["hero"]))
 
 # EDIFICIO MUSEO
 P = "../../"
@@ -493,7 +508,7 @@ body = f'''
 {cta(P, img="museo-fachada", title=t("¿Quieres invertir con nosotros?","Want to invest with us?"), text=t("Buscamos nuevos activos en la Costa del Sol y estamos abiertos a coinvertir con otras familias.","We are looking for new assets on the Costa del Sol and are open to co-investing with other families."), interes="Inversion")}
 '''
 pages.append(page("proyectos/edificio-museo/index.html", "Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
-     "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada"))
+     "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada", hero_image="museo-fachada"))
 
 # NOSOTROS
 P = "../"
@@ -522,7 +537,7 @@ body = f'''
   <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-002", ("Villa con muro de piedra natural", "Villa with a natural stone wall"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 '''
-pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r4-014"))
+pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r4-014", hero_image="r4-014"))
 
 # CONTACTO
 P = "../"
