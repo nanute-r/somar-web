@@ -2,6 +2,7 @@
 <html lang="es" data-lang="es">
 <head>
 <meta charset="utf-8">
+<base href="/"><script>if(location.hostname==="nanute-r.github.io")document.querySelector("base").href="/somar-web/"</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Página no encontrada · Grupo SOMAR</title>
 <meta name="description" content="Página no encontrada.">
@@ -12,21 +13,21 @@
 <meta property="og:title" content="Página no encontrada · Grupo SOMAR"><meta property="og:description" content="Página no encontrada.">
 <meta property="og:url" content="https://www.gruposomarproperties.com/404.html"><meta property="og:image" content="https://www.gruposomarproperties.com/img/r5-014.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=d2c6045c">
-<script>try{var l=localStorage.getItem('somar-lang')||((navigator.language||'es').indexOf('es')===0?'es':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css?v=b8ff5e72">
+<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
 </head>
 <body>
 <a class="skip" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
 <header class="nav">
   <a class="logo" href="./" aria-label="Grupo SOMAR, inicio"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>SOMAR</a>
-  <nav aria-label="Principal"><a href="proyectos/"><span lang="es">Proyectos</span><span lang="en">Projects</span></a><a href="proyectos/campanario-golf-villas/"><span lang="es">Villas en venta</span><span lang="en">Villas for sale</span></a><a href="proyectos/edificio-museo/">Málaga</a><a href="nosotros/"><span lang="es">Nosotros</span><span lang="en">About</span></a></nav>
+  <nav id="site-nav" aria-label="Principal"><a href="proyectos/"><span lang="es">Proyectos</span><span lang="en">Projects</span></a><a href="proyectos/campanario-golf-villas/"><span lang="es">Villas en venta</span><span lang="en">Villas for sale</span></a><a href="proyectos/edificio-museo/">Málaga</a><a href="nosotros/"><span lang="es">Nosotros</span><span lang="en">About</span></a><a class="mobile-contact" href="contacto/"><span lang="es">Contacto</span><span lang="en">Contact</span></a></nav>
   <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
   <a class="btn solid" href="contacto/"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
-  <button class="menu" type="button" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
+  <button class="menu" type="button" aria-label="Menú" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
 </header>
 <main id="main">
 <section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><span class="label">404</span><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px"><span lang="es">Esta página no existe</span><span lang="en">This page does not exist</span></h1>
-<div class="row" style="margin-top:30px"><a class="btn solid" href="/"><span lang="es">Ir al inicio</span><span lang="en">Go home</span> <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div></section>
+<div class="row" style="margin-top:30px"><a class="btn solid" href="./"><span lang="es">Ir al inicio</span><span lang="en">Go home</span> <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div></section>
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -42,6 +43,6 @@
   <div class="top"><span id="lb-n"></span><button type="button" id="lb-x" aria-label="Cerrar / Close">×</button></div>
   <div class="stage"><button type="button" id="lb-p" aria-label="Anterior / Previous">‹</button><img alt=""><button type="button" id="lb-nx" aria-label="Siguiente / Next">›</button></div>
 </div>
-<script src="assets/site.js?v=d2c6045c" defer></script>
+<script src="assets/site.js?v=b8ff5e72" defer></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="es" data-lang="es">
 <head>
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contacto · Grupo SOMAR Properties</title>
 <meta name="description" content="Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.">
@@ -12,17 +13,17 @@
 <meta property="og:title" content="Contacto · Grupo SOMAR Properties"><meta property="og:description" content="Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.">
 <meta property="og:url" content="https://www.gruposomarproperties.com/contacto/"><meta property="og:image" content="https://www.gruposomarproperties.com/img/r5-014.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=d2c6045c">
-<script>try{var l=localStorage.getItem('somar-lang')||((navigator.language||'es').indexOf('es')===0?'es':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css?v=b8ff5e72">
+<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
 </head>
 <body>
 <a class="skip" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
 <header class="nav">
   <a class="logo" href="../" aria-label="Grupo SOMAR, inicio"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>SOMAR</a>
-  <nav aria-label="Principal"><a href="../proyectos/"><span lang="es">Proyectos</span><span lang="en">Projects</span></a><a href="../proyectos/campanario-golf-villas/"><span lang="es">Villas en venta</span><span lang="en">Villas for sale</span></a><a href="../proyectos/edificio-museo/">Málaga</a><a href="../nosotros/"><span lang="es">Nosotros</span><span lang="en">About</span></a></nav>
+  <nav id="site-nav" aria-label="Principal"><a href="../proyectos/"><span lang="es">Proyectos</span><span lang="en">Projects</span></a><a href="../proyectos/campanario-golf-villas/"><span lang="es">Villas en venta</span><span lang="en">Villas for sale</span></a><a href="../proyectos/edificio-museo/">Málaga</a><a href="../nosotros/"><span lang="es">Nosotros</span><span lang="en">About</span></a><a class="mobile-contact" href="../contacto/" aria-current="page"><span lang="es">Contacto</span><span lang="en">Contact</span></a></nav>
   <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
-  <a class="btn solid" href="../contacto/"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
-  <button class="menu" type="button" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
+  <a class="btn solid" href="../contacto/" aria-current="page"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
+  <button class="menu" type="button" aria-label="Menú" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
 </header>
 <main id="main">
 
@@ -36,10 +37,10 @@
   </div></div>
   <form class="form rv" id="form">
     <div class="two"><label><span lang="es">Nombre</span><span lang="en">Name</span><input id="f-name" required autocomplete="name"></label><label><span lang="es">Teléfono o email</span><span lang="en">Phone or email</span><input id="f-contact" required autocomplete="email"></label></div>
-    <label><span lang="es">Me interesa</span><span lang="en">I'm interested in</span><select id="f-topic"><option value="Villa 4">Villa 4</option><option value="Villa 5">Villa 5</option><option value="Villa 8">Villa 8</option><option value="Campanario">Campanario Golf Villas</option><option value="Inversion">Inversión / Investment</option><option value="Otro">Otro / Other</option></select></label>
+    <label><span lang="es">Me interesa</span><span lang="en">I'm interested in</span><select id="f-topic"><option value="Villa 4" data-topic-es="Villa 4" data-topic-en="Villa 4">Villa 4</option><option value="Villa 5" data-topic-es="Villa 5" data-topic-en="Villa 5">Villa 5</option><option value="Villa 8" data-topic-es="Villa 8" data-topic-en="Villa 8">Villa 8</option><option value="Campanario" data-topic-es="Campanario Golf Villas" data-topic-en="Campanario Golf Villas">Campanario Golf Villas</option><option value="Inversion" data-topic-es="Inversión" data-topic-en="Investment">Inversión / Investment</option><option value="Otro" data-topic-es="Otro" data-topic-en="Other">Otro / Other</option></select></label>
     <label><span lang="es">Mensaje</span><span lang="en">Message</span><textarea id="f-msg"></textarea></label>
     <button class="btn solid" type="submit" style="justify-self:start"><span lang="es">Enviar por WhatsApp</span><span lang="en">Send via WhatsApp</span> <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
-    <p class="mute" id="f-note" style="font-size:14px;margin:0"><span lang="es">Se abrirá WhatsApp con tu mensaje listo para enviar.</span><span lang="en">WhatsApp will open with your message ready to send.</span></p>
+    <p class="mute" role="status" style="font-size:14px;margin:0"><span id="f-note"><span lang="es">Se abrirá WhatsApp con tu mensaje listo para enviar.</span><span lang="en">WhatsApp will open with your message ready to send.</span></span><span id="f-fallback" hidden><span lang="es">Si WhatsApp no se ha abierto, escríbenos al +34 617 44 30 29 o a info@gruposomarproperties.com.</span><span lang="en">If WhatsApp did not open, message us on +34 617 44 30 29 or info@gruposomarproperties.com.</span></span></p>
   </form>
 </div></section>
 
@@ -58,6 +59,6 @@
   <div class="top"><span id="lb-n"></span><button type="button" id="lb-x" aria-label="Cerrar / Close">×</button></div>
   <div class="stage"><button type="button" id="lb-p" aria-label="Anterior / Previous">‹</button><img alt=""><button type="button" id="lb-nx" aria-label="Siguiente / Next">›</button></div>
 </div>
-<script src="../assets/site.js?v=d2c6045c" defer></script>
+<script src="../assets/site.js?v=b8ff5e72" defer></script>
 </body>
 </html>

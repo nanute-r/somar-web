@@ -53,11 +53,20 @@ def page(path, title, desc, body, og="r5-014"):
     depth = path.count("/")
     P = "../" * depth
     url = SITE + "/" + path.replace("index.html", "")
-    navl = "".join(f'<a href="{P}{h}"{" aria-current=page" if path.startswith(h) else ""}>{l}</a>' for h, l in NAV)
+    current = next((h for h, _ in reversed(NAV) if path.startswith(h)), None)
+    navl = "".join(f'<a href="{P}{h}"{" aria-current=page" if h == current else ""}>{l}</a>' for h, l in NAV)
+    contact = t("Contacto", "Contact")
+    contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
+    missing_page_base = (
+        '<base href="/"><script>if(location.hostname==="nanute-r.github.io")'
+        'document.querySelector("base").href="/somar-web/"</script>'
+        if path == "404.html" else ""
+    )
     doc = f'''<!DOCTYPE html>
 <html lang="es" data-lang="es">
 <head>
 <meta charset="utf-8">
+{missing_page_base}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
@@ -69,16 +78,16 @@ def page(path, title, desc, body, og="r5-014"):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/{og}.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{P}fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{P}assets/site.css?v={VER}">
-<script>try{{var l=localStorage.getItem('somar-lang')||((navigator.language||'es').indexOf('es')===0?'es':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}}catch(e){{}}</script>
+<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}}catch(e){{}}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
 </head>
 <body>
 <a class="skip" href="#main">{t("Saltar al contenido", "Skip to content")}</a>
 <header class="nav">
   <a class="logo" href="{P or './'}" aria-label="Grupo SOMAR, inicio">{LOGO}SOMAR</a>
-  <nav aria-label="Principal">{navl}</nav>
+  <nav id="site-nav" aria-label="Principal">{navl}<a class="mobile-contact" href="{P}contacto/"{contact_current}>{contact}</a></nav>
   <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
-  <a class="btn solid" href="{P}contacto/">{t("Contacto", "Contact")}</a>
-  <button class="menu" type="button" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
+  <a class="btn solid" href="{P}contacto/"{contact_current}>{contact}</a>
+  <button class="menu" type="button" aria-label="Menú" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
 </header>
 <main id="main">
 {body}
@@ -289,7 +298,7 @@ for n, v in VILLAS.items():
     <nav class="crumbs" aria-label="Ruta"><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../../">{t("Proyectos","Projects")}</a><span>/</span><a href="../">Campanario Golf Villas</a><span>/</span><span>Villa {n}</span></nav>
     <h1>Villa {n}</h1>
     <p class="lead">{v["short"]}</p>
-    <div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20la%20Villa%20{n}">{t("Pedir precio por WhatsApp","Ask for price on WhatsApp")} {ARROW}</a><a class="btn" href="#planos">{t("Ver planos","See floor plans")}</a></div>
+    <div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20la%20Villa%20{n}" data-href-en="https://wa.me/{WA}?text=Hello%2C%20I%20am%20interested%20in%20Villa%20{n}">{t("Pedir precio por WhatsApp","Ask for price on WhatsApp")} {ARROW}</a><a class="btn" href="#planos">{t("Ver planos","See floor plans")}</a></div>
     {stats([(f'{v["plot"]} m²', t("Parcela","Plot")), (f'{v["tot"]} m²', t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
@@ -374,7 +383,11 @@ pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "
 
 # CONTACTO
 P = "../"
-TOPICS = [("Villa 4", "Villa 4"), ("Villa 5", "Villa 5"), ("Villa 8", "Villa 8"), ("Campanario", "Campanario Golf Villas"), ("Inversion", "Inversión / Investment"), ("Otro", "Otro / Other")]
+TOPICS = [("Villa 4", "Villa 4"), ("Villa 5", "Villa 5"), ("Villa 8", "Villa 8"), ("Campanario", "Campanario Golf Villas"), ("Inversion", "Inversión", "Investment"), ("Otro", "Otro", "Other")]
+options = "".join(
+    f'<option value="{value}" data-topic-es="{labels[0]}" data-topic-en="{labels[-1]}">{" / ".join(labels)}</option>'
+    for value, *labels in TOPICS
+)
 body = f'''
 <section class="band" style="padding-top:150px"><div class="wrap split" style="align-items:start">
   <div class="rv"><span class="label">{t("Contacto","Contact")}</span><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Hablemos","Let's talk")}</h1>
@@ -386,10 +399,10 @@ body = f'''
   </div></div>
   <form class="form rv" id="form">
     <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required autocomplete="email"></label></div>
-    <label>{t("Me interesa","I'm interested in")}<select id="f-topic">{"".join(f'<option value="{v}">{l}</option>' for v, l in TOPICS)}</select></label>
+    <label>{t("Me interesa","I'm interested in")}<select id="f-topic">{options}</select></label>
     <label>{t("Mensaje","Message")}<textarea id="f-msg"></textarea></label>
     <button class="btn solid" type="submit" style="justify-self:start">{t("Enviar por WhatsApp","Send via WhatsApp")} {ARROW}</button>
-    <p class="mute" id="f-note" style="font-size:14px;margin:0">{t("Se abrirá WhatsApp con tu mensaje listo para enviar.","WhatsApp will open with your message ready to send.")}</p>
+    <p class="mute" role="status" style="font-size:14px;margin:0"><span id="f-note">{t("Se abrirá WhatsApp con tu mensaje listo para enviar.","WhatsApp will open with your message ready to send.")}</span><span id="f-fallback" hidden>{t(f"Si WhatsApp no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If WhatsApp did not open, message us on {PHONE} or {MAIL}.")}</span></p>
   </form>
 </div></section>
 '''
@@ -397,7 +410,7 @@ pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "
 
 # 404
 body = f'''<section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><span class="label">404</span><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Esta página no existe","This page does not exist")}</h1>
-<div class="row" style="margin-top:30px"><a class="btn solid" href="/">{t("Ir al inicio","Go home")} {ARROW}</a></div></div></section>'''
+<div class="row" style="margin-top:30px"><a class="btn solid" href="./">{t("Ir al inicio","Go home")} {ARROW}</a></div></div></section>'''
 page("404.html", "Página no encontrada · Grupo SOMAR", "Página no encontrada.", body)
 
 # sitemap
