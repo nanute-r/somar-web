@@ -8,3 +8,8 @@ Se publica en https://www.gruposomarproperties.com con GitHub Pages (archivo `CN
 - `og.jpg`, `favicon.svg`, `robots.txt`, `sitemap.xml`: compartir en redes y Google.
 
 Reglas de contenido: no usar el nombre "ATTA" (el proyecto se llama "Campanario Golf Villas"); precios "a consultar"; contacto por WhatsApp +34 617 44 30 29 e info@gruposomarproperties.com.
+
+## v2 (dic 2026): web con subpáginas
+- Las páginas HTML se generan con `python3 _build/build.py` (requiere Pillow). Edita textos y datos en ese archivo, no en los index.html generados.
+- Estilos y scripts compartidos en `assets/`. Tipografías Geist y Geist Mono en `fonts/` (licencia OFL).
+- Páginas: inicio, /proyectos/, /proyectos/campanario-golf-villas/ (+ villa-4, villa-5, villa-8), /proyectos/edificio-museo/, /nosotros/, /contacto/, 404.

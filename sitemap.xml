@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.gruposomarproperties.com/</loc>
-  </url>
+  <url><loc>https://www.gruposomarproperties.com/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/proyectos/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/proyectos/campanario-golf-villas/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/proyectos/campanario-golf-villas/villa-4/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/proyectos/campanario-golf-villas/villa-5/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/proyectos/campanario-golf-villas/villa-8/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/proyectos/edificio-museo/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/nosotros/</loc></url>
+  <url><loc>https://www.gruposomarproperties.com/contacto/</loc></url>
 </urlset>
