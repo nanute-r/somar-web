@@ -217,7 +217,7 @@ def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
                 f'{v["short"]}<span class="mini"><span>{v["plot"]} m² {t("parcela","plot")}</span><span>{v["tot"]} m² {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
                 sizes="(max-width:960px) 100vw, 33vw").replace('class="card rv"', 'class="card villa rv"')
-pins = "".join((f'<a class="pin av" href="villa-{n}/" style="left:{x}%;top:{y}%" aria-label="Villa {n}, {t("disponible","available")}">{n}<span class="tip">Villa {n} · {t("Disponible","Available")}</span></a>' if n in VILLAS else
+pins = "".join((f'<a class="pin av" href="villa-{n}/" style="left:{x}%;top:{y}%" aria-label="Villa {n}">{n}<span class="tip">Villa {n} · {t("Disponible","Available")}</span></a>' if n in VILLAS else
                 f'<span class="pin" style="left:{x}%;top:{y}%" tabindex="0" aria-label="Villa {n}">{n}<span class="tip">Villa {n} · {t("Vendida","Sold")}</span></span>') for n, x, y in PINS)
 rows = "".join(f'<tr><td>{LBL[k]}</td>' + "".join(f"<td>{VILLAS[n][k]} m²</td>" for n in VILLAS) + "</tr>" for k in ("plot", "built", "tot", "ter", "base", "pool"))
 rows += f'<tr><td>{t("Dormitorios / baños","Bedrooms / baths")}</td>' + "".join(f'<td>4 / {VILLAS[n]["bathn"]}</td>' for n in VILLAS) + "</tr>"
