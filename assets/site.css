@@ -124,15 +124,16 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 /* masterplan */
 .plan{position:relative;max-width:560px;width:100%;justify-self:center}
 .plan img{width:100%;height:auto;aspect-ratio:1100/1062;border-radius:14px}
-.pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(233,237,238,.35);background:rgba(11,16,18,.85);color:#8c9a9e;font:600 14px var(--mono);display:grid;place-items:center;text-decoration:none;cursor:default}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;font-size:12px!important;border-radius:50%;border:1px solid rgba(233,237,238,.35);background:rgba(11,16,18,.85);color:#8c9a9e;font:600 14px var(--mono);display:grid;place-items:center;text-decoration:none;cursor:default}
 .pin.av{background:var(--acc);border-color:var(--acc-glow);color:#04201e;cursor:pointer;animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(70,224,212,.6)}70%{box-shadow:0 0 0 16px rgba(70,224,212,0)}100%{box-shadow:0 0 0 0 rgba(70,224,212,0)}}
+.pin::after{content:"";position:absolute;inset:-7px;border-radius:50%}
 .pin .tip{position:absolute;bottom:120%;left:50%;translate:-50% 0;white-space:nowrap;background:#fff;color:var(--ink);font:500 12px var(--mono);padding:6px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 .pin:hover .tip,.pin:focus-visible .tip{opacity:1}
 
 .band.compact{padding:clamp(56px,7vw,96px) 0}
 .compact .split{max-width:1120px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,64px)}
-.compact .plan{max-width:430px}
+.compact .plan{max-width:480px}
 .compact h2{font-size:clamp(30px,3.4vw,46px)}
 @media(max-width:860px){.compact .split{grid-template-columns:1fr}.compact .plan{max-width:380px}}
 /* villas */
