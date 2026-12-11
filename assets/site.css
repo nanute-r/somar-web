@@ -130,6 +130,11 @@ html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important
 .pin .tip{position:absolute;bottom:120%;left:50%;translate:-50% 0;white-space:nowrap;background:#fff;color:var(--ink);font:500 12px var(--mono);padding:6px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 .pin:hover .tip,.pin:focus-visible .tip{opacity:1}
 
+.band.compact{padding:clamp(56px,7vw,96px) 0}
+.compact .split{max-width:1120px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,64px)}
+.compact .plan{max-width:430px}
+.compact h2{font-size:clamp(30px,3.4vw,46px)}
+@media(max-width:860px){.compact .split{grid-template-columns:1fr}.compact .plan{max-width:380px}}
 /* villas */
 .villas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
 @media(max-width:960px){.villas{grid-template-columns:1fr}}

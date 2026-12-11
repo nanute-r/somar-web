@@ -250,7 +250,7 @@ body = f'''
   <div class="data" style="margin-top:28px"><div><b>9′</b><span>San Pedro</span></div><div><b>15′</b><span>Puerto Banús</span></div><div><b>17′</b><span>Estepona</span></div><div><b>50′</b><span>{t("Aeropuerto","Airport")}</span></div></div></div>
   <div class="ph rv" style="aspect-ratio:4/5">{pic("r4-002", "Villa con piscina y palmeras", "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
-<section class="band dark grid-lines" id="masterplan"><div class="wrap split">
+<section class="band dark grid-lines compact" id="masterplan"><div class="wrap split">
   <div class="plan rv"><img src="{P}img/masterplan.jpg" alt="Plano de situación de las 8 villas junto al campo de golf" width="1100" height="1062" loading="lazy">{pins}</div>
   <div class="rv"><span class="label">Masterplan</span><h2 style="margin-top:16px">{t("Ocho parcelas frente al golf", "Eight plots facing the golf course")}</h2>
   <p class="lead" style="margin-top:18px">{t("Las villas 4, 5 y 8 siguen disponibles. Pulsa una para ver fotos, planos y superficies.", "Villas 4, 5 and 8 are still available. Tap one to see photos, plans and areas.")}</p>
