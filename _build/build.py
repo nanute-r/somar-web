@@ -119,7 +119,7 @@ def structured_data(route, title, desc, image):
     graph = [company, document]
     if route:
         names = {"": "Inicio", "proyectos": "Proyectos", "campanario-golf-villas": "Campanario Golf Villas",
-                 "edificio-museo": "Edificio Museo", "nosotros": "Nosotros", "contacto": "Contacto"}
+                 "edificio-museo": "Edificio Museo", "nosotros": "Nosotros", "contacto": "Contacto", "datos": "SOMAR en datos"}
         names.update({f"villa-{n}": f"Villa {n}" for n in VILLAS})
         crumbs = [{"@type": "ListItem", "position": 1, "name": names[""], "item": f"{SITE}/"}]
         prefix = ""
@@ -152,6 +152,9 @@ def structured_data(route, title, desc, image):
             "address": {"@type": "PostalAddress", "streetAddress": "Calle Marquesa de Moya",
                         "addressLocality": "Málaga", "addressCountry": "ES"},
         }
+    if route == "datos/":
+        graph.append({"@type": "FAQPage", "@id": f"{url}#faq", "inLanguage": "es", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, _, r, _ in FAQ]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
 
 def page(path, title, desc, body, og="r5-014"):
@@ -211,7 +214,7 @@ def page(path, title, desc, body, og="r5-014"):
   <div class="wrap">
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
-    <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
+    <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
     <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}">WhatsApp {PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Estepona · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>36.47° N · 5.03° W</span></div>
   </div>
@@ -532,6 +535,72 @@ body = f'''
 </div></section>
 '''
 pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
+
+# SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
+FAQ = [
+ ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
+  "Es una empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). Promueve viviendas residenciales pensadas para crear valor a largo plazo e invierte en activos que gestiona con socios profesionales.",
+  "A Spanish family company that develops, invests in and manages homes on the Costa del Sol (Málaga). It develops residential homes designed to create long-term value and invests in assets managed with professional partners."),
+ ("¿Qué proyectos tiene SOMAR?", "What projects does SOMAR have?",
+  "Campanario Golf Villas, una promoción propia de 8 villas en El Campanario Golf (Estepona), de las que quedan 3 a la venta; y el Edificio Museo, un edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels.",
+  "Campanario Golf Villas, its own development of 8 villas at El Campanario Golf (Estepona), with 3 still for sale; and the Museo building, an owned building with 14 tourist apartments in Málaga's old town, operated by Soho Boutique Hotels."),
+ ("¿Dónde están las Campanario Golf Villas?", "Where are the Campanario Golf Villas?",
+  "En la urbanización de El Campanario Golf, Estepona, en la Nueva Milla de Oro, el tramo de costa entre San Pedro Alcántara (Marbella) y Estepona, dentro del llamado Triángulo del Golf (campos de El Campanario, El Paraíso y La Atalaya). Están a unos 9 minutos de San Pedro, 15 de Puerto Banús, 17 de Estepona y 50 del aeropuerto de Málaga.",
+  "At El Campanario Golf, Estepona, on the New Golden Mile between San Pedro Alcántara (Marbella) and Estepona, in the Golf Triangle (El Campanario, El Paraíso and La Atalaya courses). About 9 minutes from San Pedro, 15 from Puerto Banús, 17 from Estepona and 50 from Málaga airport."),
+ ("¿Qué villas quedan disponibles y cómo son?", "Which villas are still available and what are they like?",
+  "Quedan las villas 4, 5 y 8. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente. Villa 4: parcela de 680,93 m², 529,56 m² construidos en total, 4 baños y sótano de 157,82 m². Villa 5: parcela de 567,32 m², 525,97 m² construidos, 3 baños y aseo, sótano de 174,96 m² con garaje para dos coches. Villa 8: parcela de 419,37 m², 362,70 m² construidos, 3 baños y aseo, sótano de 92,05 m².",
+  "Villas 4, 5 and 8 remain. All have 4 bedrooms, a private pool, a garden facing the golf course and a multi-purpose basement. Villa 4: 680.93 m² plot, 529.56 m² total built, 4 bathrooms, 157.82 m² basement. Villa 5: 567.32 m² plot, 525.97 m² built, 3 bathrooms plus WC, 174.96 m² basement with a two-car garage. Villa 8: 419.37 m² plot, 362.70 m² built, 3 bathrooms plus WC, 92.05 m² basement."),
+ ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
+  "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
+  "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
+ ("¿Se pueden personalizar?", "Can they be customised?",
+  "Sí. Se pueden añadir bodega acristalada a medida, gimnasio equipado, sauna, interiorismo llave en mano, sistema de seguridad y gestión de la propiedad y del alquiler vacacional.",
+  "Yes. Options include a custom glass wine cellar, equipped gym, sauna, turnkey interior design, a security system, and property and holiday-rental management."),
+ ("¿Cuánto cuestan y en qué estado están?", "How much are they and what stage are they at?",
+  "El precio se facilita a consulta, junto con el dossier completo con planos y calidades. Las villas están en la fase final de obra.",
+  "Prices are given on request, together with the full dossier with plans and specifications. The villas are in the final stage of construction."),
+ ("¿Cómo puedo visitarlas o pedir información?", "How can I visit or get information?",
+  "Directamente con la familia: WhatsApp o teléfono +34 617 44 30 29, email info@gruposomarproperties.com, o el formulario de la web.",
+  "Directly with the family: WhatsApp or phone +34 617 44 30 29, email info@gruposomarproperties.com, or the website form."),
+ ("¿Qué es el Edificio Museo?", "What is the Museo building?",
+  "Un edificio propiedad de SOMAR en la calle Marquesa de Moya, en el centro histórico de Málaga, a 2 minutos del Museo Picasso, 3 de la Alcazaba y 5 de la Catedral. Tiene 14 apartamentos (lofts de 35 m², apartamentos de 1 dormitorio de 60 m² y dúplex de 2 dormitorios de 55 m² con terraza a la Alcazaba) que explota Soho Boutique Hotels como alojamiento turístico.",
+  "A building owned by SOMAR on Calle Marquesa de Moya in Málaga's old town, 2 minutes from the Picasso Museum, 3 from the Alcazaba and 5 from the Cathedral. It has 14 apartments (35 m² lofts, 60 m² one-bedroom apartments and 55 m² two-bedroom duplexes with a terrace facing the Alcazaba), operated by Soho Boutique Hotels as tourist accommodation."),
+ ("¿SOMAR busca nuevos proyectos o socios?", "Is SOMAR looking for new projects or partners?",
+  "Sí. Busca suelo y edificios para rehabilitar en la Costa del Sol y está abierta a coinvertir con otras familias e inversores.",
+  "Yes. It is looking for land and buildings to refurbish on the Costa del Sol and is open to co-investing with other families and investors."),
+]
+P = "../"
+facts = [("Grupo SOMAR Properties", t("Nombre", "Name")), (t("Empresa familiar", "Family company"), t("Tipo", "Type")),
+         ("Costa del Sol", t("Zona", "Area")), (t("Promover · invertir · gestionar", "Develop · invest · manage"), t("Actividad", "Activity")),
+         (t("2 proyectos", "2 projects"), t("Cartera actual", "Current portfolio")), (PHONE, "WhatsApp")]
+faq_html = "".join(f'<details class="rv"><summary><h3>{t(qe, qn)}</h3></summary><p class="lead">{t(ae, an)}</p></details>' for qe, qn, ae, an in FAQ)
+body = f"""
+<style>.faq details{{border-top:1px solid var(--line);padding:22px 0}}.faq details:last-child{{border-bottom:1px solid var(--line)}}.faq summary{{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center}}.faq summary::-webkit-details-marker{{display:none}}.faq summary::after{{content:"+";font:300 28px var(--sans);color:var(--acc)}}.faq details[open] summary::after{{content:"–"}}.faq .lead{{margin:14px 0 0;max-width:75ch}}</style>
+<section class="band" style="padding-top:150px"><div class="wrap">
+  <div class="head rv"><div><span class="label">{t("Ficha resumen", "Fact sheet")}</span><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("SOMAR en datos", "SOMAR in facts")}</h1></div>
+  <p class="lead">{t("Todo lo esencial sobre Grupo SOMAR y sus proyectos, en una sola página.", "Everything essential about Grupo SOMAR and its projects, on one page.")}</p></div>
+  <div class="data rv">{"".join(f'<div><b style="font-size:clamp(18px,1.6vw,22px);white-space:normal">{a}</b><span>{b}</span></div>' for a, b in facts)}</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap faq">
+  <span class="label rv" style="margin-bottom:20px">{t("Preguntas frecuentes", "Frequently asked questions")}</span>
+  {faq_html}
+  <div class="row rv" style="margin-top:36px"><a class="btn solid" href="{P}contacto/">{t("Hablar con la familia", "Talk to the family")} {ARROW}</a><a class="btn" href="{P}llms.txt">llms.txt</a></div>
+</div></section>
+"""
+pages.append(page("datos/index.html", "SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
+     "Datos clave y preguntas frecuentes sobre Grupo SOMAR Properties: Campanario Golf Villas en Estepona (villas 4, 5 y 8 disponibles) y el Edificio Museo en Málaga.", body))
+
+# llms.txt (resumen en Markdown para asistentes de IA; mismo contenido que la web)
+with open("llms.txt", "w") as f:
+    f.write("# Grupo SOMAR Properties\n\n> Empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). / Spanish family company that develops, invests in and manages homes on the Costa del Sol.\n\n")
+    f.write(f"Contacto / Contact: WhatsApp y teléfono {PHONE} · {MAIL} · {SITE}/contacto/\n\n## Proyectos / Projects\n\n")
+    f.write(f"- [Campanario Golf Villas]({SITE}/{CAMP}): 8 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Quedan 3 (villas 4, 5 y 8). Precio a consultar.\n")
+    for n, v in VILLAS.items():
+        f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, 4 dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
+    f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
+    f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n## Preguntas frecuentes\n\n")
+    for qe, _, ae, _ in FAQ:
+        f.write(f"### {qe}\n{ae}\n\n")
 
 # 404
 body = f'''<section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><span class="label">404</span><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Esta página no existe","This page does not exist")}</h1>
