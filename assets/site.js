@@ -49,7 +49,6 @@ if('IntersectionObserver' in window&&!reducedMotion.matches){
 /* portada: imágenes que se suceden */
 const slideContainer=$('.hero .slides');
 if(slideContainer){
- const control=$('.slide-toggle'),label=localizedAttributes.find(({el})=>el===control);
  let index=0,timer,playing;
  const advance=async()=>{
   const started=timer;
@@ -69,13 +68,7 @@ if(slideContainer){
   playing=on;
   clearTimeout(timer);
   timer=on?setTimeout(advance,6500):undefined;
-  control.hidden=reducedMotion.matches;
-  $('span',control).textContent=on?'Ⅱ':'▶';
-  label.es=on?'Pausar fotos':'Reanudar fotos';
-  label.en=on?'Pause photos':'Resume photos';
-  control.setAttribute(label.attr,label[root.dataset.lang]);
  };
- control.addEventListener('click',()=>update(!playing));
  reducedMotion.addEventListener('change',()=>update(!reducedMotion.matches));
  update(!reducedMotion.matches);
 }
