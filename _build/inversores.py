@@ -21,7 +21,7 @@ STRATS = [
 WHY = [
  (t("Capital propio en cada operación", "Our own capital in every deal"), t("La familia invierte su patrimonio junto al de sus socios. Mismos riesgos, mismos intereses.", "The family invests its own wealth alongside its partners. Same risks, same interests.")),
  (t("La cadena completa en casa", "The full chain in-house"), t("Arquitectura, obra civil, promoción y venta a través de empresas de la familia y socios de confianza.", "Architecture, civil works, development and sales through family companies and trusted partners.")),
- (t("Sesenta años de oficio", "Sixty years of craft"), t("Tres generaciones construyendo en la Costa del Sol. Vivimos la crisis de 2008 desde dentro: por eso hoy crecemos proyecto a proyecto y con capital propio.", "Three generations building on the Costa del Sol. We lived through the 2008 crisis from the inside: that is why we now grow project by project, with our own capital.")),
+ (t("Sesenta años de oficio", "Sixty years of craft"), t("Tres generaciones construyendo en la Costa del Sol, con proyectos junto a arquitectos como César Pelli y Rafael Moneo.", "Three generations building on the Costa del Sol, with projects alongside architects such as César Pelli and Rafael Moneo.")),
  (t("Transparencia y trato directo", "Transparency and direct access"), t("Información periódica de cada proyecto y acceso directo a la familia, sin intermediarios.", "Regular reporting on every project and direct access to the family, with no middlemen.")),
 ]
 STEPS = [

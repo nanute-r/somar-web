@@ -1,5 +1,5 @@
 exec(open(os.path.join(ROOT, "_build", "historia_proyectos.py")).read())
-SLUG = {"Doña Julia Golf Resort": "dona-julia-golf-resort", "Park Hyatt Casares": "park-hyatt-casares", "Hoyo de Esparteros": "hoyo-de-esparteros", "Edificio Evemarina": "edificio-evemarina-las-palmas", "Town Center Cartagena Golf": "town-center-cartagena-golf", "Cortijo de Mazas": "cortijo-de-mazas"}
+SLUG = {"Doña Julia Golf Resort": "dona-julia-golf-resort", "Hoyo de Esparteros": "hoyo-de-esparteros", "Edificio Evemarina": "edificio-evemarina-las-palmas", "Town Center Cartagena Golf": "town-center-cartagena-golf", "Cortijo de Mazas": "cortijo-de-mazas"}
 # Trayectoria: historia de la familia detrás de SOMAR. Se importa desde build.py (exec) con sus helpers.
 TL = [
  ("1965", t("Nace el estudio", "The studio opens"),
@@ -15,17 +15,14 @@ TL = [
   t("Borja Ramos funda Grupo Evemarina: suelo, arquitectura, construcción y venta bajo un mismo techo, de la compra del solar a la entrega de llaves.",
     "Borja Ramos founds Grupo Evemarina: land, architecture, construction and sales under one roof, from buying the plot to handing over the keys.")),
  ("2002", t("Doña Julia", "Doña Julia"),
-  t("Arranca Doña Julia Golf Resort en Casares: 650 hectáreas entre Marbella y Sotogrande, con golf, hotel Hyatt y miles de viviendas.",
-    "Doña Julia Golf Resort begins in Casares: 650 hectares between Marbella and Sotogrande, with golf, a Hyatt hotel and thousands of homes.")),
+  t("Arranca Doña Julia Golf Resort en Casares: 650 hectáreas entre Marbella y Sotogrande, con golf, hoteles y miles de viviendas.",
+    "Doña Julia Golf Resort begins in Casares: 650 hectares between Marbella and Sotogrande, with golf, hotels and thousands of homes.")),
  ("2005", t("Escala nacional", "National scale"),
   t("Abre el campo Doña Julia Golf Club y el grupo trabaja desde Málaga, Sevilla, Madrid, Londres y Las Palmas.",
     "Doña Julia Golf Club opens and the group works from Málaga, Sevilla, Madrid, London and Las Palmas.")),
  ("2007", t("Arquitectura de autor", "Signature architecture"),
   t("Torre en Las Canteras (Las Palmas) diseñada con César Pelli, y al año siguiente hotel en el centro de Málaga con Rafael Moneo.",
     "A tower on Las Canteras (Las Palmas) designed with César Pelli, followed a year later by a hotel in central Málaga with Rafael Moneo.")),
- ("2009", t("La crisis", "The crisis"),
-  t("La crisis financiera paraliza el sector inmobiliario español y cierra el ciclo de Evemarina. Parte de sus proyectos quedan sin terminar; la familia vuelve a su origen: la arquitectura y los proyectos a escala humana.",
-    "The financial crisis halts the Spanish property sector and closes the Evemarina chapter. Some of its projects are left unfinished; the family returns to its roots: architecture and human-scale projects.")),
  ("2012", t("Al otro lado del Atlántico", "Across the Atlantic"),
   t("Ramos y Ramos proyecta el Town Center de Cartagena Golf, en Cartagena de Indias (Colombia).",
     "Ramos y Ramos designs the Cartagena Golf Town Center in Cartagena de Indias, Colombia.")),
@@ -39,10 +36,6 @@ FEAT = [
   t("650 ha frente al mar con campo de 18 hoyos de Antonio García Garrido, abierto en 2005, y promociones propias como Viñas del Golf, Marina y El Patio de Doña Julia.",
     "650 ha by the sea with an 18-hole course by Antonio García Garrido, open since 2005, and in-house developments such as Viñas del Golf, Marina and El Patio de Doña Julia."),
   ("Resort Doña Julia, Casares", "Doña Julia resort, Casares")),
- ("h-hyatt", t("2006 · Hotel", "2006 · Hotel"), "Park Hyatt Casares", t("Doña Julia, Casares", "Doña Julia, Casares"),
-  t("Resort de golf y spa proyectado con Hyatt y Arcadia Design. No llegó a abrir con Evemarina; hoy el edificio se transforma en el Conrad Costa del Sol, de otros promotores.",
-    "A golf and spa resort planned with Hyatt and Arcadia Design. It never opened under Evemarina; today the building is being turned into the Conrad Costa del Sol by other developers."),
-  ("Dibujo del hotel resort en Doña Julia", "Sketch of the resort hotel at Doña Julia")),
  ("h-moneo", t("2008 · Hotel y oficinas", "2008 · Hotel and offices"), "Hoyo de Esparteros", t("Centro de Málaga", "Central Málaga"),
   t("Hotel de 4 a 5 estrellas, oficinas y 220 plazas de aparcamiento, con anteproyecto de Rafael Moneo (Premio Pritzker) y convenio con el Ayuntamiento.",
     "A 4–5 star hotel, offices and 220 parking spaces, with a preliminary design by Rafael Moneo (Pritzker Prize) and an agreement with the city council."),
@@ -109,7 +102,7 @@ body = f'''
 <section class="band"><div class="wrap split" style="align-items:start">
   <div class="rv"><h2 style="margin-top:16px">{t("De un estudio de arquitectura a un grupo inmobiliario", "From an architecture studio to a property group")}</h2></div>
   <div class="rv"><p class="lead">{t("Todo empezó en un estudio de arquitectura en Málaga en 1965. La segunda generación lo convirtió en Ramos y Ramos y, en 2001, en Grupo Evemarina: una promotora que compraba el suelo, lo proyectaba, lo construía y lo vendía, con proyectos en Andalucía, Madrid, Canarias y Colombia.", "It all began with an architecture studio in Málaga in 1965. The second generation turned it into Ramos y Ramos and, in 2001, into Grupo Evemarina: a developer that bought the land, designed it, built it and sold it, with projects in Andalusia, Madrid, the Canary Islands and Colombia.")}</p>
-  <p class="lead">{t("La crisis de 2008 cerró aquel ciclo y nos enseñó lo que hoy guía a Grupo SOMAR: otra escala y otro ritmo, pocos proyectos, muy cuidados y con patrimonio propio.", "The 2008 crisis closed that chapter and taught us what guides Grupo SOMAR today: a different scale and pace, few projects, carefully made, with our own capital.")}</p></div>
+  <p class="lead">{t("Hoy, Grupo SOMAR recoge esa experiencia con otra escala y otro ritmo, pocos proyectos, muy cuidados y con patrimonio propio.", "Today Grupo SOMAR builds on that experience at a different scale and pace, few projects, carefully made, with our own capital.")}</p></div>
 </div></section>
 
 <section class="band dark grid-lines"><div class="wrap">
@@ -145,4 +138,4 @@ body = f'''
 </div></section>
 '''
 pages.append(page("trayectoria/index.html", "Trayectoria · 60 años de arquitectura y promoción · Grupo SOMAR Properties",
-     "La familia detrás de Grupo SOMAR: del estudio de arquitectura Ramos (1965) a Grupo Evemarina y Doña Julia Golf Resort, con proyectos junto a Hyatt, César Pelli y Rafael Moneo.", body, og="h-donajulia"))
+     "La familia detrás de Grupo SOMAR: del estudio de arquitectura Ramos (1965) a Grupo Evemarina y Doña Julia Golf Resort, con proyectos junto a César Pelli y Rafael Moneo.", body, og="h-donajulia"))
