@@ -1,3 +1,5 @@
+exec(open(os.path.join(ROOT, "_build", "historia_proyectos.py")).read())
+SLUG = {"Doña Julia Golf Resort": "dona-julia-golf-resort", "Park Hyatt Casares": "park-hyatt-casares", "Hoyo de Esparteros": "hoyo-de-esparteros", "Edificio Evemarina": "edificio-evemarina-las-palmas", "Town Center Cartagena Golf": "town-center-cartagena-golf", "Cortijo de Mazas": "cortijo-de-mazas"}
 # Trayectoria: historia de la familia detrás de SOMAR. Se importa desde build.py (exec) con sus helpers.
 TL = [
  ("1965", t("Nace el estudio", "The studio opens"),
@@ -81,11 +83,15 @@ COS = [
 
 P = "../"
 feat_html = "".join(
- f'<article class="hcard rv"><div class="ph">{pic(img, alt, "(max-width:760px) 100vw, (max-width:1100px) 50vw, 33vw")}</div>'
- f'<div class="bd"><span class="label">{tag}</span><h3>{name}</h3><span class="where">{where}</span><p>{txt}</p></div></article>'
+ f'<a class="hcard rv" href="{SLUG[name]}/"><div class="ph">{pic(img, alt, "(max-width:760px) 100vw, (max-width:1100px) 50vw, 33vw")}</div>'
+ f'<div class="bd"><span class="label">{tag}</span><h3>{name}</h3><span class="where">{where}</span><p>{txt}</p><span class="more">{t("Ver proyecto", "View project")} {ARROW}</span></div></a>'
  for img, tag, name, where, txt, alt in FEAT)
 tl_html = "".join(f'<li class="rv"><b>{y}</b><div><h3>{h}</h3><p>{p}</p></div></li>' for y, h, p in TL)
-arch_html = "".join(f'<li><span class="n">{n}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d in ARCH)
+ALINK = {"Viñas del Golf": "dona-julia-golf-resort", "Marina de Doña Julia": "dona-julia-golf-resort", "El Patio de Doña Julia": "dona-julia-golf-resort", "Residencial Tafira": "edificio-evemarina-las-palmas", "Las Palmeras Golf": "edificio-evemarina-las-palmas"}
+def aname(n):
+    if "Ciudad de la Salud" in n: return f'<a href="ciudad-de-la-salud/">{n} →</a>'
+    return f'<a href="{ALINK[n]}/">{n} →</a>' if n in ALINK else n
+arch_html = "".join(f'<li><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d in ARCH)
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
 body = f'''
@@ -115,6 +121,9 @@ body = f'''
   <div class="hcards">{feat_html}</div>
 </div></section>
 
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="partners rv"><span class="label">{t("Hemos trabajado con", "We have worked with")}</span><ul>{"".join(f"<li><b>{n}</b><span>{r}</span></li>" for n, r in [("Hyatt", t("Hotelería", "Hospitality")), ("César Pelli", t("Arquitectura", "Architecture")), ("Rafael Moneo", t("Arquitectura · Pritzker", "Architecture · Pritzker")), ("Arcadia Design", t("Diseño hotelero", "Hotel design")), ("A. García Garrido", t("Diseño de golf", "Golf design")), ("Aymerich Golf", t("Gestión de golf", "Golf management"))])}</ul></div>
+</div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="head rv"><div><span class="label">{t("Archivo", "Archive")}</span><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>
   <ul class="arch rv">{arch_html}</ul>

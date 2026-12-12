@@ -109,6 +109,7 @@ OG_ALT = {
     "h-donajulia": "Viviendas de Doña Julia Golf Resort en Casares frente al campo de golf",
 }
 
+HIST_NAMES = {}
 def structured_data(route, title, desc, image):
     url = f"{SITE}/{route}"
     company = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Grupo SOMAR Properties",
@@ -127,7 +128,7 @@ def structured_data(route, title, desc, image):
         for segment in route.rstrip("/").split("/"):
             prefix += segment + "/"
             crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1,
-                           "name": names[segment], "item": f"{SITE}/{prefix}"})
+                           "name": names.get(segment, HIST_NAMES.get(segment, segment)), "item": f"{SITE}/{prefix}"})
         document["breadcrumb"] = {"@type": "BreadcrumbList", "itemListElement": crumbs}
 
     villas = {f"{CAMP}villa-{n}/": n for n in VILLAS}
@@ -610,6 +611,11 @@ with open("llms.txt", "w") as f:
         f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, 4 dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
     f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
     f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n## Preguntas frecuentes\n\n")
+    f.write("## Trayectoria de la familia / Family track record\n\n")
+    for h in HP:
+        nm = h["name"] if "<span" not in h["name"] else "Ciudad de la Salud"
+        f.write(f"- [{nm}]({SITE}/trayectoria/{h['slug']}/) ({h['year']})\n")
+    f.write("\n")
     for qe, _, ae, _ in FAQ:
         f.write(f"### {qe}\n{ae}\n\n")
 
