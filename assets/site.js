@@ -154,11 +154,26 @@ if(galleryButtons.length){
 /* formulario de contacto → WhatsApp */
 const form=$('#form');
 if(form){const q=new URLSearchParams(location.search).get('interes');if(q){const o=$$('#f-topic option').find(o=>o.value===q);if(o)o.selected=true}
- form.addEventListener('submit',e=>{e.preventDefault();const es=root.dataset.lang!=='en';
-  const topic=$('#f-topic').selectedOptions[0].dataset;
-  const m=`${es?'Hola, soy':'Hello, I am'} ${$('#f-name').value} (${$('#f-contact').value}). ${es?'Me interesa':'Interested in'}: ${es?topic.topicEs:topic.topicEn}. ${$('#f-msg').value}`;
-  const a=document.createElement('a');a.href='https://wa.me/34617443029?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
-  $('#f-note').hidden=true;$('#f-fallback').hidden=false;
+ const show=id=>['f-note','f-ok','f-wait','f-fallback'].forEach(x=>{$('#'+x).hidden=x!==id});
+ form.addEventListener('submit',async e=>{e.preventDefault();const es=root.dataset.lang!=='en';
+  const via=(e.submitter&&e.submitter.dataset.via)||'mail';
+  const topic=$('#f-topic').selectedOptions[0].dataset,name=$('#f-name').value,contact=$('#f-contact').value,msg=$('#f-msg').value,tp=es?topic.topicEs:topic.topicEn;
+  if(via==='wa'){
+   const m=`${es?'Hola, soy':'Hello, I am'} ${name} (${contact}). ${es?'Me interesa':'Interested in'}: ${tp}. ${msg}`;
+   const a=document.createElement('a');a.href='https://wa.me/34617443029?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+   show('f-fallback');return;
+  }
+  const btns=$$('button[type=submit]',form);btns.forEach(b=>b.disabled=true);show('f-wait');
+  try{
+   const r=await fetch('https://formsubmit.co/ajax/info@gruposomarproperties.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({Nombre:name,Contacto:contact,Interes:tp,Mensaje:msg,Idioma:es?'ES':'EN',_subject:`Web SOMAR · ${tp} · ${name}`,_template:'table',_captcha:'false',_replyto:contact.includes('@')?contact:undefined})});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);
+   show('f-ok');form.reset();
+  }catch(err){
+   location.href='mailto:info@gruposomarproperties.com?subject='+encodeURIComponent('Web SOMAR · '+tp)+'&body='+encodeURIComponent(`${name}\n${contact}\n\n${msg}`);
+   show('f-fallback');
+  }finally{btns.forEach(b=>b.disabled=false)}
  })}
 
 /* cifras que cuentan al aparecer */

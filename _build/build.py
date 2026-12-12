@@ -550,8 +550,8 @@ body = f'''
     <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required autocomplete="email"></label></div>
     <label>{t("Me interesa","I'm interested in")}<select id="f-topic">{options}</select></label>
     <label>{t("Mensaje","Message")}<textarea id="f-msg"></textarea></label>
-    <button class="btn solid" type="submit" style="justify-self:start">{t("Enviar por WhatsApp","Send via WhatsApp")} {ARROW}</button>
-    <p class="mute" role="status" style="font-size:14px;margin:0"><span id="f-note">{t("Se abrirá WhatsApp con tu mensaje listo para enviar.","WhatsApp will open with your message ready to send.")}</span><span id="f-fallback" hidden>{t(f"Si WhatsApp no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If WhatsApp did not open, message us on {PHONE} or {MAIL}.")}</span></p>
+    <div class="sendrow"><button class="btn solid" type="submit" data-via="mail">{t("Enviar por email","Send by email")}</button><button class="btn btn-wa" type="submit" data-via="wa">{t("Enviar por WhatsApp","Send via WhatsApp")}</button></div>
+    <p class="mute" role="status" aria-live="polite" style="font-size:14px;margin:0"><span id="f-note">{t("Por email nos llega al momento; por WhatsApp se abrirá la app con tu mensaje listo.","By email it reaches us instantly; WhatsApp opens with your message ready.")}</span><span id="f-ok" hidden>{t("Mensaje enviado. Te respondemos muy pronto.","Message sent. We will reply very soon.")}</span><span id="f-wait" hidden>{t("Enviando…","Sending…")}</span><span id="f-fallback" hidden>{t(f"Si no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If nothing opened, message us on {PHONE} or {MAIL}.")}</span></p>
   </form>
 </div></section>
 '''

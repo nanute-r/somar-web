@@ -485,3 +485,9 @@ html{-webkit-tap-highlight-color:transparent}a,button{touch-action:manipulation}
 .cways a:hover i{background:var(--ink);border-color:var(--ink)}.cways a:hover svg{stroke:#fff}
 @media(max-width:520px){.cways a{grid-template-columns:44px minmax(0,1fr);gap:14px}.cways i{width:44px;height:44px}.cways em{display:none}.cways b{font-size:clamp(18px,5.4vw,22px)}}
 .foot a.nw{white-space:nowrap;overflow-wrap:normal}
+.sendrow{display:flex;flex-wrap:wrap;gap:12px}
+.sendrow .btn{flex:1 1 200px;justify-content:center}
+.btn.btn-wa{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.btn-wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#25d366;margin-right:4px}
+.btn.btn-wa:hover{border-color:#25d366}
+.btn[disabled]{opacity:.55;cursor:progress}
