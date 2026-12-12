@@ -1,10 +1,10 @@
 exec(open(os.path.join(ROOT, "_build", "historia_proyectos.py")).read())
-SLUG = {"Doña Julia Golf Resort": "dona-julia-golf-resort", "Hoyo de Esparteros": "hoyo-de-esparteros", "Edificio Evemarina": "edificio-evemarina-las-palmas", "Town Center Cartagena Golf": "town-center-cartagena-golf", "Cortijo de Mazas": "cortijo-de-mazas"}
+SLUG = {"Doña Julia Golf Resort": "dona-julia-golf-resort", "Hoyo de Esparteros": "hoyo-de-esparteros", "Edificio Evemarina": "edificio-evemarina-las-palmas", "Cartagena Golf": "town-center-cartagena-golf", "Cortijo de Mazas": "cortijo-de-mazas"}
 # Trayectoria: historia de la familia detrás de SOMAR. Se importa desde build.py (exec) con sus helpers.
 TL = [
  ("1965", t("Nace el estudio", "The studio opens"),
-  t("El arquitecto Eduardo Ramos Guerbos abre su estudio en Málaga: colegios, hoteles, oficinas, viviendas y planes urbanísticos en toda la Costa del Sol.",
-    "Architect Eduardo Ramos Guerbos opens his practice in Málaga: schools, hotels, offices, homes and master plans across the Costa del Sol.")),
+  t("El arquitecto Eduardo Ramos Guerbós abre su estudio en Málaga: colegios, hoteles, oficinas, viviendas y planes urbanísticos en toda la provincia de Málaga, de la costa a Ronda.",
+    "Architect Eduardo Ramos Guerbós opens his practice in Málaga: schools, hotels, offices, homes and master plans across the province of Málaga, from the coast to Ronda.")),
  ("1971", "Pamasa",
   t("La familia impulsa Pamasa, empresa malagueña de asfaltos y obra civil que sigue activa más de cincuenta años después.",
     "The family drives Pamasa, a Málaga asphalt and civil works company still active more than fifty years later.")),
@@ -24,15 +24,15 @@ TL = [
   t("Torre en Las Canteras (Las Palmas) diseñada con César Pelli, y al año siguiente hotel en el centro de Málaga con Rafael Moneo.",
     "A tower on Las Canteras (Las Palmas) designed with César Pelli, followed a year later by a hotel in central Málaga with Rafael Moneo.")),
  ("2012", t("Al otro lado del Atlántico", "Across the Atlantic"),
-  t("Ramos y Ramos proyecta el Town Center de Cartagena Golf, en Cartagena de Indias (Colombia).",
-    "Ramos y Ramos designs the Cartagena Golf Town Center in Cartagena de Indias, Colombia.")),
+  t("Ramos y Ramos proyecta la ordenación urbanística y el Town Center de Cartagena Golf, en Cartagena de Indias (Colombia).",
+    "Ramos y Ramos designs the master plan and Town Center of Cartagena Golf in Cartagena de Indias, Colombia.")),
  (t("Hoy", "Today"), "Grupo SOMAR Properties",
   t("La siguiente generación: el Edificio Museo junto al Museo Picasso de Málaga y las villas de El Campanario Golf en Estepona.",
     "The next generation: the Museo building next to Málaga's Picasso Museum and the villas at El Campanario Golf in Estepona.")),
 ]
 
 FEAT = [
- ("h-donajulia", t("2002 · Promoción y urbanización", "2002 · Development"), "Doña Julia Golf Resort", t("Casares, Málaga", "Casares, Málaga"),
+ ("h-dj-lago", t("2002 · Promoción y urbanización", "2002 · Development"), "Doña Julia Golf Resort", t("Casares, Málaga", "Casares, Málaga"),
   t("650 ha frente al mar con campo de 18 hoyos de Antonio García Garrido, abierto en 2005, y promociones propias como Viñas del Golf, Marina y El Patio de Doña Julia.",
     "650 ha by the sea with an 18-hole course by Antonio García Garrido, open since 2005, and in-house developments such as Viñas del Golf, Marina and El Patio de Doña Julia."),
   ("Resort Doña Julia, Casares", "Doña Julia resort, Casares")),
@@ -44,10 +44,10 @@ FEAT = [
   t("Torre residencial en primera línea de Las Canteras, junto al Auditorio Alfredo Kraus, diseñada con César Pelli, autor de las Torres Petronas.",
     "A beachfront residential tower on Las Canteras, next to the Alfredo Kraus Auditorium, designed with César Pelli, architect of the Petronas Towers."),
   ("Boceto de la torre en Las Canteras", "Sketch of the tower on Las Canteras")),
- ("h-cartagena", t("2012 · Arquitectura", "2012 · Architecture"), "Town Center Cartagena Golf", t("Cartagena de Indias, Colombia", "Cartagena de Indias, Colombia"),
-  t("Centro comercial y de ocio para un desarrollo de golf en el Caribe colombiano, proyectado por Ramos y Ramos Arquitectos.",
-    "A retail and leisure centre for a golf development on Colombia's Caribbean coast, designed by Ramos y Ramos Arquitectos."),
-  ("Dibujo del Town Center de Cartagena Golf", "Sketch of the Cartagena Golf Town Center")),
+ ("h-ca-terreno", t("2012 · Urbanismo y arquitectura", "2012 · Planning and architecture"), "Cartagena Golf", t("Cartagena de Indias, Colombia", "Cartagena de Indias, Colombia"),
+  t("Plan de ordenación urbanística de un desarrollo de golf en el Caribe colombiano y su Town Center, de Ramos y Ramos Arquitectos.",
+    "Master plan for a golf development on Colombia's Caribbean coast and its Town Center, by Ramos y Ramos Arquitectos."),
+  ("Plan de Cartagena Golf sobre la foto aérea", "Cartagena Golf master plan over the aerial photo")),
  ("h-mazas", t("2008 · Viviendas", "2008 · Homes"), "Cortijo de Mazas", t("Málaga", "Málaga"),
   t("Viviendas pareadas con jardín, solárium y bodega en la zona alta de Málaga, promovidas por Macesa.",
     "Semi-detached homes with gardens, solariums and cellars in the hills of Málaga, developed by Macesa."),
@@ -55,19 +55,22 @@ FEAT = [
 ]
 
 ARCH = [
- ("Viñas del Golf", "Casares", "2006", t("61 apartamentos en primera línea de golf", "61 frontline golf apartments")),
- ("Marina de Doña Julia", "Casares", "2006", t("101 apartamentos junto a la playa", "101 apartments near the beach")),
- ("El Patio de Doña Julia", "Casares", "2006", t("54 apartamentos a pie de golf", "54 apartments on the golf course")),
- ("La Hacienda de Mijas Golf", "Mijas", "2006", t("260 apartamentos y áticos en el Valle del Golf", "260 apartments and penthouses in the Golf Valley")),
- ("Isla Carey", "Sotogrande", "2005", t("Áticos y dúplex sobre la marina", "Penthouses and duplexes on the marina")),
- ("Altos de Montecastillo", "Jerez de la Frontera", "2006", t("339 apartamentos frente al golf", "339 apartments facing the golf course")),
- ("La Alcabaleta", t("El Limonar, Málaga", "El Limonar, Málaga"), "2006", t("30 chalés pareados de lujo", "30 luxury semi-detached houses")),
- ("Residencial Tafira", "Las Palmas", "2006", t("87 lofts y dúplex", "87 lofts and duplexes")),
- ("Las Palmeras Golf", "Las Palmas", "2005", t("Campo de golf urbano y centro de ocio", "Urban golf course and leisure centre")),
- (t("Ciudad de la Salud", "Health City"), "Casares", "2008", t("Proyecto sanitario, docente y hotelero sobre 700 ha", "Healthcare, education and hotel project on 700 ha")),
- ("Cenes de la Vega", "Granada", "2006", t("Proyecto de 65 viviendas", "65-home project")),
- ("Edificio San Juan Bosco", "Málaga", "", t("Viviendas y trasteros", "Homes and storage")),
- (t("Edificio Bahía", "Bahía building"), t("Caleta de Vélez, Málaga", "Caleta de Vélez, Málaga"), "", t("6 viviendas y local comercial frente al puerto", "6 homes and a shop facing the harbour")),
+ ("Viñas del Golf", "Casares", "2006", t("61 apartamentos en primera línea de golf", "61 frontline golf apartments"), "a-vinas"),
+ ("Marina de Doña Julia", "Casares", "2006", t("101 apartamentos junto a la playa", "101 apartments near the beach"), "a-marina"),
+ ("El Patio de Doña Julia", "Casares", "2006", t("54 apartamentos a pie de golf", "54 apartments on the golf course"), "a-patio"),
+ ("La Hacienda de Mijas Golf", "Mijas", "2006", t("260 apartamentos y áticos en el Valle del Golf", "260 apartments and penthouses in the Golf Valley"), "a-hacienda"),
+ ("Isla Carey", "Sotogrande", "2005", t("Áticos y dúplex sobre la marina", "Penthouses and duplexes on the marina"), "a-islacarey"),
+ ("Altos de Montecastillo", "Jerez de la Frontera", "2006", t("339 apartamentos frente al golf", "339 apartments facing the golf course"), "a-montecastillo"),
+ ("La Alcabaleta", t("El Limonar, Málaga", "El Limonar, Málaga"), "2006", t("30 chalés pareados de lujo", "30 luxury semi-detached houses"), "a-alcabaleta"),
+ ("Residencial Brisamar", t("Benalmádena pueblo", "Benalmádena village"), "2006", t("183 viviendas con vistas al mar", "183 homes with sea views"), "a-brisamar"),
+ ("Colina de la Luz", t("Tolox, Sierra de las Nieves", "Tolox, Sierra de las Nieves"), "2006", t("Viviendas de 1 a 3 dormitorios entre pueblos blancos", "1 to 3-bedroom homes among white villages"), "a-colina"),
+ ("Residencial Tafira", "Las Palmas", "2006", t("87 lofts y dúplex", "87 lofts and duplexes"), "a-tafira"),
+ ("Edificio Neo", "Las Palmas", "2006", t("45 viviendas en la ciudad", "45 homes in the city"), "a-neo"),
+ ("Las Palmeras Golf", "Las Palmas", "2005", t("Campo de golf urbano y centro de ocio", "Urban golf course and leisure centre"), "a-palmeras"),
+ (t("Ciudad de la Salud", "Health City"), "Casares", "2008", t("Proyecto sanitario, docente y hotelero sobre 700 ha", "Healthcare, education and hotel project on 700 ha"), None),
+ ("Cenes de la Vega", "Granada", "2006", t("Proyecto de 65 viviendas", "65-home project"), None),
+ ("Edificio San Juan Bosco", "Málaga", "", t("Viviendas y trasteros", "Homes and storage"), None),
+ (t("Edificio Bahía", "Bahía building"), t("Caleta de Vélez, Málaga", "Caleta de Vélez, Málaga"), "", t("6 viviendas y local comercial frente al puerto", "6 homes and a shop facing the harbour"), None),
 ]
 
 COS = [
@@ -87,7 +90,8 @@ ALINK = {"Viñas del Golf": "dona-julia-golf-resort", "Marina de Doña Julia": "
 def aname(n):
     if "Ciudad de la Salud" in n: return f'<a href="ciudad-de-la-salud/">{n} →</a>'
     return f'<a href="{ALINK[n]}/">{n} →</a>' if n in ALINK else n
-arch_html = "".join(f'<li><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d in ARCH)
+arch_html = "".join(f'<li><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d, im in ARCH if not im)
+agrid_html = "".join(f'<figure class="acard">{gal_btn(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
 body = f'''
@@ -112,7 +116,7 @@ body = f'''
 
 <section class="band"><div class="wrap">
   <div class="head rv"><div><h2>{t("Obra con firma", "Signature work")}</h2></div>
-  <p class="lead">{t("Una selección de proyectos en los que han participado la familia y sus empresas, con algunos de los nombres más importantes de la arquitectura y la hotelería.", "A selection of projects the family and its companies have been part of, alongside some of the biggest names in architecture and hospitality.")}</p></div>
+  <p class="lead">{t("Una selección de proyectos en los que han participado la familia y sus empresas, con algunos de los nombres más importantes de la arquitectura.", "A selection of projects the family and its companies have been part of, alongside some of the biggest names in architecture.")}</p></div>
   <div class="hcards">{feat_html}</div>
 </div></section>
 
@@ -121,7 +125,8 @@ body = f'''
 </div></section>
 <section class="band" id="archivo" style="padding-top:0"><div class="wrap">
   <div class="head rv"><div><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>
-  <ul class="arch rv">{arch_html}</ul>
+  <div class="agrid rv">{agrid_html}</div>
+  <ul class="arch rv" style="margin-top:40px">{arch_html}</ul>
 </div></section>
 
 <section class="band dark"><div class="wrap">
