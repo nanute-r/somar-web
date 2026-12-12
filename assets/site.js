@@ -154,7 +154,7 @@ if(galleryButtons.length){
 /* formulario de contacto → WhatsApp */
 const form=$('#form');
 if(form){const q=new URLSearchParams(location.search).get('interes');if(q){const o=$$('#f-topic option').find(o=>o.value===q);if(o)o.selected=true}
- const show=id=>['f-note','f-ok','f-wait','f-fallback'].forEach(x=>{$('#'+x).hidden=x!==id});
+ const show=id=>['f-note','f-ok','f-wait','f-fallback','f-err'].forEach(x=>{$('#'+x).hidden=x!==id});
  form.addEventListener('submit',async e=>{e.preventDefault();const es=root.dataset.lang!=='en';
   const via=(e.submitter&&e.submitter.dataset.via)||'mail';
   const topic=$('#f-topic').selectedOptions[0].dataset,name=$('#f-name').value,contact=$('#f-contact').value,msg=$('#f-msg').value,tp=es?topic.topicEs:topic.topicEn;
@@ -171,8 +171,7 @@ if(form){const q=new URLSearchParams(location.search).get('interes');if(q){const
    if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);
    show('f-ok');form.reset();
   }catch(err){
-   location.href='mailto:info@gruposomarproperties.com?subject='+encodeURIComponent('Web SOMAR · '+tp)+'&body='+encodeURIComponent(`${name}\n${contact}\n\n${msg}`);
-   show('f-fallback');
+   show('f-err');
   }finally{btns.forEach(b=>b.disabled=false)}
  })}
 

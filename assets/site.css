@@ -491,3 +491,4 @@ html{-webkit-tap-highlight-color:transparent}a,button{touch-action:manipulation}
 .btn.btn-wa::before{content:"";width:9px;height:9px;border-radius:50%;background:#25d366;margin-right:4px}
 .btn.btn-wa:hover{border-color:#25d366}
 .btn[disabled]{opacity:.55;cursor:progress}
+.okmsg{color:#1f7a4d;font-weight:500;font-size:15px}
