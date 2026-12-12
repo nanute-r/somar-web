@@ -146,7 +146,7 @@ def structured_data(route, title, desc, image):
             "@type": "SingleFamilyResidence", "name": f"Villa {n} · Campanario Golf Villas", "url": url, "image": image,
             "numberOfBedrooms": 4,
             "floorSize": {"@type": "QuantitativeValue", "value": float(VILLAS[n]["built"].replace(",", ".")), "unitCode": "MTK"},
-            "address": {"@type": "PostalAddress", "addressLocality": "Estepona", "addressRegion": "Málaga", "addressCountry": "ES"},
+            "address": {"@type": "PostalAddress", "addressLocality": "Marbella", "addressRegion": "Málaga", "addressCountry": "ES"},
         }
     elif route == "proyectos/edificio-museo/":
         document["mainEntity"] = {
@@ -217,8 +217,8 @@ def page(path, title, desc, body, og="r5-014"):
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
     <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversión", "Investment")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
-    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Estepona · Málaga</span></div>
-    <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Estepona, Málaga</span></div>
+    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Marbella · Málaga</span></div>
+    <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
 <a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>
@@ -290,7 +290,7 @@ P = ""
 body = f'''
 <section class="hero">
   <div class="bg slides" aria-hidden="true">{pic("r5-014", "", eager=True, cls="on", hero=True)}<template>{pic("r4-000", "", hero=True)}{pic("r8-002", "", hero=True)}</template></div>
-  <div class="hud"><span><span class="dot"></span>{t("Costa del Sol · España", "Costa del Sol · Spain")}</span><span>Estepona, Málaga</span></div>
+  <div class="hud"><span><span class="dot"></span>{t("Costa del Sol · España", "Costa del Sol · Spain")}</span><span>Marbella, Málaga</span></div>
   <div class="in">
     
     <h1 style="margin-top:18px">{t("Arquitectura mediterránea, pensada en familia", "Mediterranean architecture, built as a family")}</h1>
