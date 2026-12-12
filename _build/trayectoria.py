@@ -95,7 +95,7 @@ body = f'''
   <div class="hud" style="position:static;margin-bottom:56px"><span><span class="dot"></span>{t("Archivo familiar", "Family archive")}</span><span>1965 — 2026</span></div>
   <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Trayectoria","Track record")}</span></nav>
   <h1>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h1>
-  <p class="lead" style="margin-top:24px">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada villa hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every villa there are six decades of craft.")}</p>
+  <p class="lead" style="margin-top:24px">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada hogar hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every home there are six decades of craft.")}</p>
   {stats([("1965", t("Primer estudio", "First studio")), ("3", t("Generaciones", "Generations")), ("650 ha", t("Doña Julia, Casares", "Doña Julia, Casares")), ("2", t("Países", "Countries"))])}
 </div></section>
 
