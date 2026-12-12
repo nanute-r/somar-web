@@ -96,7 +96,7 @@ WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
 HOUSE = '<svg viewBox="0 0 120 90" fill="none" stroke="#46e0d4" stroke-width="1.2" aria-hidden="true"><path d="M8 84h104M20 84V44l40-32 40 32v40"/><path d="M48 84V60h24v24"/><path d="M20 44h80" stroke-dasharray="3 5" opacity=".6"/><circle cx="60" cy="38" r="5"/></svg>'
 
 NAV = [("proyectos/", t("Proyectos", "Projects")), ("trayectoria/", t("Trayectoria", "Track record")),
-       ("inversores/", t("Inversores", "Investors")), ("nosotros/", t("Nosotros", "About"))]
+       ("inversores/", t("Inversión", "Investment")), ("nosotros/", t("Nosotros", "About"))]
 
 OG_ALT = {
     "r5-014": "Villa de Campanario Golf al atardecer con piscina privada",
@@ -216,7 +216,7 @@ def page(path, title, desc, body, og="r5-014"):
   <div class="wrap">
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
-    <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversores", "Investors")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
+    <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversión", "Investment")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
     <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}">WhatsApp {PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Estepona · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>36.47° N · 5.03° W</span></div>
   </div>
@@ -322,11 +322,6 @@ body = f'''
   </div>
   <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")} {ARROW}</a><span class="note" style="margin:0">{t("* Grupo Evemarina, 2006.", "* Grupo Evemarina, 2006.")}</span></div>
 </div></section>
-<section class="band"><div class="wrap"><a class="invest rv" href="inversores/">
-  <div class="ph">{pic("r8-014", "", "(max-width:860px) 100vw, 50vw")}</div>
-  <div class="bd"><span class="label">{t("Para inversores", "For investors")}</span><h2>{t("Invierte junto a la familia", "Invest alongside the family")}</h2>
-  <p class="lead">{t("Coinversión en vivienda prime, rehabilitación y activos en renta en la Costa del Sol, con capital familiar en cada operación.", "Co-investment in prime homes, refurbishment and income assets on the Costa del Sol, with family capital in every deal.")}</p>
-  <span class="btn solid">{t("Ver propuesta para inversores", "See the investor proposal")} {ARROW}</span></div></a></div></section>
 <section class="band dark grid-lines"><div class="wrap split">
   <div class="rv"><span class="label">{t("Quiénes somos", "Who we are")}</span><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds to stay")}</h2></div>
   <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas que crean valor duradero e invertimos en activos que gestionamos con socios profesionales, buscando preservar el capital y obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario.", "Grupo SOMAR is our family's company. We develop homes that create lasting value and invest in assets we manage with professional partners, aiming to preserve capital and earn sound returns across the whole property cycle.")}</p>
@@ -347,14 +342,14 @@ body = f'''
     <button type="button" data-c="all" aria-pressed="true">{t("Todos", "All")}<em>4</em></button>
     <button type="button" data-c="venta" aria-pressed="false">{t("En venta", "For sale")}<em>1</em></button>
     <button type="button" data-c="gestion" aria-pressed="false">{t("En gestión", "Managed")}<em>1</em></button>
-    <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
     <button type="button" data-c="anterior" aria-pressed="false">{t("Trayectoria", "Track record")}<em>1</em></button>
+    <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
     {card("campanario-golf-villas/", "r8-002", t("En venta · 3 de 8", "For sale · 3 of 8"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), cat="venta", wide=True, sizes="100vw")}
     {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga old town · 14 apartments."), cat="gestion")}
-    {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), cat="futuro", off=True, ghost=True)}
     {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Doña Julia Golf Resort, Park Hyatt Casares y obra con César Pelli y Rafael Moneo.", "Doña Julia Golf Resort, Park Hyatt Casares and work with César Pelli and Rafael Moneo."), cat="anterior", off=True)}
+    {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), cat="futuro", off=True, ghost=True)}
   </div>
 </div></section>
 {cta("../")}

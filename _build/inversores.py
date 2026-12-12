@@ -50,11 +50,11 @@ ways = "".join(f'<a class="way rv" href="{P}contacto/?interes=Inversion"><h3>{a}
 body = f'''
 <section class="hero short">
   <div class="bg">{pic("r4-014", ("Villa al atardecer con el salón iluminado", "Villa at dusk with the living room lit"), eager=True, hero=True)}</div>
-  <div class="hud"><span><span class="dot"></span>{t("Inversores", "Investors")}</span><span>Costa del Sol · 36.5° N</span></div>
-  <div class="in"><nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Inversores","Investors")}</span></nav>
-  <h1>{t("Invierte junto a la familia", "Invest alongside the family")}</h1>
-  <p class="lead">{t("Coinvertimos en vivienda prime y activos singulares en la Costa del Sol, con nuestro propio capital en cada operación y sesenta años de oficio detrás.", "We co-invest in prime homes and distinctive assets on the Costa del Sol, with our own capital in every deal and sixty years of craft behind us.")}</p>
-  <div class="row on-img"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Solicitar presentación", "Request a presentation")} {ARROW}</a><a class="btn" href="https://wa.me/{WA}">WhatsApp</a></div>
+  <div class="hud"><span><span class="dot"></span>{t("Inversión", "Investment")}</span><span>Costa del Sol · 36.5° N</span></div>
+  <div class="in"><nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Inversión","Investment")}</span></nav>
+  <h1>{t("Inversión con visión de largo plazo", "Investing with a long-term view")}</h1>
+  <p class="lead">{t("Invertimos nuestro propio patrimonio en vivienda y activos singulares de la Costa del Sol y, en proyectos concretos, lo hacemos junto a otras familias y socios.", "We invest our own capital in homes and distinctive assets on the Costa del Sol and, on specific projects, we do so alongside other families and partners.")}</p>
+  <div class="row on-img"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablar con la familia", "Talk to the family")} {ARROW}</a><a class="btn" href="{P}trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
   <div class="stats"><div>{cnt(60, suf="+")}<span>{t("Años de oficio", "Years of craft")}</span></div><div>{cnt(10000, pre="+", shown="+10.000")}<span>{t("Viviendas construidas o proyectadas*", "Homes built or planned*")}</span></div><div>{cnt(650, suf=" ha")}<span>{t("Mayor desarrollo: Doña Julia", "Largest scheme: Doña Julia")}</span></div><div>{cnt(2)}<span>{t("Activos hoy en cartera", "Assets in portfolio today")}</span></div></div>
   </div>
 </section>
@@ -92,11 +92,11 @@ body = f'''
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Colaborar", "Partner with us")}</span><h2>{t("Tres formas de entrar", "Three ways in")}</h2></div></div>
+  <div class="head rv"><div><span class="label">{t("Colaborar", "Partner with us")}</span><h2>{t("Cómo colaboramos", "How we partner")}</h2></div></div>
   <div class="ways">{ways}</div>
   <p class="note rv" style="margin-top:28px">{t("Esta página es informativa y no constituye una oferta de inversión ni de valores. Cada operación se documenta por separado.", "This page is for information only and is not an offer of investment or securities. Each deal is documented separately.")}</p>
 </div></section>
-{cta(P, img="r5-014", title=t("Hablemos de tu próxima inversión", "Let's talk about your next investment"), text=t("Te enviamos la presentación del grupo y las oportunidades en estudio, y lo comentamos con calma.", "We'll send you the group presentation and the opportunities we are studying, and talk it through."), interes="Inversion")}
+{cta(P, img="r5-014", title=t("¿Hablamos?", "Shall we talk?"), text=t("Si compartes nuestra forma de ver el largo plazo, nos encantará conocerte.", "If you share our long-term view, we would love to meet you."), interes="Inversion")}
 '''
-pages.append(page("inversores/index.html", "Inversores · Coinvierte con la familia · Grupo SOMAR Properties",
+pages.append(page("inversores/index.html", "Inversión · Grupo SOMAR Properties",
      "Coinversión en vivienda prime y activos en la Costa del Sol con Grupo SOMAR: capital familiar en cada operación, sesenta años de trayectoria y trato directo.", body, og="r4-014"))
