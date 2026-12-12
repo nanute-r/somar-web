@@ -18,11 +18,14 @@ TL = [
   t("Arranca Doña Julia Golf Resort en Casares: 650 hectáreas entre Marbella y Sotogrande, con golf, hotel Hyatt y miles de viviendas.",
     "Doña Julia Golf Resort begins in Casares: 650 hectares between Marbella and Sotogrande, with golf, a Hyatt hotel and thousands of homes.")),
  ("2005", t("Escala nacional", "National scale"),
-  t("Abre el campo Doña Julia Golf Club. El grupo factura 164 M€, supera los 200 empleados y tiene sedes en Málaga, Sevilla, Madrid, Londres y Las Palmas.",
-    "Doña Julia Golf Club opens. The group reaches €164M in revenue, more than 200 employees and offices in Málaga, Sevilla, Madrid, London and Las Palmas.")),
+  t("Abre el campo Doña Julia Golf Club y el grupo trabaja desde Málaga, Sevilla, Madrid, Londres y Las Palmas.",
+    "Doña Julia Golf Club opens and the group works from Málaga, Sevilla, Madrid, London and Las Palmas.")),
  ("2007", t("Arquitectura de autor", "Signature architecture"),
   t("Torre en Las Canteras (Las Palmas) diseñada con César Pelli, y al año siguiente hotel en el centro de Málaga con Rafael Moneo.",
     "A tower on Las Canteras (Las Palmas) designed with César Pelli, followed a year later by a hotel in central Málaga with Rafael Moneo.")),
+ ("2009", t("La crisis", "The crisis"),
+  t("La crisis financiera paraliza el sector inmobiliario español y cierra el ciclo de Evemarina. Parte de sus proyectos quedan sin terminar; la familia vuelve a su origen: la arquitectura y los proyectos a escala humana.",
+    "The financial crisis halts the Spanish property sector and closes the Evemarina chapter. Some of its projects are left unfinished; the family returns to its roots: architecture and human-scale projects.")),
  ("2012", t("Al otro lado del Atlántico", "Across the Atlantic"),
   t("Ramos y Ramos proyecta el Town Center de Cartagena Golf, en Cartagena de Indias (Colombia).",
     "Ramos y Ramos designs the Cartagena Golf Town Center in Cartagena de Indias, Colombia.")),
@@ -37,8 +40,8 @@ FEAT = [
     "650 ha by the sea with an 18-hole course by Antonio García Garrido, open since 2005, and in-house developments such as Viñas del Golf, Marina and El Patio de Doña Julia."),
   ("Resort Doña Julia, Casares", "Doña Julia resort, Casares")),
  ("h-hyatt", t("2006 · Hotel", "2006 · Hotel"), "Park Hyatt Casares", t("Doña Julia, Casares", "Doña Julia, Casares"),
-  t("Resort de golf y spa de seis estrellas proyectado con Hyatt y Arcadia Design: 72.000 m², spa de 4.500 m² y piscina de 2.000 m².",
-    "A six-star golf and spa resort planned with Hyatt and Arcadia Design: 72,000 m², a 4,500 m² spa and a 2,000 m² pool."),
+  t("Resort de golf y spa proyectado con Hyatt y Arcadia Design. No llegó a abrir con Evemarina; hoy el edificio se transforma en el Conrad Costa del Sol, de otros promotores.",
+    "A golf and spa resort planned with Hyatt and Arcadia Design. It never opened under Evemarina; today the building is being turned into the Conrad Costa del Sol by other developers."),
   ("Dibujo del hotel resort en Doña Julia", "Sketch of the resort hotel at Doña Julia")),
  ("h-moneo", t("2008 · Hotel y oficinas", "2008 · Hotel and offices"), "Hoyo de Esparteros", t("Centro de Málaga", "Central Málaga"),
   t("Hotel de 4 a 5 estrellas, oficinas y 220 plazas de aparcamiento, con anteproyecto de Rafael Moneo (Premio Pritzker) y convenio con el Ayuntamiento.",
@@ -100,14 +103,13 @@ body = f'''
   <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Trayectoria","Track record")}</span></nav>
   <h1>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h1>
   <p class="lead" style="margin-top:24px">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada villa hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every villa there are six decades of craft.")}</p>
-  {stats([("1965", t("Primer estudio", "First studio")), ("3", t("Generaciones", "Generations")), ("+10.000", t("Viviendas construidas o proyectadas*", "Homes built or planned*")), ("650 ha", t("Doña Julia, Casares", "Doña Julia, Casares"))])}
-  <p class="note">{t("* Grupo Evemarina, 2006.", "* Grupo Evemarina, 2006.")}</p>
+  {stats([("1965", t("Primer estudio", "First studio")), ("3", t("Generaciones", "Generations")), ("650 ha", t("Doña Julia, Casares", "Doña Julia, Casares")), ("2", t("Países", "Countries"))])}
 </div></section>
 
 <section class="band"><div class="wrap split" style="align-items:start">
   <div class="rv"><h2 style="margin-top:16px">{t("De un estudio de arquitectura a un grupo inmobiliario", "From an architecture studio to a property group")}</h2></div>
   <div class="rv"><p class="lead">{t("Todo empezó en un estudio de arquitectura en Málaga en 1965. La segunda generación lo convirtió en Ramos y Ramos y, en 2001, en Grupo Evemarina: una promotora que compraba el suelo, lo proyectaba, lo construía y lo vendía, con proyectos en Andalucía, Madrid, Canarias y Colombia.", "It all began with an architecture studio in Málaga in 1965. The second generation turned it into Ramos y Ramos and, in 2001, into Grupo Evemarina: a developer that bought the land, designed it, built it and sold it, with projects in Andalusia, Madrid, the Canary Islands and Colombia.")}</p>
-  <p class="lead">{t("Hoy, Grupo SOMAR recoge esa experiencia con otra escala y otro ritmo: pocos proyectos, muy cuidados y con patrimonio propio.", "Today Grupo SOMAR builds on that experience at a different scale and pace: few projects, carefully made, with our own capital.")}</p></div>
+  <p class="lead">{t("La crisis de 2008 cerró aquel ciclo y nos enseñó lo que hoy guía a Grupo SOMAR: otra escala y otro ritmo, pocos proyectos, muy cuidados y con patrimonio propio.", "The 2008 crisis closed that chapter and taught us what guides Grupo SOMAR today: a different scale and pace, few projects, carefully made, with our own capital.")}</p></div>
 </div></section>
 
 <section class="band dark grid-lines"><div class="wrap">
@@ -122,7 +124,7 @@ body = f'''
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="partners rv"><span class="label">{t("Hemos trabajado con", "We have worked with")}</span><ul>{"".join(f"<li><b>{n}</b><span>{r}</span></li>" for n, r in [("Hyatt", t("Hotelería", "Hospitality")), ("César Pelli", t("Arquitectura", "Architecture")), ("Rafael Moneo", t("Arquitectura · Pritzker", "Architecture · Pritzker")), ("Arcadia Design", t("Diseño hotelero", "Hotel design")), ("A. García Garrido", t("Diseño de golf", "Golf design")), ("Aymerich Golf", t("Gestión de golf", "Golf management"))])}</ul></div>
+  <div class="partners rv"><span class="label">{t("Hemos trabajado con", "We have worked with")}</span><ul>{"".join(f"<li><b>{n}</b><span>{r}</span></li>" for n, r in [("César Pelli", t("Arquitectura", "Architecture")), ("Rafael Moneo", t("Arquitectura · Pritzker", "Architecture · Pritzker")), ("Arcadia Design", t("Diseño hotelero", "Hotel design")), ("A. García Garrido", t("Diseño de golf", "Golf design")), ("Aymerich Golf", t("Gestión de golf", "Golf management"))])}</ul></div>
 </div></section>
 <section class="band" id="archivo" style="padding-top:0"><div class="wrap">
   <div class="head rv"><div><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>

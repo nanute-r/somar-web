@@ -314,11 +314,11 @@ body = f'''
   {costa_map(P)}
   <div class="kpis on-dark">
     <div class="rv"><b data-count="1965" data-dec="0" data-pre="" data-suf="" data-nosep="1">1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
-    <div class="rv"><b data-count="10000" data-pre="+">+10.000</b><span>{t("Viviendas construidas o proyectadas*", "Homes built or planned*")}</span></div>
-    <div class="rv"><b data-count="650" data-suf=" ha">650 ha</b><span>{t("Doña Julia Golf Resort", "Doña Julia Golf Resort")}</span></div>
-    <div class="rv"><b>Hyatt, Pelli, Moneo</b><span>{t("Algunos de nuestros socios", "Some of our partners")}</span></div>
+    <div class="rv"><b>3</b><span>{t("Generaciones de arquitectos y promotores", "Generations of architects and developers")}</span></div>
+    <div class="rv"><b>2</b><span>{t("Activos hoy en cartera, con capital propio", "Assets in portfolio today, with our own capital")}</span></div>
+    <div class="rv"><b>Pelli, Moneo</b><span>{t("Arquitectos con los que ha trabajado la familia", "Architects the family has worked with")}</span></div>
   </div>
-  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")} {ARROW}</a><span class="note" style="margin:0">{t("* Grupo Evemarina, 2006.", "* Grupo Evemarina, 2006.")}</span></div>
+  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")} {ARROW}</a></div>
 </div></section>
 <section class="band dark grid-lines"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds to stay")}</h2></div>
@@ -346,7 +346,7 @@ body = f'''
   <div class="cards">
     {card("campanario-golf-villas/", "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), cat="venta", wide=True, sizes="100vw")}
     {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga old town · 14 apartments."), cat="gestion")}
-    {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Doña Julia Golf Resort, Park Hyatt Casares y obra con César Pelli y Rafael Moneo.", "Doña Julia Golf Resort, Park Hyatt Casares and work with César Pelli and Rafael Moneo."), cat="anterior", off=True)}
+    {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Del estudio de arquitectura de 1965 a proyectos con César Pelli y Rafael Moneo.", "From the 1965 architecture studio to projects with César Pelli and Rafael Moneo."), cat="anterior", off=True)}
     {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), cat="futuro", off=True, ghost=True)}
   </div>
 </div></section>
@@ -484,6 +484,10 @@ body = f'''
   <div class="data" style="margin-top:28px">{"".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b, _ in TYPES)}</div></div>
   <div class="ph rv" style="aspect-ratio:1">{pic("museo-entrada", ("Entrada del edificio con la placa de Soho Boutique", "Building entrance with the Soho Boutique sign"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="scarce rv">
+  <div><h2>{t("Un activo cada vez más escaso","An increasingly scarce asset")}</h2></div>
+  <p class="lead">{t("En julio de 2026 Málaga aprobó una moratoria de tres años que veta nuevos hoteles y apartamentos turísticos en suelo residencial. Los edificios que ya están en explotación, como este, ganan valor en un centro con la oferta congelada.","In July 2026 Málaga approved a three-year moratorium banning new hotels and tourist apartments on residential land. Buildings already in operation, like this one, gain value in a centre where new supply is frozen.")}</p>
+</div></div></section>
 <section class="band dark grid-lines"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres formas de quedarse","Three ways to stay")}</h2></div></div>
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
@@ -560,8 +564,8 @@ FAQ = [
   "Sí. SOMAR coinvierte con otras familias, family offices y socios estratégicos en promoción residencial prime, rehabilitación de edificios y activos en renta en la Costa del Sol, siempre con capital de la familia en cada operación. Se puede entrar por proyecto, aportar suelo o un edificio o colaborar como socio estratégico. La información está en la página de inversores y se puede pedir la presentación del grupo por WhatsApp (+34 617 44 30 29) o email.",
   "Yes. SOMAR co-invests with other families, family offices and strategic partners in prime residential development, building refurbishment and income assets on the Costa del Sol, always with family capital in each deal. You can join a specific project, contribute land or a building, or partner strategically. Details are on the investors page, and the group presentation is available via WhatsApp (+34 617 44 30 29) or email."),
  ("¿Qué experiencia tiene la familia detrás de SOMAR?", "What experience does the family behind SOMAR have?",
-  "Tres generaciones de arquitectura y promoción en Málaga: el estudio de Eduardo Ramos Guerbos (1965), Ramos y Ramos Arquitectos (1992) y Grupo Evemarina (2001), fundado por Borja Ramos, que desarrolló Doña Julia Golf Resort en Casares (650 ha, campo de golf abierto en 2005 y hotel proyectado con Hyatt) y proyectos con César Pelli (Las Palmas) y Rafael Moneo (Málaga). En 2005 el grupo facturó 164 M€ y superaba los 200 empleados.",
-  "Three generations of architecture and development in Málaga: the studio of Eduardo Ramos Guerbos (1965), Ramos y Ramos Arquitectos (1992) and Grupo Evemarina (2001), founded by Borja Ramos, which developed Doña Julia Golf Resort in Casares (650 ha, golf course open since 2005 and a hotel planned with Hyatt) and projects with César Pelli (Las Palmas) and Rafael Moneo (Málaga). In 2005 the group had €164M in revenue and more than 200 employees."),
+  "Tres generaciones de arquitectura y promoción en Málaga: el estudio de Eduardo Ramos Guerbos (1965), Ramos y Ramos Arquitectos (1992) y Grupo Evemarina (2001), fundado por Borja Ramos, que desarrolló Doña Julia Golf Resort en Casares (650 ha, campo de golf abierto en 2005 y hotel proyectado con Hyatt) y proyectos con César Pelli (Las Palmas) y Rafael Moneo (Málaga). La crisis financiera de 2008 paralizó el sector y cerró el ciclo de Evemarina; hoy Grupo SOMAR trabaja a otra escala, con pocos proyectos y capital propio.",
+  "Three generations of architecture and development in Málaga: the studio of Eduardo Ramos Guerbos (1965), Ramos y Ramos Arquitectos (1992) and Grupo Evemarina (2001), founded by Borja Ramos, which developed Doña Julia Golf Resort in Casares (650 ha, golf course open since 2005 and a hotel planned with Hyatt) and projects with César Pelli (Las Palmas) and Rafael Moneo (Málaga). The 2008 financial crisis brought the sector to a halt and closed the Evemarina chapter; today Grupo SOMAR works at a different scale, with few projects and its own capital."),
  ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
   "Es una empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). Promueve viviendas residenciales pensadas para crear valor a largo plazo e invierte en activos que gestiona con socios profesionales.",
   "A Spanish family company that develops, invests in and manages homes on the Costa del Sol (Málaga). It develops residential homes designed to create long-term value and invests in assets managed with professional partners."),

@@ -21,7 +21,7 @@ STRATS = [
 WHY = [
  (t("Capital propio en cada operación", "Our own capital in every deal"), t("La familia invierte su patrimonio junto al de sus socios. Mismos riesgos, mismos intereses.", "The family invests its own wealth alongside its partners. Same risks, same interests.")),
  (t("La cadena completa en casa", "The full chain in-house"), t("Arquitectura, obra civil, promoción y venta a través de empresas de la familia y socios de confianza.", "Architecture, civil works, development and sales through family companies and trusted partners.")),
- (t("Sesenta años de oficio", "Sixty years of craft"), t("De Doña Julia a proyectos con Hyatt, César Pelli y Rafael Moneo. Conocemos el ciclo, también el difícil.", "From Doña Julia to projects with Hyatt, César Pelli and Rafael Moneo. We know the cycle, including the hard parts.")),
+ (t("Sesenta años de oficio", "Sixty years of craft"), t("Tres generaciones construyendo en la Costa del Sol. Vivimos la crisis de 2008 desde dentro: por eso hoy crecemos proyecto a proyecto y con capital propio.", "Three generations building on the Costa del Sol. We lived through the 2008 crisis from the inside: that is why we now grow project by project, with our own capital.")),
  (t("Transparencia y trato directo", "Transparency and direct access"), t("Información periódica de cada proyecto y acceso directo a la familia, sin intermediarios.", "Regular reporting on every project and direct access to the family, with no middlemen.")),
 ]
 STEPS = [
@@ -64,9 +64,10 @@ body = f'''
   <div class="kpis">
     <div class="rv">{cnt(26.7, dec=1, suf=" M", shown="26,7 M")}<span>{t("Pasajeros en el aeropuerto de Málaga en 2025, récord histórico (+7,4 %)", "Passengers at Málaga airport in 2025, an all-time record (+7.4%)")}</span></div>
     <div class="rv">{cnt(28, suf=" %")}<span>{t("De las compraventas de vivienda de la provincia en 2025 las hicieron no residentes", "Of home sales in the province in 2025 were made by non-residents")}</span></div>
-    <div class="rv">{cnt(1500, suf=" M€", shown="1.500 M€")}<span>{t("Inversión prevista en la ampliación del aeropuerto, 2027–2031", "Planned investment to expand the airport, 2027–2031")}</span></div>
+    <div class="rv">{cnt(12265, shown="12.265")}<span>{t("Viviendas nuevas vendidas en la Costa del Sol en 2025, frente a un stock de 5.328", "New homes sold on the Costa del Sol in 2025, against a stock of 5,328")}</span></div>
+    <div class="rv">{cnt(8.1, dec=1, pre="+", suf=" %", shown="+8,1 %")}<span>{t("Revalorización de la vivienda prime en Marbella en 2025, frente al 3,2 % de media mundial", "Prime home price growth in Marbella in 2025, against a 3.2% global average")}</span></div>
   </div>
-  <p class="note rv">{t("Fuentes: Aena, balance 2025 del Aeropuerto de Málaga-Costa del Sol y nota de 28-11-2025; Colegio de Registradores, datos 2025 publicados por idealista. * Grupo Evemarina, 2006.", "Sources: Aena, 2025 results for Málaga-Costa del Sol Airport and release of 28-11-2025; Spanish Land Registry (Colegio de Registradores), 2025 data published by idealista. * Grupo Evemarina, 2006.")}</p>
+  <p class="note rv">{t("Fuentes: Aena, balance 2025 del Aeropuerto de Málaga-Costa del Sol; Colegio de Registradores, datos 2025 publicados por idealista; Savills, Obra Nueva Costa del Sol 2025/26; Knight Frank, The Wealth Report 2026 (índice PIRI 100).", "Sources: Aena, 2025 results for Málaga-Costa del Sol Airport; Spanish Land Registry, 2025 data published by idealista; Savills, Costa del Sol New Build 2025/26; Knight Frank, The Wealth Report 2026 (PIRI 100 index).")}</p>
 </div></section>
 
 <section class="band dark grid-lines"><div class="wrap">
@@ -85,6 +86,15 @@ body = f'''
   <div class="specs">{why}</div>
 </div></section>
 
+<section class="band"><div class="wrap split" style="align-items:start">
+  <div class="rv"><h2>{t("Construir con criterio", "Building responsibly")}</h2>
+  <p class="lead" style="margin-top:22px">{t("Las nuevas generaciones de inversores miran cómo se construye, no solo cuánto rinde. Nosotros lo aplicamos en cada proyecto.", "The new generation of investors looks at how things are built, not just at returns. We apply it in every project.")}</p></div>
+  <ul class="esg rv">
+    <li><h3>{t("Energía", "Energy")}</h3><p>{t("Las villas de Campanario llevan aerotermia, placas solares integradas y domótica.", "The Campanario villas have aerothermal climate control, integrated solar panels and home automation.")}</p></li>
+    <li><h3>{t("Rehabilitar antes que demoler", "Refurbish before demolishing")}</h3><p>{t("El Edificio Museo recupera un inmueble del centro histórico en lugar de levantar uno nuevo.", "The Museo building brings a historic-centre property back to life instead of putting up a new one.")}</p></li>
+    <li><h3>{t("Gobierno claro", "Clear governance")}</h3><p>{t("Una sociedad por proyecto, capital familiar dentro e información periódica a cada socio.", "One vehicle per project, family capital inside and regular reporting to every partner.")}</p></li>
+  </ul>
+</div></section>
 <section class="band"><div class="wrap">
   <div class="head rv"><div><h2>{t("Cómo trabajamos", "How we work")}</h2></div></div>
   <ol class="steps">{steps}</ol>

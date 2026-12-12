@@ -18,7 +18,7 @@ HP = [
   claves=[(t("El campo", "The course"), t("18 hoyos y unos 6.000 m en la ladera, con vistas al Mediterráneo y greens de 700 m² de media, algunos de más de 1.000 m².", "18 holes and about 6,000 m on the hillside, with Mediterranean views and greens averaging 700 m², some over 1,000 m².")),
           (t("Tres promociones propias", "Three in-house developments"), t("Viñas del Golf (61 apartamentos), Marina de Doña Julia (101) y El Patio de Doña Julia (54).", "Viñas del Golf (61 apartments), Marina de Doña Julia (101) and El Patio de Doña Julia (54).")),
           (t("Una sola arquitectura", "One architecture"), t("Baja edificabilidad, un máximo de dos o tres alturas y criterio común para todo el resort.", "Low density, two or three storeys at most and a common design code for the whole resort.")),
-          (t("Hoy", "Today"), t("La urbanización está terminada y el complejo reúne unas 2.000 viviendas construidas.", "The infrastructure is complete and the resort has around 2,000 homes built."))],
+          (t("Hoy", "Today"), t("La primera fase se completó y el complejo reúne unas 2.000 viviendas. La segunda fase quedó parada con la crisis de 2008.", "Phase one was completed and the resort has around 2,000 homes. Phase two was halted by the 2008 crisis."))],
   gal=[("h-dj-aerial", ("Vista aérea del resort hasta el mar", "Aerial view of the resort down to the sea"), "w2 h2"),
        ("h-dj-golf", ("Campo de golf con la sierra al fondo", "Golf course with the mountains behind"), ""),
        ("h-dj-golf2", ("Green con vistas al mar", "Green with sea views"), ""),
@@ -30,16 +30,17 @@ HP = [
  dict(slug="park-hyatt-casares", name="Park Hyatt Casares", hero="h-hyatt",
   alt=("Dibujo del hotel resort escalonado sobre el golf", "Sketch of the terraced resort hotel above the golf course"),
   year="2006", kind=t("Hotel", "Hotel"), place="Doña Julia, Casares",
-  tag=t("El hotel de seis estrellas de Doña Julia, proyectado con Hyatt.", "Doña Julia's six-star hotel, planned with Hyatt."),
+  tag=t("El hotel que Doña Julia proyectó con Hyatt y que la crisis dejó sin abrir.", "The hotel Doña Julia planned with Hyatt, left unopened by the crisis."),
   intro=[t("La pieza central de Doña Julia: un resort de golf y spa que Grupo Evemarina acordó con Hyatt para que fuera el único hotel de la cadena en la Costa del Sol y su establecimiento vacacional de mayor categoría en Europa.",
              "The centrepiece of Doña Julia: a golf and spa resort agreed between Grupo Evemarina and Hyatt to be the chain's only hotel on the Costa del Sol and its highest-category holiday property in Europe."),
-           t("Lo diseñaron Arcadia Design International y Ramos y Ramos como una hacienda andaluza, con el lobby, los restaurantes y las suites arriba y las habitaciones escalonadas por debajo, como un pueblo blanco. Borca 2000 empezó a construirlo.",
-             "Arcadia Design International and Ramos y Ramos designed it as an Andalusian hacienda, with the lobby, restaurants and suites above and the rooms stepping down below like a white village. Borca 2000 started building it.")],
-  ficha=[(t("Categoría", "Category"), t("Seis estrellas · Park Hyatt", "Six stars · Park Hyatt")),
+           t("Lo diseñaron Arcadia Design International y Ramos y Ramos como una hacienda andaluza, con el lobby, los restaurantes y las suites arriba y las habitaciones escalonadas por debajo, como un pueblo blanco. Borca 2000 empezó a construirlo, pero la crisis de 2008 paró la obra.",
+             "Arcadia Design International and Ramos y Ramos designed it as an Andalusian hacienda, with the lobby, restaurants and suites above and the rooms stepping down below like a white village. Borca 2000 started building it, but the 2008 crisis stopped the works.")],
+  ficha=[(t("Categoría prevista", "Planned category"), t("Seis estrellas · Park Hyatt", "Six stars · Park Hyatt")),
          (t("Habitaciones", "Rooms"), t("150–180, con 27 suites", "150–180, including 27 suites")),
          (t("Superficie construida", "Built area"), "72.000 m²"), ("Spa", t("4.500 m² y 12 salas de tratamiento", "4,500 m² and 12 treatment rooms")),
          (t("Piscina", "Pool"), "2.000 m²"), (t("Diseño", "Design"), "Arcadia Design International · Ramos y Ramos"),
-         (t("Construcción", "Construction"), "Borca 2000 (Grupo Evemarina)")],
+         (t("Construcción", "Construction"), "Borca 2000 (Grupo Evemarina)"),
+         (t("Estado", "Status"), t("No llegó a abrir. El edificio se transforma hoy en el Conrad Costa del Sol (Hilton), de otros promotores", "Never opened. The building is now being turned into the Conrad Costa del Sol (Hilton) by other developers"))],
   claves=[(t("Bienestar", "Wellness"), t("Spa de 4.500 m² con acceso directo desde las suites y una piscina de 2.000 m² que baja en cascada desde el lobby.", "A 4,500 m² spa reached directly from the suites and a 2,000 m² pool cascading down from the lobby.")),
           (t("Golf", "Golf"), t("La casa club del campo Doña Julia, dentro del propio hotel, con escuela internacional de golf.", "The Doña Julia clubhouse inside the hotel itself, with an international golf academy.")),
           (t("Reuniones", "Meetings"), t("Siete salas modulares y un business center para congresos y eventos de empresa.", "Seven modular rooms and a business centre for conferences and corporate events.")),
@@ -178,7 +179,7 @@ for i, h in enumerate(HP):
 </div></section>
 {gal_html}
 <section class="band dark grid-lines"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Lo que lo hace especial", "What makes it special")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Claves del proyecto", "Project highlights")}</h2></div></div>
   <div class="specs">{claves}</div>
 </div></section>
 <section class="band"><div class="wrap"><div class="pager rv">
