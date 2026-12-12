@@ -124,7 +124,7 @@ body = f'''
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="partners rv"><span class="label">{t("Hemos trabajado con", "We have worked with")}</span><ul>{"".join(f"<li><b>{n}</b><span>{r}</span></li>" for n, r in [("Hyatt", t("Hotelería", "Hospitality")), ("César Pelli", t("Arquitectura", "Architecture")), ("Rafael Moneo", t("Arquitectura · Pritzker", "Architecture · Pritzker")), ("Arcadia Design", t("Diseño hotelero", "Hotel design")), ("A. García Garrido", t("Diseño de golf", "Golf design")), ("Aymerich Golf", t("Gestión de golf", "Golf management"))])}</ul></div>
 </div></section>
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band" id="archivo" style="padding-top:0"><div class="wrap">
   <div class="head rv"><div><span class="label">{t("Archivo", "Archive")}</span><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>
   <ul class="arch rv">{arch_html}</ul>
 </div></section>

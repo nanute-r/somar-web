@@ -168,5 +168,48 @@ if(form){const q=new URLSearchParams(location.search).get('interes');if(q){const
   $('#f-note').hidden=true;$('#f-fallback').hidden=false;
  })}
 
+/* cifras que cuentan al aparecer */
+const counters=$$('[data-count]');
+if(counters.length){
+ const fmt=(n,d,g)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:!g});
+ const run=el=>{
+  const to=parseFloat(el.dataset.count),d=+(el.dataset.dec||0),pre=el.dataset.pre||'',suf=el.dataset.suf||'',g=!!el.dataset.nosep;
+  if(reducedMotion.matches){el.textContent=pre+fmt(to,d,g)+suf;return}
+  const t0=performance.now(),dur=1400;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(to*e,d,g)+suf;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+ };
+ if('IntersectionObserver' in window){
+  const co=new IntersectionObserver(es=>es.forEach(({isIntersecting,target})=>{if(isIntersecting){run(target);co.unobserve(target)}}),{threshold:.4});
+  counters.forEach(el=>co.observe(el));
+ }else counters.forEach(run);
+}
+
+/* pestañas */
+$$('[data-tabs]').forEach(box=>{
+ const tabs=$$('[role=tab]',box),panels=$$('[role=tabpanel]',box);
+ const show=i=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});panels.forEach((p,j)=>p.hidden=i!==j)};
+ tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>show(i));
+  t.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){const n=(i+k+tabs.length)%tabs.length;show(n);tabs[n].focus();e.preventDefault()}});
+ });
+});
+
+/* mapa: filtros y ficha del punto activo */
+$$('.cmap').forEach(m=>{
+ const pins=$$('.mpin',m),card=$('.mcard',m),btns=$$('.mfilter button',m);
+ const fill=pin=>{
+  pins.forEach(p=>p.classList.toggle('act',p===pin));
+  $('.mc-t',card).innerHTML=pin.dataset.t;$('.mc-k',card).innerHTML=pin.dataset.k;$('.mc-d',card).innerHTML=pin.dataset.d;
+  const a=$('a',card);a.href=pin.getAttribute('href');
+ };
+ pins.forEach(p=>{p.addEventListener('mouseenter',()=>fill(p));p.addEventListener('focus',()=>fill(p))});
+ btns.forEach(b=>b.addEventListener('click',()=>{
+  btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const f=b.dataset.f;m.dataset.f=f;
+  pins.forEach(p=>p.classList.toggle('dim',f!=='all'&&p.dataset.g!==f));
+ }));
+});
+
 const y=$('#yr');if(y)y.textContent=new Date().getFullYear();
 }

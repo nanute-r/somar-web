@@ -95,8 +95,8 @@ LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width=
 WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.3Z"/></svg>'
 HOUSE = '<svg viewBox="0 0 120 90" fill="none" stroke="#46e0d4" stroke-width="1.2" aria-hidden="true"><path d="M8 84h104M20 84V44l40-32 40 32v40"/><path d="M48 84V60h24v24"/><path d="M20 44h80" stroke-dasharray="3 5" opacity=".6"/><circle cx="60" cy="38" r="5"/></svg>'
 
-NAV = [("proyectos/", t("Proyectos", "Projects")), ("proyectos/campanario-golf-villas/", t("Villas en venta", "Villas for sale")),
-       ("proyectos/edificio-museo/", "Málaga"), ("trayectoria/", t("Trayectoria", "Track record")), ("nosotros/", t("Nosotros", "About"))]
+NAV = [("proyectos/", t("Proyectos", "Projects")), ("trayectoria/", t("Trayectoria", "Track record")),
+       ("inversores/", t("Inversores", "Investors")), ("nosotros/", t("Nosotros", "About"))]
 
 OG_ALT = {
     "r5-014": "Villa de Campanario Golf al atardecer con piscina privada",
@@ -121,7 +121,7 @@ def structured_data(route, title, desc, image):
     graph = [company, document]
     if route:
         names = {"": "Inicio", "proyectos": "Proyectos", "campanario-golf-villas": "Campanario Golf Villas",
-                 "edificio-museo": "Edificio Museo", "nosotros": "Nosotros", "contacto": "Contacto", "datos": "SOMAR en datos", "trayectoria": "Trayectoria"}
+                 "edificio-museo": "Edificio Museo", "nosotros": "Nosotros", "contacto": "Contacto", "datos": "SOMAR en datos", "trayectoria": "Trayectoria", "inversores": "Inversores"}
         names.update({f"villa-{n}": f"Villa {n}" for n in VILLAS})
         crumbs = [{"@type": "ListItem", "position": 1, "name": names[""], "item": f"{SITE}/"}]
         prefix = ""
@@ -216,7 +216,7 @@ def page(path, title, desc, body, og="r5-014"):
   <div class="wrap">
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
-    <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
+    <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversores", "Investors")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
     <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}">WhatsApp {PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Estepona · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>36.47° N · 5.03° W</span></div>
   </div>
@@ -281,6 +281,8 @@ def cta(P, img="r8-014", title=None, text=None, interes=""):
             f'<div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}">WhatsApp {ARROW}</a>'
             f'<a class="btn" href="{P}contacto/{q}">{t("Escríbenos", "Write to us")}</a></div></div></div></section>')
 
+exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
+
 # ---------- páginas ----------
 pages = []
 
@@ -308,10 +310,23 @@ body = f'''
   </div>
   <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")} {ARROW}</a></div>
 </div></section>
-<section class="band legacy" style="padding-top:0"><div class="wrap"><a class="legacy-strip rv" href="trayectoria/">
-  <div><span class="label">{t("Trayectoria familiar", "Family track record")}</span><h2>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h2></div>
-  <div class="data">{"".join(f'<div><b>{b}</b><span>{s}</span></div>' for b, s in [("1965", t("Primer estudio", "First studio")), ("+10.000", t("Viviendas", "Homes")), ("650 ha", "Doña Julia"), ("3", t("Generaciones", "Generations"))])}</div>
-  <span class="go">{ARROW}</span></a></div></section>
+<section class="band dark grid-lines"><div class="wrap">
+  <div class="head rv"><div><span class="label">{t("Territorio", "Territory")}</span><h2>{t("Sesenta años sobre el mismo mapa", "Sixty years on the same map")}</h2></div>
+  <p class="lead">{t("Lo que construimos hoy y lo que la familia ha levantado desde 1965, de Sotogrande a Málaga. Pasa el ratón por los puntos.", "What we build today and what the family has built since 1965, from Sotogrande to Málaga. Hover over the points.")}</p></div>
+  {costa_map(P)}
+  <div class="kpis on-dark">
+    <div class="rv"><b data-count="1965" data-dec="0" data-pre="" data-suf="" data-nosep="1">1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
+    <div class="rv"><b data-count="10000" data-pre="+">+10.000</b><span>{t("Viviendas construidas o proyectadas*", "Homes built or planned*")}</span></div>
+    <div class="rv"><b data-count="650" data-suf=" ha">650 ha</b><span>{t("Doña Julia Golf Resort", "Doña Julia Golf Resort")}</span></div>
+    <div class="rv"><b>Hyatt · Pelli · Moneo</b><span>{t("Algunos de nuestros socios", "Some of our partners")}</span></div>
+  </div>
+  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")} {ARROW}</a><span class="note" style="margin:0">{t("* Grupo Evemarina, 2006.", "* Grupo Evemarina, 2006.")}</span></div>
+</div></section>
+<section class="band"><div class="wrap"><a class="invest rv" href="inversores/">
+  <div class="ph">{pic("r8-014", "", "(max-width:860px) 100vw, 50vw")}</div>
+  <div class="bd"><span class="label">{t("Para inversores", "For investors")}</span><h2>{t("Invierte junto a la familia", "Invest alongside the family")}</h2>
+  <p class="lead">{t("Coinversión en vivienda prime, rehabilitación y activos en renta en la Costa del Sol, con capital familiar en cada operación.", "Co-investment in prime homes, refurbishment and income assets on the Costa del Sol, with family capital in every deal.")}</p>
+  <span class="btn solid">{t("Ver propuesta para inversores", "See the investor proposal")} {ARROW}</span></div></a></div></section>
 <section class="band dark grid-lines"><div class="wrap split">
   <div class="rv"><span class="label">{t("Quiénes somos", "Who we are")}</span><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds to stay")}</h2></div>
   <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas que crean valor duradero e invertimos en activos que gestionamos con socios profesionales, buscando preservar el capital y obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario.", "Grupo SOMAR is our family's company. We develop homes that create lasting value and invest in assets we manage with professional partners, aiming to preserve capital and earn sound returns across the whole property cycle.")}</p>
@@ -517,6 +532,7 @@ body = f'''
 pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r4-014"))
 
 exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
+exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
 
 # CONTACTO
 P = "../"
@@ -547,6 +563,9 @@ pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "
 
 # SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
 FAQ = [
+ ("¿Puedo invertir con Grupo SOMAR?", "Can I invest with Grupo SOMAR?",
+  "Sí. SOMAR coinvierte con otras familias, family offices y socios estratégicos en promoción residencial prime, rehabilitación de edificios y activos en renta en la Costa del Sol, siempre con capital de la familia en cada operación. Se puede entrar por proyecto, aportar suelo o un edificio o colaborar como socio estratégico. La información está en la página de inversores y se puede pedir la presentación del grupo por WhatsApp (+34 617 44 30 29) o email.",
+  "Yes. SOMAR co-invests with other families, family offices and strategic partners in prime residential development, building refurbishment and income assets on the Costa del Sol, always with family capital in each deal. You can join a specific project, contribute land or a building, or partner strategically. Details are on the investors page, and the group presentation is available via WhatsApp (+34 617 44 30 29) or email."),
  ("¿Qué experiencia tiene la familia detrás de SOMAR?", "What experience does the family behind SOMAR have?",
   "Tres generaciones de arquitectura y promoción en Málaga: el estudio de Eduardo Ramos Guerbos (1965), Ramos y Ramos Arquitectos (1992) y Grupo Evemarina (2001), fundado por Borja Ramos, que desarrolló Doña Julia Golf Resort en Casares (650 ha, campo de golf abierto en 2005 y hotel proyectado con Hyatt) y proyectos con César Pelli (Las Palmas) y Rafael Moneo (Málaga). En 2005 el grupo facturó 164 M€ y superaba los 200 empleados.",
   "Three generations of architecture and development in Málaga: the studio of Eduardo Ramos Guerbos (1965), Ramos y Ramos Arquitectos (1992) and Grupo Evemarina (2001), founded by Borja Ramos, which developed Doña Julia Golf Resort in Casares (650 ha, golf course open since 2005 and a hotel planned with Hyatt) and projects with César Pelli (Las Palmas) and Rafael Moneo (Málaga). In 2005 the group had €164M in revenue and more than 200 employees."),
@@ -610,7 +629,7 @@ with open("llms.txt", "w") as f:
     for n, v in VILLAS.items():
         f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, 4 dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
     f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
-    f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n## Preguntas frecuentes\n\n")
+    f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Inversores: coinversión con la familia]({SITE}/inversores/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n## Preguntas frecuentes\n\n")
     f.write("## Trayectoria de la familia / Family track record\n\n")
     for h in HP:
         nm = h["name"] if "<span" not in h["name"] else "Ciudad de la Salud"
