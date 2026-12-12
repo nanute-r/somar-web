@@ -474,3 +474,14 @@ html{-webkit-tap-highlight-color:transparent}a,button{touch-action:manipulation}
 .acard span{font-size:13px;color:var(--acc-text)}
 .acard em{font-style:normal;font-size:14px;color:var(--mute)}
 @media(min-width:1101px){.hcards{grid-template-columns:repeat(6,minmax(0,1fr))}.hcards>*{grid-column:span 2}.hcards>:nth-child(4):nth-last-child(2),.hcards>:nth-child(5):last-child{grid-column:span 3}.hcards>:nth-child(4):nth-last-child(2) .ph,.hcards>:nth-child(5):last-child .ph{aspect-ratio:16/9}}
+.cways{display:grid;border-top:1px solid var(--line)}
+.cways a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:padding .3s}
+.cways i{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:background .3s,border-color .3s}
+.cways svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;transition:stroke .3s}
+.cways small{display:block;font-size:13px;color:var(--mute);letter-spacing:.02em}
+.cways b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(22px,2.1vw,28px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cways em{font-style:normal;font-size:14px;color:var(--acc-text);white-space:nowrap}
+.cways a:hover{padding-left:10px}
+.cways a:hover i{background:var(--ink);border-color:var(--ink)}.cways a:hover svg{stroke:#fff}
+@media(max-width:520px){.cways a{grid-template-columns:44px minmax(0,1fr);gap:14px}.cways i{width:44px;height:44px}.cways em{display:none}.cways b{font-size:clamp(18px,5.4vw,22px)}}
+.foot a.nw{white-space:nowrap;overflow-wrap:normal}

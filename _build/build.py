@@ -217,7 +217,7 @@ def page(path, title, desc, body, og="r5-014"):
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
     <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversión", "Investment")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
-    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}">WhatsApp {PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Estepona · Málaga</span></div>
+    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Estepona · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Estepona, Málaga</span></div>
   </div>
 </footer>
@@ -541,10 +541,10 @@ body = f'''
 <section class="band" style="padding-top:150px"><div class="wrap split" style="align-items:start">
   <div class="rv"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Hablemos","Let's talk")}</h1>
   <p class="lead" style="margin-top:22px">{t("Te respondemos nosotros, la familia. Visitas a las villas, dossier completo, precios o propuestas de inversión.","The family answers you directly. Villa viewings, full dossier, prices or investment proposals.")}</p>
-  <div class="ways" style="margin-top:30px">
-    <a href="https://wa.me/{WA}"><span><small>WhatsApp</small>{PHONE}</span>{ARROW}</a>
-    <a href="tel:+{WA}"><span><small>{t("Teléfono","Phone")}</small>{PHONE}</span>{ARROW}</a>
-    <a href="mailto:{MAIL}"><span><small>Email</small>{MAIL}</span>{ARROW}</a>
+  <div class="cways" style="margin-top:34px">
+    <a href="https://wa.me/{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8.4 8.4 0 0 1-12.3 7.4L4 20l1.1-3.5A8.4 8.4 0 1 1 20 11.6Z"/><path d="M9 8.6c.2 2.9 2.6 5.3 5.4 5.6l1-1.2-1.6-.9-.8.7a4 4 0 0 1-2.2-2.2l.7-.8-.9-1.6Z"/></svg></i><span><small>WhatsApp</small><b>{PHONE}</b></span><em>{t("Escribir","Message")}</em></a>
+    <a href="tel:+{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg></i><span><small>{t("Teléfono","Phone")}</small><b>{PHONE}</b></span><em>{t("Llamar","Call")}</em></a>
+    <a href="mailto:{MAIL}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><span><small>Email</small><b>{MAIL}</b></span><em>{t("Escribir","Write")}</em></a>
   </div></div>
   <form class="form rv" id="form">
     <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required autocomplete="email"></label></div>
