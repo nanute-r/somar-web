@@ -105,18 +105,18 @@ body = f'''
 </div></section>
 
 <section class="band"><div class="wrap split" style="align-items:start">
-  <div class="rv"><span class="label">{t("Origen", "Origin")}</span><h2 style="margin-top:16px">{t("De un estudio de arquitectura a un grupo inmobiliario", "From an architecture studio to a property group")}</h2></div>
+  <div class="rv"><h2 style="margin-top:16px">{t("De un estudio de arquitectura a un grupo inmobiliario", "From an architecture studio to a property group")}</h2></div>
   <div class="rv"><p class="lead">{t("Todo empezó en un estudio de arquitectura en Málaga en 1965. La segunda generación lo convirtió en Ramos y Ramos y, en 2001, en Grupo Evemarina: una promotora que compraba el suelo, lo proyectaba, lo construía y lo vendía, con proyectos en Andalucía, Madrid, Canarias y Colombia.", "It all began with an architecture studio in Málaga in 1965. The second generation turned it into Ramos y Ramos and, in 2001, into Grupo Evemarina: a developer that bought the land, designed it, built it and sold it, with projects in Andalusia, Madrid, the Canary Islands and Colombia.")}</p>
   <p class="lead">{t("Hoy, Grupo SOMAR recoge esa experiencia con otra escala y otro ritmo: pocos proyectos, muy cuidados y con patrimonio propio.", "Today Grupo SOMAR builds on that experience at a different scale and pace: few projects, carefully made, with our own capital.")}</p></div>
 </div></section>
 
 <section class="band dark grid-lines"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Cronología", "Timeline")}</span><h2>{t("Tres generaciones", "Three generations")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Tres generaciones", "Three generations")}</h2></div></div>
   <ol class="tl">{tl_html}</ol>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Proyectos destacados", "Selected projects")}</span><h2>{t("Obra con firma", "Signature work")}</h2></div>
+  <div class="head rv"><div><h2>{t("Obra con firma", "Signature work")}</h2></div>
   <p class="lead">{t("Una selección de proyectos en los que han participado la familia y sus empresas, con algunos de los nombres más importantes de la arquitectura y la hotelería.", "A selection of projects the family and its companies have been part of, alongside some of the biggest names in architecture and hospitality.")}</p></div>
   <div class="hcards">{feat_html}</div>
 </div></section>
@@ -125,18 +125,18 @@ body = f'''
   <div class="partners rv"><span class="label">{t("Hemos trabajado con", "We have worked with")}</span><ul>{"".join(f"<li><b>{n}</b><span>{r}</span></li>" for n, r in [("Hyatt", t("Hotelería", "Hospitality")), ("César Pelli", t("Arquitectura", "Architecture")), ("Rafael Moneo", t("Arquitectura · Pritzker", "Architecture · Pritzker")), ("Arcadia Design", t("Diseño hotelero", "Hotel design")), ("A. García Garrido", t("Diseño de golf", "Golf design")), ("Aymerich Golf", t("Gestión de golf", "Golf management"))])}</ul></div>
 </div></section>
 <section class="band" id="archivo" style="padding-top:0"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Archivo", "Archive")}</span><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>
   <ul class="arch rv">{arch_html}</ul>
 </div></section>
 
 <section class="band dark"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Ecosistema", "Ecosystem")}</span><h2>{t("Empresas de la familia", "Family companies")}</h2></div>
+  <div class="head rv"><div><h2>{t("Empresas de la familia", "Family companies")}</h2></div>
   <p class="lead">{t("Arquitectura, obra civil, promoción e industria: un entorno que da a SOMAR acceso directo a oficio y a socios de confianza.", "Architecture, civil works, development and industry: an ecosystem that gives SOMAR direct access to know-how and trusted partners.")}</p></div>
   <div class="specs cos">{cos_html}</div>
 </div></section>
 
 <section class="band"><div class="wrap split">
-  <div class="rv"><span class="label">{t("Hoy", "Today")}</span><h2 style="margin-top:16px">{t("La siguiente generación", "The next generation")}</h2>
+  <div class="rv"><h2 style="margin-top:16px">{t("La siguiente generación", "The next generation")}</h2>
   <p class="lead" style="margin-top:22px">{t("La misma forma de construir, aplicada hoy a dos proyectos: villas frente al golf en Estepona y un edificio histórico junto al Museo Picasso de Málaga.", "The same way of building, applied today to two projects: golf-front villas in Estepona and a historic building next to Málaga's Picasso Museum.")}</p>
   <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas {ARROW}</a><a class="btn" href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a></div></div>
   <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-014", ("Villa de Campanario Golf al atardecer", "Campanario Golf villa at dusk"), "(max-width:860px) 100vw, 50vw")}</div>

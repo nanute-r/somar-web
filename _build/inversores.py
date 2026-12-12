@@ -37,13 +37,13 @@ WAYS = [
  (t("Socio estratégico", "Strategic partner"), t("Family offices, operadores y fondos con los que crecer a medio plazo.", "Family offices, operators and funds to grow with over time.")),
 ]
 
-tabs = "".join(f'<button type="button" role="tab" id="st-{i}" aria-controls="sp-{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}"><span class="mono">0{i+1}</span>{n}</button>' for i, (n, *_r) in enumerate(STRATS))
+tabs = "".join(f'<button type="button" role="tab" id="st-{i}" aria-controls="sp-{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{n}</button>' for i, (n, *_r) in enumerate(STRATS))
 panels = "".join(
  f'<div role="tabpanel" id="sp-{i}" aria-labelledby="st-{i}"{" hidden" if i else ""} class="spanel"><div><h3>{n}</h3><p class="lead">{d}</p>'
  f'<ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul><a class="btn" href="{href}"><span>{t("Ejemplo", "Example")}: {ex}</span> {ARROW}</a></div>'
  f'<div class="ph">{pic(img, "", "(max-width:860px) 100vw, 45vw")}</div></div>'
  for i, (n, d, pts, ex, href, img) in enumerate(STRATS))
-why = "".join(f'<div class="rv"><span class="label">0{i+1}</span><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(WHY))
+why = "".join(f'<div class="rv"><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(WHY))
 steps = "".join(f'<li class="rv"><span class="mono">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(STEPS))
 ways = "".join(f'<a class="way rv" href="{P}contacto/?interes=Inversion"><h3>{a}</h3><p>{b}</p><span class="go">{ARROW}</span></a>' for a, b in WAYS)
 
@@ -55,12 +55,11 @@ body = f'''
   <h1>{t("Inversión con visión de largo plazo", "Investing with a long-term view")}</h1>
   <p class="lead">{t("Invertimos nuestro propio patrimonio en vivienda y activos singulares de la Costa del Sol y, en proyectos concretos, lo hacemos junto a otras familias y socios.", "We invest our own capital in homes and distinctive assets on the Costa del Sol and, on specific projects, we do so alongside other families and partners.")}</p>
   <div class="row on-img"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablar con la familia", "Talk to the family")} {ARROW}</a><a class="btn" href="{P}trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
-  <div class="stats"><div>{cnt(60, suf="+")}<span>{t("Años de oficio", "Years of craft")}</span></div><div>{cnt(10000, pre="+", shown="+10.000")}<span>{t("Viviendas construidas o proyectadas*", "Homes built or planned*")}</span></div><div>{cnt(650, suf=" ha")}<span>{t("Mayor desarrollo: Doña Julia", "Largest scheme: Doña Julia")}</span></div><div>{cnt(2)}<span>{t("Activos hoy en cartera", "Assets in portfolio today")}</span></div></div>
   </div>
 </section>
 
 <section class="band"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("La tesis", "The thesis")}</span><h2>{t("Demanda internacional que no deja de crecer", "International demand that keeps growing")}</h2></div>
+  <div class="head rv"><div><h2>{t("Demanda internacional que no deja de crecer", "International demand that keeps growing")}</h2></div>
   <p class="lead">{t("La Costa del Sol combina conectividad, clima y estilo de vida con un comprador cada vez más global. El suelo bien situado escasea y la calidad marca la diferencia.", "The Costa del Sol combines connectivity, climate and lifestyle with an increasingly global buyer. Well-located land is scarce and quality makes the difference.")}</p></div>
   <div class="kpis">
     <div class="rv">{cnt(26.7, dec=1, suf=" M", shown="26,7 M")}<span>{t("Pasajeros en el aeropuerto de Málaga en 2025, récord histórico (+7,4 %)", "Passengers at Málaga airport in 2025, an all-time record (+7.4%)")}</span></div>
@@ -71,28 +70,28 @@ body = f'''
 </div></section>
 
 <section class="band dark grid-lines"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Territorio", "Territory")}</span><h2>{t("Conocemos cada kilómetro de esta costa", "We know every kilometre of this coast")}</h2></div>
+  <div class="head rv"><div><h2>{t("Conocemos cada kilómetro de esta costa", "We know every kilometre of this coast")}</h2></div>
   <p class="lead">{t("Pasa el ratón por los puntos: lo que construimos hoy y lo que la familia ha desarrollado en las últimas décadas.", "Hover over the points: what we build today and what the family has developed over the last decades.")}</p></div>
   {costa_map(P)}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Estrategias", "Strategies")}</span><h2>{t("Dónde invertimos", "Where we invest")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Dónde invertimos", "Where we invest")}</h2></div></div>
   <div class="stabs rv" data-tabs><div class="tablist" role="tablist" {localized_attr("aria-label", ("Estrategias de inversión", "Investment strategies"))}>{tabs}</div>{panels}</div>
 </div></section>
 
 <section class="band dark"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Por qué SOMAR", "Why SOMAR")}</span><h2>{t("Intereses alineados", "Aligned interests")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Intereses alineados", "Aligned interests")}</h2></div></div>
   <div class="specs">{why}</div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Proceso", "Process")}</span><h2>{t("Cómo trabajamos", "How we work")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Cómo trabajamos", "How we work")}</h2></div></div>
   <ol class="steps">{steps}</ol>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="head rv"><div><span class="label">{t("Colaborar", "Partner with us")}</span><h2>{t("Cómo colaboramos", "How we partner")}</h2></div></div>
+  <div class="head rv"><div><h2>{t("Cómo colaboramos", "How we partner")}</h2></div></div>
   <div class="ways">{ways}</div>
   <p class="note rv" style="margin-top:28px">{t("Esta página es informativa y no constituye una oferta de inversión ni de valores. Cada operación se documenta por separado.", "This page is for information only and is not an offer of investment or securities. Each deal is documented separately.")}</p>
 </div></section>

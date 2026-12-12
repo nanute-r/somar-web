@@ -430,3 +430,28 @@ h3{font-size:clamp(24px,2.2vw,31px);font-weight:500;letter-spacing:0}
 body,h1,h2,h3,.stats b,.data b,.kpis b,.tl b{font-variant-numeric:lining-nums}
 .hero h1{font-size:clamp(48px,7.2vw,112px);max-width:16ch}
 .cmap rect[fill^="url(#mgrid)"],.cmap path[fill^="url(#mdots)"]{display:none}
+/* ===== pasada de oficio (impeccable / frontend-design / web-interface-guidelines) ===== */
+:root{--r:12px}
+.label{text-transform:none!important;letter-spacing:.01em!important;font-size:14px;font-weight:450;gap:0}
+.label::before{display:none}
+.card .tag{text-transform:none;letter-spacing:.01em!important;font-size:12.5px;border-radius:999px}
+.btn{text-transform:none;letter-spacing:.01em;font-size:15px;border-radius:999px;font-weight:450}
+.btn .ar{display:none}
+.nav{border-radius:999px}
+.nav nav a{text-transform:none;letter-spacing:.01em;font-size:15px;border-radius:999px}
+.nav .btn{font-size:14px}
+.lang,.lang button{border-radius:999px}.lang button{letter-spacing:.04em}
+.hud,.mhud{display:none!important}
+.hero .in{padding-top:120px}
+.card,.hcard,.way,.invest,.spanel,.ficha,.pager a,.cmap,.mcard,.specs,.cta{border-radius:16px}
+.ph,.card .ph,.hcard .ph,.mosaic button{border-radius:10px}
+.chips button,.stabs [role=tab],.mfilter button{border-radius:999px}
+.rv,.rv-pending:not(:focus-within){opacity:1;transform:none;transition:none}
+.cmap.rv-pending .coast{stroke-dashoffset:1400}
+.crumbs{text-transform:none;letter-spacing:.01em!important;font-size:14px}
+.stats span,.data span,.kpis span,.ficha div>span,.arch .w,.arch .y,.partners li span,.foot h2,.hmeta>span,.where,.note,.ctxt,.sea{letter-spacing:.04em!important}
+.stats span,.data span,.ficha div>span,.arch .w,.partners li span,.where,.hmeta>span{text-transform:none;font-size:13.5px}
+.foot h2{text-transform:none;font-size:14px;font-weight:500}
+.note{font-size:12.5px;letter-spacing:.01em!important}
+html{-webkit-tap-highlight-color:transparent}a,button{touch-action:manipulation}
+::selection{background:#e8dcc5;color:var(--ink)}
