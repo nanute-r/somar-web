@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hito 3 de 8 completado.** Siguiente paso, hito 4. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 4 de 8 completado.** Siguiente paso, hito 5. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
 
@@ -132,3 +132,27 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | campanario | 59,5 | 58,3 |
 | villa-5 | 60 | 57,2 |
 | trayectoria | 58,4 | 60 |
+
+## Hito 4 · La luz de la Costa del Sol
+
+- Maqueta de estudio de la Villa 5. Las plantas `plan5-14` y `plan5-15` orientan los volúmenes, el porche y la posición de la piscina. Los renders exteriores de la villa guían los vuelos, la piedra, las pérgolas y el vidrio. Es una interpretación visual de la luz, sin pretensión de cálculo solar ni valor contractual.
+- El encuadre inicial se sirve como imagen (33 KB en móvil). Tras pintarse se incorpora WebGL 2. Un hilo de trabajo dedicado, donde está disponible, calcula la luz directa y el mapa de sombras sobre la malla. La textura de oclusión de esta misma maqueta recoge el rebote ambiental. Al mover el sol se simplifica la sombra de las hojas. En reposo se recupera el detalle y se deja de renderizar.
+- El desplazamiento ordinario recorre el día. La barra táctil y de teclado permite elegir la luz sin desplazarse. El texto está en HTML y el acceso a las villas queda bajo la maqueta. El carrusel se mantiene automático en la fotografía de Campanario. En pantallas bajas se elimina la fijación.
+- En Chrome 159 con Mesa llvmpipe, se contaron los fotogramas devueltos por el hilo de renderizado durante dos recorridos de 2,5 s. A 1440 px se midieron 59,9 y 60,3 fps. A 390 px, 60,2 y 59,8 fps. El cuadro inferior mide otra cosa, el desplazamiento de la página durante 1,8 s, incluyendo salida del encuadre. Hay variación entre pasadas en este servidor sin GPU dedicada. Queda por contrastar en equipos físicos.
+- 114 combinaciones y seis encuadres adicionales al atardecer. Se probaron movimiento reducido, ahorro de datos, memoria limitada, ausencia de WebGL, pérdida y recuperación del contexto, controles táctiles, Inicio y Fin, pausa al salir de pantalla y carrusel. Chrome, Firefox y WebKitGTK sin errores en los recorridos probados.
+
+![Portada por la mañana y al atardecer, escritorio ES y móvil EN](../img/revision/luz.webp)
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 99 | 100 | 100 | 100 | 2,06 | 0,002 |
+| campanario | 99 | 100 | 100 | 100 | 2,25 | 0,033 |
+| villa-5 | 100 | 100 | 100 | 100 | 1,81 | 0,000 |
+| trayectoria | 100 | 100 | 100 | 100 | 1,43 | 0,012 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 42,9 | 55,6 |
+| campanario | 52,8 | 58,4 |
+| villa-5 | 56,7 | 59,5 |
+| trayectoria | 57,8 | 59,5 |
