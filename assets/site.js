@@ -9,7 +9,11 @@ const localizedAttributes=['alt','aria-label'].flatMap(attr=>
 const pageTitle={es:document.title,en:$('title').dataset.en};
 const localizedOptions=$$('option[data-topic-es]');
 const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
+// El HTML ya incluye todos los atributos en español.
+let appliedLanguage='es';
 const setLang=l=>{
+ if(l===appliedLanguage||!['es','en'].includes(l))return;
+ appliedLanguage=l;
  root.dataset.lang=l;root.lang=l;
  document.title=pageTitle[l]||pageTitle.es;
  localizedOptions.forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
@@ -17,7 +21,11 @@ const setLang=l=>{
  localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
  localizedAttributes.forEach(({el,attr,es,en})=>el.setAttribute(attr,l==='en'?en:es));
 };
-setLang(root.dataset.lang==='en'?'en':'es');
+setLang(root.dataset.lang);
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return;
+ try{setLang(localStorage.getItem('somar-lang'))}catch{}
+});
 $$('.lang button').forEach(b=>b.addEventListener('click',()=>{
  try{localStorage.setItem('somar-lang',b.dataset.l)}catch(e){}
  setLang(b.dataset.l);
@@ -201,8 +209,11 @@ if(title&&!reducedMotion.matches){
  const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
  const nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
+ let order=0,language;
  for(const node of nodes){
-  let order=0;
+  // La cursiva continúa la frase. Cada traducción comienza en la primera palabra.
+  const group=node.parentElement.closest('[lang]');
+  if(group!==language){language=group;order=0}
   const parts=node.textContent.split(/(\s+)/).map(word=>{
    if(!word.trim())return word;
    const span=document.createElement('span');
