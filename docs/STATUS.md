@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hito 4 de 8 completado.** Siguiente paso, hito 5. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 5 de 8 completado.** Siguiente paso, hito 6. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
 
@@ -156,3 +156,35 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | campanario | 52,8 | 58,4 |
 | villa-5 | 56,7 | 59,5 |
 | trayectoria | 57,8 | 59,5 |
+
+## Hito 5 · De la parcela al interior
+
+- Maqueta interactiva de las ocho parcelas a partir del plano de implantación. La forma de cada parcela alimenta tanto el modelo como su área táctil. Las volumetrías y el paisaje son orientativos. El plano original sigue disponible junto al listado.
+- Los estados y las seis superficies que se comparan salen de la misma fuente que las fichas. Siguen disponibles las villas 4, 5 y 8. Las demás conservan su estado de vendidas. Un primer toque muestra la información. El segundo toque o el enlace de la selección abre la ficha. También funcionan Tab, las flechas, Inicio, Fin y Escape. La tabla y la lista mantienen la selección sin depender de WebGL.
+- El recorrido de cada villa agrupa ocho imágenes. Incorpora un fundido entre estancias, un ligero cambio de profundidad, miniaturas, gesto horizontal, ampliación y arrastre. En vertical se puede alternar el encuadre y la foto entera. Las tres plantas tienen texto propio y un punto de ampliación por plano. Al cerrar se conserva la última planta consultada. Sin JavaScript se muestran todas y cada imagen enlaza a su original.
+- Los cuatro tiempos aproximados se comparten con la página del conjunto. La barra móvil enlaza con WhatsApp en el idioma elegido y nombra la villa. Revisión de las 24 superficies de las fichas frente a la versión de partida. La comprobación de importes detecta ahora también el símbolo al final de frase y los precios numéricos en JSON-LD.
+- El plano se detiene tras cada elevación. En Chrome 159 con Mesa llvmpipe se contaron fotogramas recibidos durante dos recorridos de 2,5 s cambiando la selección cada 250 ms. A 390 px dio 60,1 y 59,6 fps, a 768 px 59,8 y 60,2, y a 1440 px 60,4 y 59,3. Se evitó recalcular el desenfoque del menú y el color de cada celda durante toda la animación. En el visor, al recorrer las ocho imágenes en 4,2 s, la página registró 53,6, 58,3 y 56 fps a esos mismos anchos. La tabla de abajo mide el desplazamiento general de la página.
+- 114 combinaciones de página, idioma y ancho. Pruebas adicionales a 320 px, en horizontal, con movimiento reducido, sin JavaScript y sin WebGL. Chrome, Firefox y WebKitGTK pasaron la navegación por las parcelas, las galerías y el cambio de planta. Se probaron también las ventanas de la galería y del plano y el listado abierto con axe en ambos idiomas y los tres anchos. Se corrigió el nombre accesible de la barra móvil y se comprobó su inclusión en el contenido principal. El motor WebKit de Linux no cubre Safari ni los gestos de un iPhone físico.
+
+![Parcela elegida y columna correspondiente, escritorio ES y móvil EN](../img/revision/parcelas.webp)
+
+![Visor, planta y acceso a WhatsApp de la Villa 5 a 1440, 768 y 390 px](../img/revision/recorrido.webp)
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 99 | 100 | 100 | 100 | 2,11 | 0,000 |
+| campanario | 99 | 100 | 100 | 100 | 2,18 | 0,033 |
+| villa-4 | 99 | 100 | 100 | 100 | 2,26 | 0,001 |
+| villa-5 | 99 | 100 | 100 | 100 | 1,96 | 0,001 |
+| villa-8 | 99 | 100 | 100 | 100 | 1,96 | 0,001 |
+| museo | 100 | 100 | 100 | 100 | 1,80 | 0,000 |
+| trayectoria | 100 | 100 | 100 | 100 | 1,51 | 0,012 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 58,4 | 52,8 |
+| campanario | 58,9 | 60 |
+| villa-4 | 60 | 59,5 |
+| villa-5 | 59,5 | 57,8 |
+| villa-8 | 57,2 | 58,9 |
+| trayectoria | 60 | 59,5 |
