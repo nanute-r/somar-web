@@ -327,7 +327,8 @@ VILLAS = {
  4: dict(hero="r4-000", plot="680,93", built="347,64", ter="121,35", cov="47,40", park="94,30", tot="529,56", bath=t("4", "4"), bathn="4", pool="18,73", base="157,82",
    short=t("La parcela más amplia y cuatro baños completos.", "The largest plot and four full bathrooms.")),
  5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96",
-   short=t("La mayor superficie construida y garaje para dos coches.", "The largest built area and a garage for two cars.")),
+   short=t('Sótano con luz natural <span class="nw">y garaje para dos coches.</span>',
+           'A basement with natural light <span class="nw">and a two-car garage.</span>')),
  8: dict(hero="r8-000", plot="419,37", built="254,40", ter="79,65", cov="24,06", park="39,62", tot="362,70", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="13,62", base="92,05",
    short=t("Compacta, luminosa y con ventanales de suelo a techo.", "Bright and compact, with floor-to-ceiling windows.")),
 }
