@@ -3,16 +3,16 @@ SLUG = {"Doña Julia Golf Resort": "dona-julia-golf-resort", "Hoyo de Esparteros
 # Trayectoria: historia de la familia detrás de SOMAR. Se importa desde build.py (exec) con sus helpers.
 TL = [
  ("1965", t("Nace el estudio", "The studio opens"),
-  t("El arquitecto Eduardo Ramos Guerbós abre su estudio en Málaga: colegios, hoteles, oficinas, viviendas y planes urbanísticos en toda la provincia de Málaga, de la costa a Ronda.",
-    "Architect Eduardo Ramos Guerbós opens his practice in Málaga: schools, hotels, offices, homes and master plans across the province of Málaga, from the coast to Ronda.")),
+  t("El arquitecto Eduardo Ramos Guerbós abre su estudio en Málaga. Proyecta colegios, hoteles, oficinas, viviendas y planes urbanísticos en toda la provincia de Málaga, de la costa a Ronda.",
+    "Architect Eduardo Ramos Guerbós opens his practice in Málaga. His work includes schools, hotels, offices, homes and master plans across the province of Málaga, from the coast to Ronda.")),
  ("1971", "Pamasa",
-  t("La familia impulsa Pamasa, empresa malagueña de asfaltos y obra civil que sigue activa más de cincuenta años después.",
-    "The family drives Pamasa, a Málaga asphalt and civil works company still active more than fifty years later.")),
+  t("La familia impulsa Pamasa, una empresa malagueña de asfaltos y obra civil que sigue activa más de cincuenta años después.",
+    "The family helps develop Pamasa, a Málaga asphalt and civil works company still active more than fifty years later.")),
  ("1992", "Ramos y Ramos",
   t("Borja y Luis Enrique Ramos toman el relevo del estudio, que pasa a llamarse Ramos y Ramos Arquitectos.",
     "Borja and Luis Enrique Ramos take over the studio, renamed Ramos y Ramos Arquitectos.")),
  ("2001", "Grupo Evemarina",
-  t("Borja Ramos funda Grupo Evemarina: suelo, arquitectura, construcción y venta bajo un mismo techo, de la compra del solar a la entrega de llaves.",
+  t("Borja Ramos funda Grupo Evemarina: suelo, arquitectura, construcción y venta bajo un mismo techo, desde la compra del solar hasta la entrega de llaves.",
     "Borja Ramos founds Grupo Evemarina: land, architecture, construction and sales under one roof, from buying the plot to handing over the keys.")),
  ("2002", t("Doña Julia", "Doña Julia"),
   t("Arranca Doña Julia Golf Resort en Casares: 650 hectáreas entre Marbella y Sotogrande, con golf, hoteles y miles de viviendas.",
@@ -21,8 +21,8 @@ TL = [
   t("Abre el campo Doña Julia Golf Club y el grupo trabaja desde Málaga, Sevilla, Madrid, Londres y Las Palmas.",
     "Doña Julia Golf Club opens and the group works from Málaga, Sevilla, Madrid, London and Las Palmas.")),
  ("2007", t("Arquitectura de autor", "Signature architecture"),
-  t("Torre en Las Canteras (Las Palmas) diseñada con César Pelli, y al año siguiente hotel en el centro de Málaga con Rafael Moneo.",
-    "A tower on Las Canteras (Las Palmas) designed with César Pelli, followed a year later by a hotel in central Málaga with Rafael Moneo.")),
+  t("El proyecto de una torre residencial en primera línea de Las Canteras, en Las Palmas, reúne al equipo de la familia y a César Pelli.",
+    "The family team works with César Pelli on a residential tower overlooking Las Canteras beach in Las Palmas.")),
  ("2012", t("Al otro lado del Atlántico", "Across the Atlantic"),
   t("Ramos y Ramos proyecta la ordenación urbanística y el Town Center de Cartagena Golf, en Cartagena de Indias (Colombia).",
     "Ramos y Ramos designs the master plan and Town Center of Cartagena Golf in Cartagena de Indias, Colombia.")),
@@ -81,40 +81,105 @@ COS = [
 ]
 
 P = "../"
-feat_html = "".join(
- f'<a class="hcard rv" href="{SLUG[name]}/"><div class="ph">{pic(img, alt, "(max-width:760px) 100vw, (max-width:1100px) 50vw, 33vw")}</div>'
- f'<div class="bd"><span class="label">{tag}</span><h3>{name}</h3><span class="where">{where}</span><p>{txt}</p><span class="more">{t("Ver proyecto", "View project")} {ARROW}</span></div></a>'
- for img, tag, name, where, txt, alt in FEAT)
-tl_html = "".join(f'<li class="rv"><b>{y}</b><div><h3>{h}</h3><p>{p}</p></div></li>' for y, h, p in TL)
+def feature_card(i, project):
+    img, tag, name, where, text, alt = project
+    size = "min(43vw, 574px)" if i < 2 else "min(28vw, 370px)"
+    sizes = "(max-width:680px) 90vw, (max-width:960px) 44vw, " + size
+    photo = pic(img, alt, sizes, cls="tower" if img == "h-pelli" else "")
+    return f'''<a class="hcard rv" href="{SLUG[name]}/">
+      <div class="ph">{photo}</div>
+      <div class="bd">
+        <span class="label">{tag}</span>
+        <h3>{name}</h3><span class="where">{where}</span><p>{text}</p>
+        <span class="more">{t("Ver proyecto", "View project")} {ARROW}</span>
+      </div>
+    </a>'''
+
+
+feat_html = "".join(feature_card(i, item) for i, item in enumerate(FEAT))
+
+# Las primeras cuatro láminas ilustran el oficio. No se presentan como fotos históricas.
+def history_strip():
+    plates = ["delineacion", "trazado", "pabellon", "estructura"]
+    archive = [
+        ("h-dj-obra", ("Urbanización de Doña Julia junto al mar", "Development of Doña Julia by the sea")),
+        ("h-dj-green", ("Green de Doña Julia frente al Mediterráneo", "Doña Julia green overlooking the Mediterranean")),
+        ("h-pelli", ("Boceto de la torre en Las Canteras", "Sketch of the tower at Las Canteras")),
+        ("h-ca-alzado", ("Dibujo de Cartagena Golf", "Drawing of Cartagena Golf")),
+        ("r4-014", ("Villa 4 al atardecer en Campanario", "Villa 4 at dusk in Campanario")),
+    ]
+    items, nav = [], []
+    for i, (year, name, text) in enumerate(TL):
+        if i < len(plates):
+            image = (f'<img src="{{P}}img/{plates[i]}.svg" alt="" class="plate" width="700" height="430" '
+                     f'loading="lazy" decoding="async">')
+        else:
+            stem, alt = archive[i - len(plates)]
+            crop = {"h-pelli": "tower", "h-dj-green": "green"}.get(stem, "")
+            image = pic(stem, alt, "(max-width:740px) 90vw, min(49vw, 655px)", cls=crop)
+        nav.append(f'<button type="button" aria-controls="hito-{i}">{year}</button>')
+        items.append(f'''
+          <li id="hito-{i}">
+            <div class="chron-copy"><b>{year}</b><h3>{name}</h3><p>{text}</p></div>
+            <div class="chron-image">{image}</div>
+          </li>''')
+    return f'''
+<section class="history-flow dark" id="historia">
+  <div class="chron-track">
+    <div class="chron-pin wrap">
+      <div class="chron-top">
+        <h2>{t("Tres generaciones", "Three generations")}</h2>
+        <div class="reel" aria-hidden="true"><div></div></div>
+        <a href="#obra">{t("Ir a los proyectos", "Skip to projects")}</a>
+      </div>
+      <div class="years" role="group" {localized_attr("aria-label", ("Elegir un hito", "Choose a milestone"))} hidden>
+        {"".join(nav)}
+      </div>
+      <div class="chron-book">
+        <ol class="tl">{"".join(items)}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>'''
+
+
 ALINK = {"Viñas del Golf": "dona-julia-golf-resort", "Marina de Doña Julia": "dona-julia-golf-resort", "El Patio de Doña Julia": "dona-julia-golf-resort", "Residencial Tafira": "edificio-evemarina-las-palmas", "Las Palmeras Golf": "edificio-evemarina-las-palmas"}
 def aname(n):
-    if "Ciudad de la Salud" in n: return f'<a href="ciudad-de-la-salud/">{n} →</a>'
-    return f'<a href="{ALINK[n]}/">{n} →</a>' if n in ALINK else n
+    if "Ciudad de la Salud" in n: return f'<a href="ciudad-de-la-salud/">{n}</a>'
+    return f'<a href="{ALINK[n]}/">{n}</a>' if n in ALINK else n
 arch_html = "".join(f'<li><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d, im in ARCH if not im)
 agrid_html = "".join(f'<figure class="acard">{gallery_link(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
+preloads.append('<link rel="preload" as="image" type="image/svg+xml" href="{P}img/axonometria.svg" fetchpriority="high">')
 body = f'''
-<section class="hhero dark"><div class="wrap">
-
+<section class="legacy dark"><div class="wrap">
   <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Trayectoria","Track record")}</span></nav>
-  <h1>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h1>
-  <p class="lead" style="margin-top:24px">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada hogar hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every home there are six decades of craft.")}</p>
+  <div class="legacy-front">
+    <h1>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h1>
+    <figure>
+      <img src="{P}img/axonometria.svg" width="1000" height="690" fetchpriority="high"
+           {localized_attr("alt", ("Axonometría de la Villa 5 de Campanario Golf Villas", "Axonometric drawing of Villa 5 at Campanario Golf Villas"))}>
+      <figcaption>{t("Villa 5 · Dibujo de estudio", "Villa 5 · Study drawing")}</figcaption>
+    </figure>
+    <div>
+      <p class="lead">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada hogar hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every home are six decades of craftsmanship.")}</p>
+      <div class="row"><a href="#historia">{t("Recorrer la historia", "Explore the timeline")}</a><a href="#archivo">{t("Ver el archivo", "View the archive")}</a></div>
+    </div>
+  </div>
   {stats([("1965", t("Primer estudio", "First studio")), ("3", t("Generaciones", "Generations")), ("650 ha", t("Doña Julia, Casares", "Doña Julia, Casares")), ("2", t("Países", "Countries"))])}
 </div></section>
 
-<section class="band"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h2 style="margin-top:16px">{t("De un estudio de arquitectura a un grupo inmobiliario", "From an architecture studio to a property group")}</h2></div>
-  <div class="rv"><p class="lead">{t("Todo empezó en un estudio de arquitectura en Málaga en 1965. La segunda generación lo convirtió en Ramos y Ramos y, en 2001, en Grupo Evemarina: una promotora que compraba el suelo, lo proyectaba, lo construía y lo vendía, con proyectos en Andalucía, Madrid, Canarias y Colombia.", "It all began with an architecture studio in Málaga in 1965. The second generation turned it into Ramos y Ramos and, in 2001, into Grupo Evemarina: a developer that bought the land, designed it, built it and sold it, with projects in Andalusia, Madrid, the Canary Islands and Colombia.")}</p>
-  <p class="lead">{t("Hoy, Grupo SOMAR recoge esa experiencia con otra escala y otro ritmo, pocos proyectos, muy cuidados y con patrimonio propio.", "Today Grupo SOMAR builds on that experience at a different scale and pace, few projects, carefully made, with our own capital.")}</p></div>
+<section class="band legacy-intro"><div class="wrap split">
+  <h2>{t("De un estudio de arquitectura a un grupo inmobiliario", "From an architecture studio to a property group")}</h2>
+  <div><p class="lead">{t("Todo empezó en Málaga en 1965. La segunda generación tomó el relevo con Ramos y Ramos Arquitectos. En 2001 nació Grupo Evemarina, que reunía la compra de suelo, el proyecto, la construcción y la venta.", "It began in Málaga in 1965. The second generation took over with Ramos y Ramos Arquitectos. In 2001, Grupo Evemarina brought land acquisition, design, construction and sales together.")}</p>
+  <p class="lead">{t("Después de trabajar en Andalucía, Madrid, Canarias y Colombia, la familia concentra hoy su actividad en la Costa del Sol, con pocos proyectos y patrimonio propio.", "After working in Andalusia, Madrid, the Canary Islands and Colombia, the family now focuses on a small number of projects and its own properties on the Costa del Sol.")}</p></div>
 </div></section>
 
-<section class="band dark"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Tres generaciones", "Three generations")}</h2></div></div>
-  <ol class="tl">{tl_html}</ol>
-</div></section>
+{history_strip()}
 
-<section class="band"><div class="wrap">
+<section class="band" id="obra"><div class="wrap">
   <div class="head rv"><div><h2>{t("Obra con firma", "Signature work")}</h2></div>
   <p class="lead">{t("Una selección de proyectos en los que han participado la familia y sus empresas, con algunos de los nombres más importantes de la arquitectura.", "A selection of projects the family and its companies have been part of, alongside some of the biggest names in architecture.")}</p></div>
   <div class="hcards">{feat_html}</div>

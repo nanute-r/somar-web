@@ -366,6 +366,106 @@ $$('[data-tabs]').forEach(box=>{
  });
 });
 
+/* Cronología. La página sigue desplazándose de forma nativa, sin capturar
+   rueda, teclas de página ni gestos. En pantallas bajas se conserva la lista. */
+const historyTrack=$('.chron-track');
+if(historyTrack&&'ResizeObserver' in window){
+ const pin=$('.chron-pin',historyTrack),book=$('.tl',pin),items=$$('li',book);
+ const reel=$('.reel>div',pin),rail=$('.years',pin),years=$$('button',rail);
+ const wide=matchMedia('(min-width:960px) and (min-height:640px)');
+ let frame,layoutFrame,current=-1,distance=0,dock=0;
+ for(const item of items)reel.append($('b',item).cloneNode(true));
+
+ function display(index,instant=false){
+  if(index===current&&!instant)return;
+  const near=Math.abs(current-index)===1;
+  current=index;
+  items.forEach((item,i)=>{
+   item.classList.toggle('reading',i===index);
+   years[i].setAttribute('aria-pressed',i===index);
+  });
+  reel.style.transform='translateY('+(-index)+'em)';
+  rail.style.setProperty('--position',index/(items.length-1));
+  if(distance){
+   const behavior=!instant&&near?'smooth':'instant';
+   book.scrollTo({left:index*book.clientWidth,behavior});
+  }
+ }
+ function progress(instant=false){
+  const rect=historyTrack.getBoundingClientRect();
+  if(!instant&&(rect.top>=innerHeight||rect.bottom<=0))return;
+  if(distance){
+   const t=(dock-rect.top)/distance;
+   display(Math.max(0,Math.min(items.length-1,Math.round(t*(items.length-1)))),instant);
+  }else{
+   const y=innerHeight*.42;
+   const i=items.findLastIndex(item=>item.getBoundingClientRect().top<=y);
+   display(Math.max(i,0),instant);
+  }
+ }
+ function schedule(){
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{frame=0;progress()});
+ }
+ function resize(){
+  layoutFrame=0;
+  let horizontal=wide.matches&&!reducedMotion.matches;
+  pin.classList.toggle('across',horizontal);
+  rail.hidden=!horizontal;
+  if(horizontal&&pin.offsetHeight>innerHeight-104){
+   horizontal=false;
+   pin.classList.remove('across');
+   rail.hidden=true;
+  }
+  dock=horizontal?Math.max(94,Math.round((innerHeight-pin.offsetHeight+72)/2)):0;
+  distance=horizontal?Math.round(Math.min(innerHeight*.52,490)*(items.length-1)):0;
+  pin.style.top=horizontal?dock+'px':'';
+  historyTrack.style.height=horizontal?(distance+pin.offsetHeight)+'px':'';
+  if(!horizontal)book.scrollLeft=0;
+  progress(true);
+ }
+ function layout(){
+  if(!layoutFrame)layoutFrame=requestAnimationFrame(resize);
+ }
+ function choose(i){
+  if(!distance)return;
+  const y=scrollY+historyTrack.getBoundingClientRect().top-dock;
+  window.scrollTo({top:y+distance*i/(items.length-1),behavior:'instant'});
+  display(i);
+ }
+ years.forEach((button,i)=>{
+  button.addEventListener('click',()=>choose(i));
+  button.addEventListener('keydown',e=>{
+   const target={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:items.length-1}[e.key];
+   if(target===undefined)return;
+   e.preventDefault();
+   const next=(target+items.length)%items.length;
+   years[next].focus({preventScroll:true});
+   choose(next);
+  });
+ });
+ const bounds=new ResizeObserver(layout);
+ bounds.observe(pin);
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',layout,{passive:true});
+ window.addEventListener('pageshow',layout);
+ wide.addEventListener('change',layout);
+ reducedMotion.addEventListener('change',layout);
+ pin.classList.add('tracked');
+ resize();
+}
+
+/* La emulsión recupera el color cuando la fotografía llega a la zona de lectura. */
+const prints=$$('.hcard,.acard');
+if(prints.length&&'IntersectionObserver' in window){
+ const reveal=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   entry.target.classList.toggle('developed',entry.intersectionRatio>=.18);
+  }
+ },{rootMargin:'0px 0px -48px',threshold:[0,.18]});
+ for(const item of prints){item.classList.add('print');reveal.observe(item)}
+}
+
 /* mapa: filtros y ficha del punto activo */
 $$('.cmap').forEach(m=>{
  const pins=$$('.mpin',m),card=$('.mcard',m),btns=$$('.mfilter button',m);
