@@ -85,10 +85,12 @@ def image_sources(stem, sizes, hero, eager):
 # Las etiquetas de precarga y <picture> salen de las mismas variantes.
 preloads = []
 
-def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
+def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False, wait_for_base=False):
     w, h = ensure_webp(stem)
     attrs = localized_attr("alt", alt)
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    if wait_for_base:
+        load += ' loading="lazy"'
     sources = []
     previous = ""
     for media, srcset, slot in image_sources(stem, sizes, hero, eager):
@@ -232,6 +234,8 @@ def gallery_dialog():
 
 
 def page(path, title, desc, body, og="r5-014", contact_bar=""):
+    # Un título de pestaña no admite los <span> de t(). El buscador recibe el título del idioma inicial.
+    title, title_en = (title, title) if isinstance(title, str) else title
     depth = path.count("/")
     P = "../" * depth
     route = path.removesuffix("index.html")
@@ -242,12 +246,24 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     floating_contact = contact_bar or (f'<a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>'
                         if route != "contacto/" else "")
     contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
-    missing_page_base = (
-        '<base href="/"><script>if(location.hostname==="nanute-r.github.io")'
-        'document.querySelector("base").href="/somar-web/"</script>'
-        if path == "404.html" else ""
-    )
+    sheet = f'<link rel="stylesheet" href="{P}assets/site.css?v={VER}">'
+    resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
+                 + "".join(preloads) + "\n" + sheet)
+    site_script = f'<script src="{P}assets/site.js?v={VER}" defer></script>'
+    missing_page_base = ""
     if path == "404.html":
+        # La 404 puede responder a cualquier profundidad. El lector de precarga
+        # de Chrome se adelanta al ajuste de <base> y pediría archivos fuera del
+        # repositorio. Resolver la ruta antes de activar enlaces e imágenes.
+        missing_page_base = (
+            '<base href="/"><script>if(location.hostname==="nanute-r.github.io")'
+            'document.querySelector("base").href="/somar-web/"</script>'
+        )
+        resources = resources.replace('rel="stylesheet"', 'rel="stylesheet" blocking="render"')
+        resources = (f'<template>{resources}</template>'
+                     '<script>{const t=document.currentScript.previousElementSibling;t.replaceWith(t.content)}</script>'
+                     f'<noscript>{sheet}</noscript>')
+        site_script = f'<script type="module">import "./assets/site.js?v={VER}"</script>'
         search_meta = '<meta name="robots" content="noindex">'
     else:
         w, h = ensure_webp(og)
@@ -265,14 +281,12 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 <meta charset="utf-8">
 {missing_page_base}
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title>
+<title data-en="{html.escape(title_en, quote=True)}">{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
 {search_meta}
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e1317">
-<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
-{"".join(preloads)}
-<link rel="stylesheet" href="{P}assets/site.css?v={VER}">
+{resources}
 <script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}}catch(e){{}}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
 </head>
 <body>
@@ -298,7 +312,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
   </div>
 </footer>
 {gallery_dialog() if "data-gal=" in body else ""}
-<script src="{P}assets/site.js?v={VER}" defer></script>
+{site_script}
 </body>
 </html>
 '''
@@ -414,7 +428,8 @@ body = f'''
 </div></section>
 {cta(P)}
 '''
-pages.append(page("index.html", "Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
+pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
+     "Grupo SOMAR Properties · Family property developer on the Costa del Sol"),
      "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
 
 # PROYECTOS
@@ -438,7 +453,8 @@ body = f'''
 </section>
 {cta("../")}
 '''
-pages.append(page("proyectos/index.html", "Proyectos · Grupo SOMAR Properties", "Proyectos de Grupo SOMAR: villas en venta en El Campanario Golf, edificio de apartamentos en Málaga y próximos proyectos.", body))
+pages.append(page("proyectos/index.html", ("Proyectos · Grupo SOMAR Properties",
+     "Projects · Grupo SOMAR Properties"), "Proyectos de Grupo SOMAR: villas en venta en El Campanario Golf, edificio de apartamentos en Málaga y próximos proyectos.", body))
 
 # CAMPANARIO GOLF VILLAS
 P = "../../"
@@ -498,7 +514,8 @@ body = f'''
 </div></section>
 {cta(P, interes="Campanario")}
 '''
-pages.append(page(CAMP + "index.html", "Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
+pages.append(page(CAMP + "index.html", ("Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
+     "Campanario Golf Villas · Villas for sale in Estepona · Grupo SOMAR"),
      "Últimas 3 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
 
 # VILLA (una página por villa)
@@ -578,7 +595,8 @@ body = f'''
 </div></section>
 {cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Museo")}
 '''
-pages.append(page("proyectos/edificio-museo/index.html", "Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
+pages.append(page("proyectos/edificio-museo/index.html", ("Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
+     "Edificio Museo · 14 apartments in central Málaga · Grupo SOMAR"),
      "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada"))
 
 # NOSOTROS
@@ -636,7 +654,8 @@ body = f'''
   </div>
 </section>
 '''
-pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
+pages.append(page("nosotros/index.html", ("Nosotros · Grupo SOMAR Properties",
+     "About us · Grupo SOMAR Properties"), "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
 
 exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
 exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
@@ -707,7 +726,8 @@ body = f'''
   </form>
 </section>
 '''
-pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
+pages.append(page("contacto/index.html", ("Contacto · Grupo SOMAR Properties",
+     "Contact · Grupo SOMAR Properties"), "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
 
 # SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
 def available_homes(lang):
@@ -827,7 +847,8 @@ body = f"""
   </div>
 </section>
 """
-pages.append(page("datos/index.html", "SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
+pages.append(page("datos/index.html", ("SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
+     "SOMAR at a glance · Frequently asked questions · Grupo SOMAR Properties"),
      "Datos clave y preguntas frecuentes sobre Grupo SOMAR Properties: Campanario Golf Villas en Estepona (villas 4, 5 y 8 disponibles) y el Edificio Museo en Málaga.", body))
 
 # llms.txt (resumen en Markdown para asistentes de IA; mismo contenido que la web)
@@ -849,9 +870,27 @@ with open("llms.txt", "w") as f:
         f.write(f"### {qe}\n{ae}\n\n")
 
 # 404
-body = f'''<section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Esta página no existe","This page does not exist")}</h1>
-<div class="row" style="margin-top:30px"><a class="btn solid" href="./">{t("Ir al inicio","Go home")}</a></div></div></section>'''
-page("404.html", "Página no encontrada · Grupo SOMAR", "Página no encontrada.", body)
+body = f'''
+<section class="wrap missing">
+  <div>
+    <h1>{t("Página no encontrada", "Page not found")}</h1>
+    <p class="lead">{t("Error 404. Comprueba la dirección o vuelve a explorar los proyectos de la familia.", "Error 404. Check the address or explore our family’s projects.")}</p>
+    <div class="row">
+      <a class="btn solid" href="./">{t("Volver al inicio", "Go to home page")}</a>
+      <a class="text-link" href="proyectos/">{t("Ver proyectos", "View projects")}</a>
+    </div>
+  </div>
+  <a class="threshold" href="{CAMP}">
+    <div class="portal">
+      <div class="ph">{pic("r8-002", ("El jardín y la piscina de la Villa 8", "Villa 8 garden and pool"), "(max-width:760px) 62vw, min(34vw, 450px)", eager=True, wait_for_base=True)}</div>
+      <img src="img/umbral.svg" loading="lazy" alt="" width="720" height="600">
+    </div>
+    <span class="text-link">Campanario Golf Villas</span>
+  </a>
+</section>
+'''
+page("404.html", ("Página no encontrada · Grupo SOMAR",
+     "Page not found · Grupo SOMAR"), "Página no encontrada.", body)
 
 # sitemap
 with open("sitemap.xml", "w") as f:

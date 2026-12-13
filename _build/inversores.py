@@ -153,5 +153,6 @@ body = f'''
   <p class="note">{t("Esta página es informativa y no constituye una oferta de inversión ni de valores. Cada operación se documenta por separado.", "This page is for information only and is not an offer of investment or securities. Each deal is documented separately.")}</p>
 </section>
 '''
-pages.append(page("inversores/index.html", "Inversión · Grupo SOMAR Properties",
+pages.append(page("inversores/index.html", ("Inversión · Grupo SOMAR Properties",
+     "Investment · Grupo SOMAR Properties"),
      "Inversión familiar a largo plazo en la Costa del Sol. Promoción residencial, rehabilitación, activos en renta y gestión de suelo con capital propio de Grupo SOMAR.", body, og="r4-014"))

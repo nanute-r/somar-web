@@ -176,4 +176,6 @@ for i, h in enumerate(HP):
                "cortijo-de-mazas": "Cortijo de Mazas, Málaga: chalés pareados de 4 dormitorios con jardín, sótano y solárium, promovidos por Macesa.",
                "ciudad-de-la-salud": "Ciudad de la Salud, Casares: propuesta con hospital universitario de 1.000 camas, campus, congresos y parque tecnológico sobre unas 700 ha."}[h["slug"]]
     OG_ALT[h["hero"] or "h-dj-aerial"] = (h["alt"] or ("Vista aérea de Casares", ""))[0]
-    pages.append(page(f"trayectoria/{h['slug']}/index.html", f"{plain} · Trayectoria · Grupo SOMAR Properties", desc_es, body, og=h["hero"] or "h-dj-aerial"))
+    pages.append(page(f"trayectoria/{h['slug']}/index.html", (f"{plain} · Trayectoria · Grupo SOMAR Properties",
+                      f"{plain} · Our history · Grupo SOMAR Properties"),
+                      desc_es, body, og=h["hero"] or "h-dj-aerial"))

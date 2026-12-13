@@ -207,5 +207,6 @@ body = f'''
   <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-014", ("Villa de Campanario Golf al atardecer", "Campanario Golf villa at dusk"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 '''
-pages.append(page("trayectoria/index.html", "Trayectoria · 60 años de arquitectura y promoción · Grupo SOMAR Properties",
+pages.append(page("trayectoria/index.html", ("Trayectoria · 60 años de arquitectura y promoción · Grupo SOMAR Properties",
+     "Our history · 60 years of architecture and property development · Grupo SOMAR Properties"),
      "La familia detrás de Grupo SOMAR: del estudio de arquitectura Ramos (1965) a Grupo Evemarina y Doña Julia Golf Resort, con proyectos junto a César Pelli y Rafael Moneo.", body, og="h-donajulia"))

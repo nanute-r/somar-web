@@ -6,10 +6,12 @@ const localizedAttributes=['alt','aria-label'].flatMap(attr=>
 );
 
 /* idioma */
+const pageTitle={es:document.title,en:$('title').dataset.en};
 const localizedOptions=$$('option[data-topic-es]');
 const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
 const setLang=l=>{
  root.dataset.lang=l;root.lang=l;
+ document.title=pageTitle[l]||pageTitle.es;
  localizedOptions.forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
