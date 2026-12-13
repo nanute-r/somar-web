@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hito 5 de 8 completado.** Siguiente paso, hito 6. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 6 de 8 completado.** Siguiente paso, hito 7. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
 
@@ -188,3 +188,30 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | villa-5 | 59,5 | 57,8 |
 | villa-8 | 57,2 | 58,9 |
 | trayectoria | 60 | 59,5 |
+
+## Hito 6 · La historia y el territorio
+
+- [Trayectoria a tres anchos](../img/revision/historia.webp). La cabecera utiliza una axonometría de la Villa 5. Los primeros hitos se ilustran con láminas de dibujo, obra civil y arquitectura. Después aparecen imágenes del archivo. La fotografía recupera el color al llegar a la zona de lectura.
+- Los nueve hitos se recorren con el desplazamiento normal de la página. En escritorio se pueden elegir años con Tab, flechas, Inicio y Fin o saltar a las obras. En móvil, con poca altura, con movimiento reducido o sin JS, la cronología es vertical. El contador utiliza solo las fechas publicadas.
+- [Mapa en Inicio e Inversión](../img/revision/costa.webp). La línea de costa y el sombreado se han trazado a partir de Copernicus DEM GLO-90, servido por [Vershiny](https://github.com/agran/vershiny-dem). Se usaron las seis teselas del nivel global 0, columnas 349 a 351 y filas 106 y 107. El relieve viaja como WebP local de 6 a 49 KB. La atribución está junto al mapa. Se conservan las ocho ubicaciones orientativas del generador.
+- La cámara se mueve al elegir un punto o un nombre. Escape vuelve a la vista general. Las fichas y los filtros comparten selección y al regresar se conserva la posición de lectura. Sin movimiento se puede seleccionar igualmente. Sin JS las ocho fichas son enlaces en el documento.
+- Comprobaciones en ES y EN con 114 pares de capturas. Se probaron las nueve posiciones de cámara en 70 anchuras entre 320 y 2200 px. Sin solapes entre controles ni rótulos recortados. Recorridos táctiles y de teclado, cambios de idioma y seis viajes de ida y vuelta con transición de imagen. Pruebas en Chrome, Firefox y WebKitGTK. Axe sin incidencias en las páginas del hito.
+- La puerta de calidad comprueba el fundador, el alcance geográfico de 1965, la frase sobre el hogar y las dos entradas sin ficha. Se verificó que rechaza seis alteraciones de prueba en memoria.
+- Las fotos de las fichas se cargan al elegirlas. Se conserva el mismo contenido sin JS. En la comparación del mismo mapa antes y después de diferir las fotos, Lighthouse midió una bajada de 854 a 422 KB en Inicio y de 790 a 312 KB en Inversión. Se probaron con y sin JavaScript las ocho fotos a los tres anchos. Además de las páginas completas, axe revisó 48 estados de la cronología y del mapa en ambos idiomas.
+- En Chrome con renderizado por software, cuatro desplazamientos de cámara durante cuatro segundos dieron 56,8 fps a 390 px, 59,8 a 768 px y 57,3 a 1440 px. La tabla inferior mide el desplazamiento de la página por separado.
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 98 | 100 | 100 | 100 | 2,18 | 0,000 |
+| campanario | 99 | 100 | 100 | 100 | 2,18 | 0,033 |
+| villa-5 | 99 | 100 | 100 | 100 | 1,96 | 0,001 |
+| trayectoria | 98 | 100 | 100 | 100 | 2,18 | 0,006 |
+| inversion | 99 | 100 | 100 | 100 | 1,98 | 0,000 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 57,2 | 57,8 |
+| campanario | 58,4 | 60 |
+| villa-5 | 60 | 60 |
+| trayectoria | 57,2 | 53,4 |
+| inversion | 57,8 | 58,9 |
