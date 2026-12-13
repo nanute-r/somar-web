@@ -49,6 +49,37 @@ document.addEventListener('click',e=>{
 smallNav.addEventListener('change',()=>toggleMenu(false));
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 
+/* Reservar la esquina a la lectura y a los controles cuando no hay margen.
+   El contacto sigue accesible con Tab. La barra de las villas tiene su propio espacio. */
+const floating=$('.wa:not(.villa-contact)');
+if(floating&&'IntersectionObserver' in window){
+ let corner;
+ function watchCorner(){
+  corner?.disconnect();
+  floating.classList.remove('resting');
+  if(innerWidth>=1240)return;
+  const {top,left}=floating.getBoundingClientRect();
+  const hits=new Set();
+  corner=new IntersectionObserver((changes,observer)=>{
+   if(observer!==corner)return;
+   for(const {target,isIntersecting} of changes){
+    if(isIntersecting)hits.add(target);
+    else hits.delete(target);
+   }
+   floating.classList.toggle('resting',hits.size>0);
+  },{rootMargin:`-${Math.max(0,top-4)}px 0px 0px -${Math.max(0,left-4)}px`});
+  const content=[
+   'h1,h2,h3,p,dl,summary,button,input,select,figcaption,.row a,.text-link',
+   '.card .go,.card .tag,.crumbs,.stats>div>span,.data,.kpis,.cmap,.survey',
+   '.chron-top,.partners,.ficha,.arch,.cos,.hmeta,.pager'
+  ].join(',');
+  $$(`main :is(${content}),.foot a,.foot p`).forEach(el=>corner.observe(el));
+ }
+ watchCorner();
+ window.addEventListener('resize',watchCorner,{passive:true});
+}
+
+
 /* Dos vistas de la misma fachada. Una sola posición para ratón, tacto y teclado. */
 const comparison=$('.drawing');
 if(comparison){

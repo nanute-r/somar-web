@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera la web estática de Grupo SOMAR. Uso: python3 _build/build.py (desde la raíz del repo).
 Edita aquí textos y datos; no edites a mano los index.html generados."""
-import os, html, json, hashlib
+import os, html, json, hashlib, re
 from functools import lru_cache
 from PIL import Image
 
@@ -812,9 +812,14 @@ facts = [
     ("WhatsApp", f'<a href="https://wa.me/{WA}">{PHONE}</a>'),
 ]
 
+def answer(text):
+    """Evitar que m² o ha queden al principio del renglón sin su cifra."""
+    return re.sub(r"\b\d+(?:[.,]\d+)? (?:m²|ha)\b", r'<span class="nw">\g<0></span>', html.escape(text))
+
+
 def faq_section(anchor, title, entries, path, action):
     questions = "".join(
-        f'<details><summary>{t(qe, qn)}</summary><p class="lead">{t(ae, an)}</p></details>'
+        f'<details><summary>{t(qe, qn)}</summary><p class="lead">{t(answer(ae), answer(an))}</p></details>'
         for qe, qn, ae, an in entries
     )
     return (f'<section><h3 id="{anchor}" tabindex="-1">{title}</h3>{questions}'
