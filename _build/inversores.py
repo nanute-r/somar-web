@@ -32,9 +32,9 @@ STEPS = [
  (t("Salida o renta", "Exit or income"), t("Venta de las unidades o gestión del activo, con informe final a los socios.", "Sale of the units or management of the asset, with a final report to partners.")),
 ]
 WAYS = [
- (t("Coinversión por proyecto", "Project co-investment"), t("Entra en una operación concreta junto a la familia.", "Join a specific deal alongside the family.")),
+ (t("Coinversión por proyecto", "Project co-investment"), t("En proyectos concretos, la familia comparte la inversión con otros socios.", "On selected projects the family invests alongside other partners.")),
  (t("Aportación de suelo o edificio", "Contribute land or a building"), t("Si tienes un activo, lo desarrollamos contigo.", "If you own an asset, we develop it with you.")),
- (t("Socio estratégico", "Strategic partner"), t("Family offices, operadores y fondos con los que crecer a medio plazo.", "Family offices, operators and funds to grow with over time.")),
+ (t("Socio estratégico", "Strategic partner"), t("Colaboración con family offices, operadores y fondos.", "Collaboration with family offices, operators and funds.")),
 ]
 
 tabs = "".join(f'<button type="button" role="tab" id="st-{i}" aria-controls="sp-{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{n}</button>' for i, (n, *_r) in enumerate(STRATS))

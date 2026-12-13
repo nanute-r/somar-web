@@ -16,15 +16,15 @@ def map_pins(P):
       t("14 apartamentos junto al Museo Picasso.", "14 apartments next to the Picasso Museum."), f"{P}proyectos/edificio-museo/"),
      ("past", -5.228, 36.388, "Doña Julia Golf Resort", t("2002 · Casares", "2002 · Casares"),
       t("650 ha, golf de 18 hoyos y ≈ 7.000 viviendas planificadas.", "650 ha, an 18-hole course and ≈ 7,000 planned homes."), f"{P}trayectoria/dona-julia-golf-resort/"),
-     ("past", -5.285, 36.44, t("Ciudad de la Salud", "Health City"), t("2008 · Casares", "2008 · Casares"),
+     ("past", -5.285, 36.44, t("Ciudad de la Salud", "Health City"), t("Casares", "Casares"),
       t("Hospital universitario, campus y parque tecnológico en ≈ 700 ha.", "University hospital, campus and tech park on ≈ 700 ha."), f"{P}trayectoria/ciudad-de-la-salud/"),
      ("past", -5.268, 36.295, "Isla Carey", t("2005 · Sotogrande", "2005 · Sotogrande"),
       t("Áticos y dúplex sobre la marina.", "Penthouses and duplexes on the marina."), f"{P}trayectoria/#archivo"),
      ("past", -4.70, 36.565, "La Hacienda de Mijas Golf", t("2006 · Mijas", "2006 · Mijas"),
       t("260 apartamentos y áticos en el Valle del Golf.", "260 apartments and penthouses in the Golf Valley."), f"{P}trayectoria/#archivo"),
-     ("past", -4.434, 36.714, "Hoyo de Esparteros", t("2008 · Málaga centro", "2008 · Central Málaga"),
+     ("past", -4.434, 36.714, "Hoyo de Esparteros", t("Málaga centro", "Central Málaga"),
       t("Hotel y oficinas con anteproyecto de Rafael Moneo.", "Hotel and offices with a preliminary design by Rafael Moneo."), f"{P}trayectoria/hoyo-de-esparteros/"),
-     ("past", -4.372, 36.734, "Cortijo de Mazas", t("2008 · Málaga", "2008 · Málaga"),
+     ("past", -4.372, 36.734, "Cortijo de Mazas", t("Málaga", "Málaga"),
       t("Chalés pareados con jardín y vistas al mar.", "Semi-detached houses with gardens and sea views."), f"{P}trayectoria/cortijo-de-mazas/"),
     ]
 

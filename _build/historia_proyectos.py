@@ -29,18 +29,18 @@ HP = [
 
  dict(slug="hoyo-de-esparteros", name="Hoyo de Esparteros", hero="h-moneo",
   alt=("Infografía del hotel en el centro de Málaga", "Rendering of the hotel in central Málaga"),
-  year="2008", kind=t("Hotel y oficinas", "Hotel and offices"), place=t("Centro de Málaga", "Central Málaga"),
+  year="", kind=t("Hotel y oficinas", "Hotel and offices"), place=t("Centro de Málaga", "Central Málaga"),
   tag=t("Hotel, oficinas y aparcamiento en el centro de Málaga, con Rafael Moneo.", "Hotel, offices and parking in central Málaga, with Rafael Moneo."),
   intro=[t("Un solar en la unidad UA-36 del PEPRI Centro de Málaga, junto al Guadalmedina. Allí se proyectaron un hotel de 4 a 5 estrellas, dos edificios de oficinas y tres plantas bajo rasante. El anteproyecto y la dirección de obra se encargaron al estudio de Rafael Moneo, Premio Pritzker.",
              "A plot in the UA-36 unit of Málaga's historic centre plan, beside the Guadalmedina river. A 4–5 star hotel, two office buildings and three underground levels were planned there, with the preliminary design and site management entrusted to the studio of Rafael Moneo, Pritzker Prize laureate."),
-           t("El proyecto tiene un convenio urbanístico firmado con el Ayuntamiento de Málaga en febrero de 2008. La modificación del plan sobre alturas en la ribera oriental del Guadalmedina está aprobada provisionalmente, con el visto bueno de Cultura de la Junta de Andalucía.",
-             "The project has a planning agreement signed with Málaga City Council in February 2008. The amendment to the plan on building heights along the eastern bank of the Guadalmedina has provisional approval, with the backing of the Andalusian regional culture department.")],
+           t("El proyecto tiene un convenio urbanístico firmado con el Ayuntamiento de Málaga. La modificación del plan sobre alturas en la ribera oriental del Guadalmedina está aprobada provisionalmente, con el visto bueno de Cultura de la Junta de Andalucía.",
+             "The project has a planning agreement signed with Málaga City Council. The amendment to the plan on building heights along the eastern bank of the Guadalmedina has provisional approval, with the backing of the Andalusian regional culture department.")],
   ficha=[(t("Ubicación", "Location"), t("Hoyo de Esparteros, centro de Málaga", "Hoyo de Esparteros, central Málaga")),
          (t("Hotel", "Hotel"), t("9.115 m² de techo · planta baja + 8 + ático", "9,115 m² · ground + 8 floors + penthouse")),
          (t("Oficinas", "Offices"), t("1.378 m² de techo en 2 edificios", "1,378 m² in 2 buildings")),
          (t("Bajo rasante", "Below ground"), t("8.431 m² en 3 plantas", "8,431 m² on 3 levels")),
          (t("Aparcamiento", "Parking"), t("220 plazas y trasteros", "220 spaces and storage")),
-         (t("Arquitecto", "Architect"), "Rafael Moneo"), (t("Convenio", "Agreement"), t("Ayuntamiento de Málaga, 2008", "Málaga City Council, 2008"))],
+         (t("Arquitecto", "Architect"), "Rafael Moneo"), (t("Convenio", "Agreement"), t("Ayuntamiento de Málaga", "Málaga City Council"))],
   claves=[(t("Arquitectura Pritzker", "Pritzker architecture"), t("Proyecto y dirección de obra del autor del Museo del Prado ampliado y la estación de Atocha.", "Design and site management by the architect behind the Prado extension and Atocha station.")),
           (t("Centro histórico", "Historic centre"), t("Una de las últimas grandes parcelas edificables del centro, a pocos minutos de la Alameda y el puerto.", "One of the last large buildable plots in the centre, minutes from the Alameda and the port.")),
           (t("Uso mixto", "Mixed use"), t("Hotel, oficinas y aparcamiento público en un mismo conjunto.", "Hotel, offices and public parking in one scheme."))],
@@ -94,7 +94,7 @@ HP = [
 
  dict(slug="cortijo-de-mazas", name="Cortijo de Mazas", hero="h-mazas",
   alt=("Chalés pareados de Cortijo de Mazas con jardín", "Cortijo de Mazas semi-detached homes with garden"),
-  year="2008", kind=t("Viviendas", "Homes"), place="Málaga",
+  year="", kind=t("Viviendas", "Homes"), place="Málaga",
   tag=t("Chalés pareados con jardín y vistas al mar en la zona alta de Málaga.", "Semi-detached houses with gardens and sea views in the hills of Málaga."),
   intro=[t("Una promoción de Macesa (Málaga Centro, S.A.) en la calle Sierra de Gata, en la zona alta de Málaga: chalés pareados con jardín propio, pensados para familias que quieren vivir en la ciudad con espacio y luz.",
              "A Macesa (Málaga Centro, S.A.) development on Calle Sierra de Gata, in the hills of Málaga: semi-detached houses with private gardens for families who want to live in the city with space and light."),
@@ -116,10 +116,10 @@ HP = [
        ("h-ma-patio", ("Patio privado", "Private patio"), "w2")]),
 
  dict(slug="ciudad-de-la-salud", name=t("Ciudad de la Salud", "Health City"), hero=None, alt=None,
-  year="2008", kind=t("Planeamiento", "Master planning"), place="Casares, Málaga",
+  year="", kind=t("Planeamiento", "Master planning"), place="Casares, Málaga",
   tag=t("Una ciudad sanitaria sostenible para toda la Costa del Sol.", "A sustainable health city for the whole Costa del Sol."),
-  intro=[t("Una propuesta de 2008 para unos 7.000.000 m² en Casares, junto a Doña Julia y la autopista AP-7: un complejo sanitario y asistencial con forma de ciudad sostenible, con hospital, universidad, congresos, hoteles, deporte, comercio, residencias e I+D.",
-             "A 2008 proposal for around 7,000,000 m² in Casares, next to Doña Julia and the AP-7 motorway: a healthcare complex conceived as a sustainable city, with a hospital, university, conference centre, hotels, sport, retail, residences and R&D."),
+  intro=[t("Una propuesta para unos 7.000.000 m² en Casares, junto a Doña Julia y la autopista AP-7: un complejo sanitario y asistencial con forma de ciudad sostenible, con hospital, universidad, congresos, hoteles, deporte, comercio, residencias e I+D.",
+             "A proposal for around 7,000,000 m² in Casares, next to Doña Julia and the AP-7 motorway: a healthcare complex conceived as a sustainable city, with a hospital, university, conference centre, hotels, sport, retail, residences and R&D."),
            t("Daría servicio a unos 2 millones de personas entre Málaga, Marbella y Algeciras, residentes y turistas, y se planteó con el Ayuntamiento de Casares y la Junta de Andalucía.",
              "It would serve around 2 million people between Málaga, Marbella and Algeciras, residents and visitors alike, and was put forward with Casares Town Council and the Andalusian government.")],
   ficha=[(t("Superficie", "Area"), t("≈ 700 ha", "≈ 700 ha")), (t("Hospital", "Hospital"), t("Universitario, 1.000 camas · 300.000 m²", "University hospital, 1,000 beds · 300,000 m²")),
@@ -142,7 +142,7 @@ for i, h in enumerate(HP):
     prv, nxt = HP[i - 1], HP[(i + 1) % len(HP)]
     crumbs = (f'<nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span>'
               f'<a href="../">{t("Trayectoria","Track record")}</a><span>/</span><span>{h["name"]}</span></nav>')
-    meta = f'<div class="hmeta"><span>{h["year"]}</span><span>{h["kind"]}</span><span>{h["place"]}</span></div>'
+    meta = '<div class="hmeta">' + "".join(f"<span>{h[k]}</span>" for k in ("year", "kind", "place") if h[k]) + "</div>"
     img = f'<div class="ph hph rv">{pic(h["hero"], h["alt"], "(max-width:860px) 100vw, 50vw", eager=True)}</div>' if h["hero"] else ""
     hero = (f'<section class="hhero dark grid-lines sub{" noimg" if not h["hero"] else ""}"><div class="wrap">'
             f'<div class="hud" style="position:static;margin-bottom:40px"><span><span class="dot"></span>{t("Archivo familiar", "Family archive")}</span><span>{h["place"]}</span></div>'
@@ -170,10 +170,10 @@ for i, h in enumerate(HP):
 '''
     plain = h["name"] if "<span" not in h["name"] else "Ciudad de la Salud"
     desc_es = {"dona-julia-golf-resort": "Doña Julia Golf Resort (Casares): 650 ha, campo de golf de 18 hoyos y unas 7.000 viviendas planificadas por Grupo Evemarina, la empresa de la familia detrás de SOMAR.",
-               "hoyo-de-esparteros": "Hoyo de Esparteros, Málaga: hotel, oficinas y 220 plazas de aparcamiento con anteproyecto de Rafael Moneo y convenio con el Ayuntamiento (2008).",
+               "hoyo-de-esparteros": "Hoyo de Esparteros, Málaga: hotel, oficinas y 220 plazas de aparcamiento con anteproyecto de Rafael Moneo y convenio con el Ayuntamiento.",
                "edificio-evemarina-las-palmas": "Edificio Evemarina: torre residencial en Las Canteras (Las Palmas de Gran Canaria) diseñada con César Pelli para Grupo Evemarina (2007).",
                "town-center-cartagena-golf": "Cartagena Golf (Colombia): plan de ordenación urbanística y Town Center de un desarrollo de golf, proyectados por Ramos y Ramos Arquitectos en 2012.",
                "cortijo-de-mazas": "Cortijo de Mazas, Málaga: chalés pareados de 4 dormitorios con jardín, sótano y solárium, promovidos por Macesa.",
-               "ciudad-de-la-salud": "Ciudad de la Salud, Casares: propuesta de 2008 con hospital universitario de 1.000 camas, campus, congresos y parque tecnológico sobre unas 700 ha."}[h["slug"]]
+               "ciudad-de-la-salud": "Ciudad de la Salud, Casares: propuesta con hospital universitario de 1.000 camas, campus, congresos y parque tecnológico sobre unas 700 ha."}[h["slug"]]
     OG_ALT[h["hero"] or "h-dj-aerial"] = (h["alt"] or ("Vista aérea de Casares", ""))[0]
     pages.append(page(f"trayectoria/{h['slug']}/index.html", f"{plain} · Trayectoria · Grupo SOMAR Properties", desc_es, body, og=h["hero"] or "h-dj-aerial"))
