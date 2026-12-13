@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="../assets/site.css?v=1b72b1aa">
+<link rel="stylesheet" href="../assets/site.css?v=81a57685">
 <script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
 </head>
 <body>
@@ -31,22 +31,55 @@
 </header>
 <main id="main" tabindex="-1">
 
-<section class="band" style="padding-top:150px"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px"><span lang="es">Hablemos</span><span lang="en">Let's talk</span></h1>
-  <p class="lead" style="margin-top:22px"><span lang="es">Te respondemos nosotros, la familia. Visitas a las villas, dossier completo, precio a consultar o información sobre el grupo.</span><span lang="en">The family answers you directly. Villa viewings, the full brochure, price on request or information about the group.</span></p>
-  <div class="cways" style="margin-top:34px">
+<section class="contact wrap">
+  <div>
+    <h1><span lang="es">Hablemos</span><span lang="en">Let’s talk</span></h1>
+    <p class="lead"><span lang="es">Te respondemos nosotros, la familia. Puedes pedir el dossier, concertar una visita o preguntarnos por un proyecto. Precio a consultar.</span><span lang="en">You’ll hear directly from the family. Ask for a brochure, arrange a viewing or tell us which project interests you. Price on request.</span></p>
+    <div class="cways">
     <a href="https://wa.me/34617443029"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8.4 8.4 0 0 1-12.3 7.4L4 20l1.1-3.5A8.4 8.4 0 1 1 20 11.6Z"/><path d="M9 8.6c.2 2.9 2.6 5.3 5.4 5.6l1-1.2-1.6-.9-.8.7a4 4 0 0 1-2.2-2.2l.7-.8-.9-1.6Z"/></svg></i><span><small>WhatsApp</small><b>+34 617 44 30 29</b></span><em><span lang="es">Escribir</span><span lang="en">Message</span></em></a>
     <a href="tel:+34617443029"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg></i><span><small><span lang="es">Teléfono</span><span lang="en">Phone</span></small><b>+34 617 44 30 29</b></span><em><span lang="es">Llamar</span><span lang="en">Call</span></em></a>
     <a href="mailto:info@gruposomarproperties.com"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><span><small>Email</small><b>info@gruposomarproperties.com</b></span><em><span lang="es">Escribir</span><span lang="en">Write</span></em></a>
-  </div></div>
-  <form class="form rv" id="form" data-wa="34617443029" data-recipient="info@gruposomarproperties.com">
-    <div class="two"><label><span lang="es">Nombre</span><span lang="en">Name</span><input id="f-name" required pattern=".*\S.*" autocomplete="name"></label><label><span lang="es">Teléfono o email</span><span lang="en">Phone or email</span><input id="f-contact" required pattern=".*\S.*" autocomplete="email"></label></div>
-    <label><span lang="es">Me interesa</span><span lang="en">I'm interested in</span><select id="f-topic"><option value="Villa 4" data-topic-es="Villa 4" data-topic-en="Villa 4">Villa 4</option><option value="Villa 5" data-topic-es="Villa 5" data-topic-en="Villa 5">Villa 5</option><option value="Villa 8" data-topic-es="Villa 8" data-topic-en="Villa 8">Villa 8</option><option value="Campanario" data-topic-es="Campanario Golf Villas" data-topic-en="Campanario Golf Villas">Campanario Golf Villas</option><option value="Inversion" data-topic-es="Inversión" data-topic-en="Investment">Inversión</option><option value="Otro" data-topic-es="Otro" data-topic-en="Other">Otro</option></select></label>
-    <label><span lang="es">Mensaje</span><span lang="en">Message</span><textarea id="f-msg"></textarea></label>
-    <div class="sendrow"><button class="btn solid" type="submit" data-via="mail"><span lang="es">Enviar por email</span><span lang="en">Send by email</span></button><button class="btn btn-wa" type="submit" data-via="wa"><span lang="es">Enviar por WhatsApp</span><span lang="en">Send via WhatsApp</span></button></div>
-    <p class="mute" role="status" aria-live="polite" style="font-size:14px;margin:0"><span id="f-note"><span lang="es">El email se envía desde aquí. En WhatsApp podrás revisar el mensaje antes de enviarlo.</span><span lang="en">Email is sent directly. In WhatsApp you can review your message before sending it.</span></span><span id="f-ok" class="okmsg" hidden><span lang="es">✓ Enviado correctamente. Te respondemos muy pronto.</span><span lang="en">✓ Sent successfully. We will reply very soon.</span></span><span id="f-err" hidden><span lang="es">No se ha podido enviar ahora mismo. Escríbenos al +34 617 44 30 29 o a info@gruposomarproperties.com.</span><span lang="en">It could not be sent right now. Message us on +34 617 44 30 29 or info@gruposomarproperties.com.</span></span><span id="f-wait" hidden><span lang="es">Enviando…</span><span lang="en">Sending…</span></span><span id="f-fallback" hidden><span lang="es">Si no se ha abierto, escríbenos al +34 617 44 30 29 o a info@gruposomarproperties.com.</span><span lang="en">If nothing opened, message us on +34 617 44 30 29 or info@gruposomarproperties.com.</span></span></p>
+    </div>
+    <p class="home-office">Marbella · Málaga</p>
+  </div>
+  <form class="form" id="form" data-wa="34617443029" data-recipient="info@gruposomarproperties.com" aria-labelledby="f-title">
+    <h2 id="f-title"><span lang="es">Tu consulta</span><span lang="en">Your enquiry</span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg></h2>
+    <fieldset disabled>
+      <div class="two">
+        <div>
+          <label for="f-name"><span lang="es">Nombre</span><span lang="en">Name</span></label>
+          <input id="f-name" required autocomplete="name">
+          <small id="f-name-error" hidden><span lang="es">Escribe tu nombre.</span><span lang="en">Enter your name.</span></small>
+        </div>
+        <div>
+          <label for="f-contact"><span lang="es">Teléfono o email</span><span lang="en">Phone or email</span></label>
+          <input id="f-contact" required autocomplete="email" autocapitalize="none" spellcheck="false">
+          <small id="f-contact-error" hidden><span lang="es">Indica un teléfono o un email válido.</span><span lang="en">Enter a valid phone number or email address.</span></small>
+        </div>
+      </div>
+      <div>
+        <label for="f-topic"><span lang="es">Me interesa</span><span lang="en">I’m interested in</span></label>
+        <select id="f-topic"><option value="Otro" data-topic-es="Consulta general" data-topic-en="General enquiry">Consulta general</option><option value="Campanario" data-topic-es="Campanario Golf Villas" data-topic-en="Campanario Golf Villas">Campanario Golf Villas</option><option value="Villa 4" data-topic-es="Villa 4" data-topic-en="Villa 4">Villa 4</option><option value="Villa 5" data-topic-es="Villa 5" data-topic-en="Villa 5">Villa 5</option><option value="Villa 8" data-topic-es="Villa 8" data-topic-en="Villa 8">Villa 8</option><option value="Museo" data-topic-es="Edificio Museo" data-topic-en="Edificio Museo">Edificio Museo</option><option value="Suelo" data-topic-es="Solar o edificio" data-topic-en="Plot or building">Solar o edificio</option><option value="Inversion" data-topic-es="Inversión" data-topic-en="Investment">Inversión</option></select>
+      </div>
+      <div>
+        <label for="f-msg"><span lang="es">Mensaje (opcional)</span><span lang="en">Message (optional)</span></label>
+        <textarea id="f-msg" rows="3"></textarea>
+      </div>
+      <div class="sendrow">
+        <button class="btn solid" type="submit" data-via="mail"><span lang="es">Enviar por email</span><span lang="en">Send by email</span></button>
+        <button class="btn btn-wa" type="submit" data-via="wa"><span lang="es">Enviar por WhatsApp</span><span lang="en">Send via WhatsApp</span></button>
+      </div>
+    </fieldset>
+    <p class="mute" role="status" aria-atomic="true">
+      <span id="f-offline"><span lang="es">Activa JavaScript para enviar el formulario. También puedes llamarnos o escribirnos por WhatsApp.</span><span lang="en">Enable JavaScript to send the form. You can also call us or send a WhatsApp message.</span></span>
+      <span id="f-note" hidden><span lang="es">El email se envía desde aquí a través de FormSubmit. En WhatsApp podrás revisar el mensaje antes de enviarlo.</span><span lang="en">Email is sent directly via FormSubmit. On WhatsApp you can review your message before sending it.</span></span>
+      <span id="f-ok" hidden><span lang="es">✓ Enviado correctamente. Gracias por escribirnos.</span><span lang="en">✓ Sent successfully. Thank you for getting in touch.</span></span>
+      <span id="f-err" hidden><span lang="es">No pudimos confirmar el envío. Conservamos tu mensaje aquí para que puedas volver a intentarlo o enviarlo por WhatsApp.</span><span lang="en">We couldn’t confirm delivery. Your message is still here so you can try again or send it via WhatsApp.</span></span>
+      <span id="f-wait" hidden><span lang="es">Enviando…</span><span lang="en">Sending…</span></span>
+      <span id="f-fallback" hidden><span lang="es">Revisa y envía el mensaje en WhatsApp. Si no se ha abierto, escríbenos al +34 617 44 30 29.</span><span lang="en">Review and send the message in WhatsApp. If it didn’t open, message us on +34 617 44 30 29.</span></span>
+    </p>
   </form>
-</div></section>
+</section>
 
 
 </main>
@@ -55,11 +88,11 @@
     <div><a class="logo" href="../"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>SOMAR</a><p><span lang="es">Promotora e inversora familiar en la Costa del Sol.</span><span lang="en">Family developer and investor on the Costa del Sol.</span></p></div>
     <div><h2><span lang="es">Proyectos</span><span lang="en">Projects</span></h2><a href="../proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="../proyectos/edificio-museo/"><span lang="es">Edificio Museo</span><span lang="en">Museo building</span></a><a href="../proyectos/"><span lang="es">Todos</span><span lang="en">All</span></a></div>
     <div><h2><span lang="es">Empresa</span><span lang="en">Company</span></h2><a href="../nosotros/"><span lang="es">Nosotros</span><span lang="en">About</span></a><a href="../trayectoria/"><span lang="es">Trayectoria</span><span lang="en">Track record</span></a><a href="../inversores/"><span lang="es">Inversión</span><span lang="en">Investment</span></a><a href="../datos/"><span lang="es">SOMAR en datos</span><span lang="en">Key facts</span></a><a href="../contacto/"><span lang="es">Contacto</span><span lang="en">Contact</span></a></div>
-    <div><h2><span lang="es">Contacto</span><span lang="en">Contact</span></h2><a href="https://wa.me/34617443029" class="nw">+34 617 44 30 29</a><a href="mailto:info@gruposomarproperties.com">info@gruposomarproperties.com</a><span>Marbella · Málaga</span></div>
+    <div><h2><span lang="es">Contacto</span><span lang="en">Contact</span></h2><a href="https://wa.me/34617443029" class="nw">+34 617 44 30 29</a><a href="mailto:info@gruposomarproperties.com" class="nw">info@gruposomarproperties.com</a><span>Marbella · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
 
-<script src="../assets/site.js?v=1b72b1aa" defer></script>
+<script src="../assets/site.js?v=81a57685" defer></script>
 </body>
 </html>

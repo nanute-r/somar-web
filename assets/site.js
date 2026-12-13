@@ -308,46 +308,77 @@ if(chips){
 /* Contacto. El texto se conserva hasta que FormSubmit confirme la recepción. */
 const form=$('#form');
 if(form){
- const topic=$('#f-topic');
+ const topic=$('#f-topic'),nameField=$('#f-name'),contactField=$('#f-contact'),messageField=$('#f-msg');
  const requested=new URLSearchParams(location.search).get('interes');
  const selected=[...topic.options].find(o=>o.value===requested);
  if(selected)selected.defaultSelected=selected.selected=true;
  const show=id=>$$('[role=status] > span',form).forEach(span=>span.hidden=span.id!==id);
+ const isEmail=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+ function validate(field){
+  const value=field.value.trim(),error=$('#'+field.id+'-error');
+  const valid=field===nameField?!!value:isEmail(value)||(/^[+\d(). /-]+$/.test(value)&&value.replace(/\D/g,'').length>=6);
+  error.hidden=valid;
+  if(valid){
+   field.removeAttribute('aria-invalid');
+   field.removeAttribute('aria-describedby');
+  }else{
+   field.setAttribute('aria-invalid','true');
+   field.setAttribute('aria-describedby',error.id);
+  }
+  return valid;
+ }
+ function sending(active){
+  form.setAttribute('aria-busy',active);
+  nameField.readOnly=contactField.readOnly=messageField.readOnly=topic.disabled=active;
+  $$('button[type=submit]',form).forEach(button=>button.setAttribute('aria-disabled',active));
+ }
+ form.addEventListener('input',e=>{
+  if(e.target.hasAttribute('aria-invalid'))validate(e.target);
+  if($('#f-note').hidden)show('f-note');
+ });
  form.addEventListener('submit',async e=>{
   e.preventDefault();
   if(form.getAttribute('aria-busy')==='true')return;
+  const invalid=[nameField,contactField].filter(field=>!validate(field));
+  if(invalid.length){
+   show('f-note');
+   invalid[0].focus();
+   return;
+  }
   const es=root.lang==='es',interest=topic.selectedOptions[0].textContent;
-  const name=$('#f-name').value.trim(),contact=$('#f-contact').value.trim(),msg=$('#f-msg').value.trim();
+  const name=nameField.value.trim(),contact=contactField.value.trim(),msg=messageField.value.trim();
   if(e.submitter?.dataset.via==='wa'){
-   const message=`${es?'Hola, soy':'Hello, I am'} ${name} (${contact}). ${es?'Me interesa':'I am interested in'}: ${interest}. ${msg}`;
+   const intro=es?'Hola, soy':'Hello, I’m';
+   const message=`${intro} ${name} (${contact}).\n${interest}\n${msg}`.trim();
    window.open('https://wa.me/'+form.dataset.wa+'?text='+encodeURIComponent(message),'_blank','noopener');
    show('f-fallback');
    return;
   }
-  const buttons=$$('button[type=submit]',form),controller=new AbortController();
+  const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),15000);
-  form.setAttribute('aria-busy','true');
-  buttons.forEach(b=>b.disabled=true);
+  sending(true);
   show('f-wait');
   try{
    const response=await fetch('https://formsubmit.co/ajax/'+form.dataset.recipient,{
     method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
     body:JSON.stringify({Nombre:name,Contacto:contact,Interes:interest,Mensaje:msg,Idioma:es?'ES':'EN',
      _subject:`Web SOMAR · ${interest} · ${name}`,_template:'table',_captcha:'false',
-     _replyto:contact.includes('@')?contact:undefined})
+     _replyto:isEmail(contact)?contact:undefined})
    });
    const result=await response.json();
-   if(!response.ok||String(result?.success)!=='true')throw new Error('FormSubmit');
-   show('f-ok');
+   if(!response.ok||!(result?.success===true||result?.success==='true'))throw new Error('FormSubmit');
    form.reset();
+   show('f-ok');
   }catch{
    show('f-err');
   }finally{
    clearTimeout(timeout);
-   form.removeAttribute('aria-busy');
-   buttons.forEach(b=>b.disabled=false);
+   sending(false);
   }
  });
+ form.noValidate=true;
+ $('fieldset',form).disabled=false;
+ show('f-note');
 }
 
 /* cifras que cuentan al aparecer */

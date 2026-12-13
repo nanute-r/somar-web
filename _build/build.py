@@ -295,7 +295,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
     <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversión", "Investment")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
-    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Marbella · Málaga</span></div>
+    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}" class="nw">{MAIL}</a><span>Marbella · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
@@ -572,7 +572,7 @@ body = f'''
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
   <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gallery_link("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gallery_link("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gallery_link("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gallery_link("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
 </div></section>
-{cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Otro")}
+{cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Museo")}
 '''
 pages.append(page("proyectos/edificio-museo/index.html", "Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
      "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada"))
@@ -628,7 +628,7 @@ body = f'''
   <div class="ph">{pic("r5-002", ("Villa 5 con muro de piedra natural", "Villa 5 with a natural stone wall"), "(max-width:860px) 95vw, min(42vw, 570px)")}</div>
   <div><h2>{t("¿Tienes un solar o un edificio?", "Own a plot or a building?")}</h2>
     <p class="lead">{t("Estudiamos solares y edificios para rehabilitar en la Costa del Sol. Cuéntanos dónde está tu inmueble y cómo es.", "We consider plots of land and buildings for refurbishment on the Costa del Sol. Tell us about your property and its location.")}</p>
-    <a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Habla con la familia", "Talk to the family")}</a>
+    <a class="btn solid" href="{P}contacto/?interes=Suelo">{t("Habla con la familia", "Talk to the family")}</a>
   </div>
 </section>
 '''
@@ -639,28 +639,69 @@ exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
 
 # CONTACTO
 P = "../"
-TOPICS = [("Villa 4", "Villa 4"), ("Villa 5", "Villa 5"), ("Villa 8", "Villa 8"), ("Campanario", "Campanario Golf Villas"), ("Inversion", "Inversión", "Investment"), ("Otro", "Otro", "Other")]
+TOPICS = [
+    ("Otro", "Consulta general", "General enquiry"),
+    ("Campanario", "Campanario Golf Villas"),
+    *((f"Villa {n}", f"Villa {n}") for n in VILLAS),
+    ("Museo", "Edificio Museo"),
+    ("Suelo", "Solar o edificio", "Plot or building"),
+    ("Inversion", "Inversión", "Investment"),
+]
 options = "".join(
     f'<option value="{value}" data-topic-es="{labels[0]}" data-topic-en="{labels[-1]}">{labels[0]}</option>'
     for value, *labels in TOPICS
 )
 body = f'''
-<section class="band" style="padding-top:150px"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Hablemos","Let's talk")}</h1>
-  <p class="lead" style="margin-top:22px">{t("Te respondemos nosotros, la familia. Visitas a las villas, dossier completo, precio a consultar o información sobre el grupo.","The family answers you directly. Villa viewings, the full brochure, price on request or information about the group.")}</p>
-  <div class="cways" style="margin-top:34px">
+<section class="contact wrap">
+  <div>
+    <h1>{t("Hablemos", "Let’s talk")}</h1>
+    <p class="lead">{t("Te respondemos nosotros, la familia. Puedes pedir el dossier, concertar una visita o preguntarnos por un proyecto. Precio a consultar.",
+       "You’ll hear directly from the family. Ask for a brochure, arrange a viewing or tell us which project interests you. Price on request.")}</p>
+    <div class="cways">
     <a href="https://wa.me/{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8.4 8.4 0 0 1-12.3 7.4L4 20l1.1-3.5A8.4 8.4 0 1 1 20 11.6Z"/><path d="M9 8.6c.2 2.9 2.6 5.3 5.4 5.6l1-1.2-1.6-.9-.8.7a4 4 0 0 1-2.2-2.2l.7-.8-.9-1.6Z"/></svg></i><span><small>WhatsApp</small><b>{PHONE}</b></span><em>{t("Escribir","Message")}</em></a>
     <a href="tel:+{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg></i><span><small>{t("Teléfono","Phone")}</small><b>{PHONE}</b></span><em>{t("Llamar","Call")}</em></a>
     <a href="mailto:{MAIL}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><span><small>Email</small><b>{MAIL}</b></span><em>{t("Escribir","Write")}</em></a>
-  </div></div>
-  <form class="form rv" id="form" data-wa="{WA}" data-recipient="{MAIL}">
-    <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required pattern=".*\\S.*" autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required pattern=".*\\S.*" autocomplete="email"></label></div>
-    <label>{t("Me interesa","I'm interested in")}<select id="f-topic">{options}</select></label>
-    <label>{t("Mensaje","Message")}<textarea id="f-msg"></textarea></label>
-    <div class="sendrow"><button class="btn solid" type="submit" data-via="mail">{t("Enviar por email","Send by email")}</button><button class="btn btn-wa" type="submit" data-via="wa">{t("Enviar por WhatsApp","Send via WhatsApp")}</button></div>
-    <p class="mute" role="status" aria-live="polite" style="font-size:14px;margin:0"><span id="f-note">{t("El email se envía desde aquí. En WhatsApp podrás revisar el mensaje antes de enviarlo.","Email is sent directly. In WhatsApp you can review your message before sending it.")}</span><span id="f-ok" class="okmsg" hidden>{t("✓ Enviado correctamente. Te respondemos muy pronto.","✓ Sent successfully. We will reply very soon.")}</span><span id="f-err" hidden>{t(f"No se ha podido enviar ahora mismo. Escríbenos al {PHONE} o a {MAIL}.", f"It could not be sent right now. Message us on {PHONE} or {MAIL}.")}</span><span id="f-wait" hidden>{t("Enviando…","Sending…")}</span><span id="f-fallback" hidden>{t(f"Si no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If nothing opened, message us on {PHONE} or {MAIL}.")}</span></p>
+    </div>
+    <p class="home-office">Marbella · Málaga</p>
+  </div>
+  <form class="form" id="form" data-wa="{WA}" data-recipient="{MAIL}" aria-labelledby="f-title">
+    <h2 id="f-title">{t("Tu consulta", "Your enquiry")}{LOGO}</h2>
+    <fieldset disabled>
+      <div class="two">
+        <div>
+          <label for="f-name">{t("Nombre", "Name")}</label>
+          <input id="f-name" required autocomplete="name">
+          <small id="f-name-error" hidden>{t("Escribe tu nombre.", "Enter your name.")}</small>
+        </div>
+        <div>
+          <label for="f-contact">{t("Teléfono o email", "Phone or email")}</label>
+          <input id="f-contact" required autocomplete="email" autocapitalize="none" spellcheck="false">
+          <small id="f-contact-error" hidden>{t("Indica un teléfono o un email válido.", "Enter a valid phone number or email address.")}</small>
+        </div>
+      </div>
+      <div>
+        <label for="f-topic">{t("Me interesa", "I’m interested in")}</label>
+        <select id="f-topic">{options}</select>
+      </div>
+      <div>
+        <label for="f-msg">{t("Mensaje (opcional)", "Message (optional)")}</label>
+        <textarea id="f-msg" rows="3"></textarea>
+      </div>
+      <div class="sendrow">
+        <button class="btn solid" type="submit" data-via="mail">{t("Enviar por email", "Send by email")}</button>
+        <button class="btn btn-wa" type="submit" data-via="wa">{t("Enviar por WhatsApp", "Send via WhatsApp")}</button>
+      </div>
+    </fieldset>
+    <p class="mute" role="status" aria-atomic="true">
+      <span id="f-offline">{t("Activa JavaScript para enviar el formulario. También puedes llamarnos o escribirnos por WhatsApp.", "Enable JavaScript to send the form. You can also call us or send a WhatsApp message.")}</span>
+      <span id="f-note" hidden>{t("El email se envía desde aquí a través de FormSubmit. En WhatsApp podrás revisar el mensaje antes de enviarlo.", "Email is sent directly via FormSubmit. On WhatsApp you can review your message before sending it.")}</span>
+      <span id="f-ok" hidden>{t("✓ Enviado correctamente. Gracias por escribirnos.", "✓ Sent successfully. Thank you for getting in touch.")}</span>
+      <span id="f-err" hidden>{t("No pudimos confirmar el envío. Conservamos tu mensaje aquí para que puedas volver a intentarlo o enviarlo por WhatsApp.", "We couldn’t confirm delivery. Your message is still here so you can try again or send it via WhatsApp.")}</span>
+      <span id="f-wait" hidden>{t("Enviando…", "Sending…")}</span>
+      <span id="f-fallback" hidden>{t(f"Revisa y envía el mensaje en WhatsApp. Si no se ha abierto, escríbenos al {PHONE}.", f"Review and send the message in WhatsApp. If it didn’t open, message us on {PHONE}.")}</span>
+    </p>
   </form>
-</div></section>
+</section>
 '''
 pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
 
