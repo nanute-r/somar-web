@@ -139,10 +139,8 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
             f'{localized_attr("aria-label", label)}>{pic(stem, alt, sizes)}{cue}</a>')
 
 
-ARROW = '<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
 WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 11.8a9.5 9.5 0 0 1-14.1 8.3L2 21.6l1.5-5.2a9.5 9.5 0 1 1 18-4.6Z"/><path fill="currentColor" stroke="none" d="M8.6 6.8q.6-.1.9.6l1 2.1q.2.5-.3 1.1l-.6.7q1.3 2.4 3.6 3.2l1-1.2q.3-.4.8-.2l2.1 1q.6.2.4 1c-.3 1.7-2.2 2.2-3.5 1.8-3.5-1-6.6-4.1-7.2-7q-.3-1.5.8-2.7.4-.4 1-.4Z"/></svg>'
-HOUSE = '<svg viewBox="0 0 120 90" fill="none" stroke="#d9bf90" stroke-width="1.2" aria-hidden="true"><path d="M8 84h104M20 84V44l40-32 40 32v40"/><path d="M48 84V60h24v24"/><path d="M20 44h80" stroke-dasharray="3 5" opacity=".6"/><circle cx="60" cy="38" r="5"/></svg>'
 
 NAV = [("proyectos/", t("Proyectos", "Projects")), ("trayectoria/", t("Trayectoria", "Track record")),
        ("inversores/", t("Inversión", "Investment")), ("nosotros/", t("Nosotros", "About"))]
@@ -331,9 +329,9 @@ CAMP = "proyectos/campanario-golf-villas/"
 def stats(items):
     return '<div class="stats">' + "".join(f"<div><b>{b}</b><span>{s}</span></div>" for b, s in items) + "</div>"
 
-def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 85vw, min(43vw, 560px)", slides=()):
+def card(href, img, tag, title, text, action, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 90vw, min(48vw, 640px)", slides=()):
     if ghost:
-        ph = f'<div class="ph">{HOUSE}</div>'
+        ph = '<div class="ph"><img src="{P}img/cuaderno.svg" loading="lazy" width="720" height="380" alt=""></div>'
     elif slides:
         rest = "".join(pic(photo, "", sizes) for photo in slides)
         ph = f'<div class="ph slides" aria-hidden="true">{pic(img, "", sizes, cls="on")}<template>{rest}</template></div>'
@@ -342,7 +340,7 @@ def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False
     heading = "h2" if cat else "h3"
     return (f'<a class="card rv{" wide" if wide else ""}{" ghost" if ghost else ""}" href="{href}"{f" data-cat={cat}" if cat else ""}>'
             f'<span class="tag{" off" if off else ""}"><i></i>{tag}</span>{ph}'
-            f'<div class="bd"><{heading}>{title}</{heading}><p>{text}</p><span class="go">{ARROW}</span></div></a>')
+            f'<div class="bd"><{heading}>{title}</{heading}><p>{text}</p><span class="go">{action}</span></div></a>')
 
 def cta(P, img="r8-014", title=None, text=None, interes="", whatsapp=""):
     whatsapp = whatsapp or f'href="https://wa.me/{WA}"'
@@ -391,8 +389,8 @@ body = f'''
   <div class="head rv"><div><h2>{t("Lo que construimos y lo que cuidamos", "What we build and what we look after")}</h2></div>
   <p class="lead">{t("Una promoción en venta frente al golf y un edificio en propiedad en el corazón de Málaga. Y lo siguiente, ya en estudio.", "A development for sale on the golf course and a building we own in the heart of Málaga. And the next one, already in study.")}</p></div>
   <div class="cards">
-    {card(CAMP, "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "8 four-bedroom villas with private pools, facing El Campanario golf course, Estepona."), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
-    {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("14 apartamentos boutique en el centro histórico de Málaga, explotados por Soho Boutique Hotels.", "14 boutique apartments in Málaga's old town, operated by Soho Boutique Hotels."))}
+    {card(CAMP, "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "8 four-bedroom villas with private pools, facing El Campanario golf course, Estepona."), t("Ver las villas", "View the villas"), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
+    {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("14 apartamentos boutique en el centro histórico de Málaga, explotados por Soho Boutique Hotels.", "14 boutique apartments in Málaga's old town, operated by Soho Boutique Hotels."), t("Ver el edificio", "Explore the building"))}
   </div>
   <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")}</a></div>
 </div></section>
@@ -408,7 +406,7 @@ body = f'''
   </div>
   <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
 </div></section>
-<section class="band dark"><div class="wrap split">
+<section class="band dark practice"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds to stay")}</h2></div>
   <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas que crean valor duradero e invertimos en activos que gestionamos con socios profesionales, buscando preservar el capital y obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario.", "Grupo SOMAR is our family's company. We develop homes that create lasting value and invest in assets we manage with professional partners, aiming to preserve capital and earn sound returns across the whole property cycle.")}</p>
   <div class="data" style="margin-top:28px"><div><b>{t("Promover", "Develop")}</b><span>{t("Vivienda nueva", "New homes")}</span></div><div><b>{t("Invertir", "Invest")}</b><span>{t("Patrimonio propio", "Own capital")}</span></div><div><b>{t("Gestionar", "Manage")}</b><span>{t("Con socios", "With partners")}</span></div></div>
@@ -421,10 +419,10 @@ pages.append(page("index.html", "Grupo SOMAR Properties · Promotora familiar en
 
 # PROYECTOS
 body = f'''
-<section class="band" style="padding-top:150px"><div class="wrap">
-  <div class="head rv"><div><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Proyectos", "Projects")}</h1></div>
+<section class="wrap catalogue">
+  <div class="head rv"><h1>{t("Proyectos", "Projects")}</h1>
   <p class="lead">{t("Promociones en venta, activos que gestionamos, lo que viene y la trayectoria de la familia.", "Developments for sale, assets we manage, what comes next and the family's track record.")}</p></div>
-  <div class="chips rv" id="chips" style="margin-bottom:28px">
+  <div class="chips" id="chips" role="group" {localized_attr("aria-label", ("Filtrar proyectos", "Filter projects"))} inert>
     <button type="button" data-c="all" aria-pressed="true">{t("Todos", "All")}<em>4</em></button>
     <button type="button" data-c="venta" aria-pressed="false">{t("En venta", "For sale")}<em>1</em></button>
     <button type="button" data-c="gestion" aria-pressed="false">{t("En gestión", "Managed")}<em>1</em></button>
@@ -432,12 +430,12 @@ body = f'''
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
-    {card("campanario-golf-villas/", "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), cat="venta", wide=True, sizes="min(87vw, 1170px)")}
-    {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga old town · 14 apartments."), cat="gestion")}
-    {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Del estudio de arquitectura de 1965 a proyectos con César Pelli y Rafael Moneo.", "From the 1965 architecture studio to projects with César Pelli and Rafael Moneo."), cat="anterior", off=True)}
-    {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), cat="futuro", off=True, ghost=True)}
+    {card("campanario-golf-villas/", "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), t("Ver las villas", "View the villas"), cat="venta", wide=True, sizes="(max-width:760px) 90vw, min(90vw, 1188px)")}
+    {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga old town · 14 apartments."), t("Ver el edificio", "Explore the building"), cat="gestion")}
+    {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Del estudio de arquitectura de 1965 a proyectos con César Pelli y Rafael Moneo.", "From the 1965 architecture studio to projects with César Pelli and Rafael Moneo."), t("Ver trayectoria", "See track record"), cat="anterior", off=True)}
+    {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), t("Proponer un inmueble", "Tell us about your property"), cat="futuro", off=True, ghost=True)}
   </div>
-</div></section>
+</section>
 {cta("../")}
 '''
 pages.append(page("proyectos/index.html", "Proyectos · Grupo SOMAR Properties", "Proyectos de Grupo SOMAR: villas en venta en El Campanario Golf, edificio de apartamentos en Málaga y próximos proyectos.", body))
@@ -447,7 +445,7 @@ P = "../../"
 def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
                 f'{v["short"]}<span class="mini"><span>{v["plot"]} m² {t("parcela","plot")}</span><span>{v["tot"]} m² {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
-                sizes="(max-width:960px) 85vw, min(29vw, 360px)").replace('class="card rv"', 'class="card villa rv"')
+                t("Ver la villa", "View villa"), sizes="(max-width:960px) 90vw, min(29vw, 376px)").replace('class="card rv"', 'class="card villa rv"')
 exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
 
 inside = [("r4-006", ROOM_ALT[3]), ("r5-008", ROOM_ALT[4]), ("r8-006", ROOM_ALT[3]), ("r5-012", ROOM_ALT[6]), ("r4-010", ROOM_ALT[5]), ("r8-008", ROOM_ALT[4]), ("c4-000", ("Bodega acristalada", "Glass wine cellar"))]

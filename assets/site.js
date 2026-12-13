@@ -354,6 +354,7 @@ if(chips){
  }));
  window.addEventListener('hashchange',fromHash);
  fromHash();
+ chips.removeAttribute('inert');
 }
 
 /* Contacto. El texto se conserva hasta que FormSubmit confirme la recepción. */

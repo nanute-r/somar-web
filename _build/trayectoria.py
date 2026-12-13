@@ -91,7 +91,7 @@ def feature_card(i, project):
       <div class="bd">
         <span class="label">{tag}</span>
         <h3>{name}</h3><span class="where">{where}</span><p>{text}</p>
-        <span class="more">{t("Ver proyecto", "View project")} {ARROW}</span>
+        <span class="more">{t("Ver proyecto", "View project")}</span>
       </div>
     </a>'''
 
