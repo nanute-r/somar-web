@@ -579,33 +579,60 @@ pages.append(page("proyectos/edificio-museo/index.html", "Edificio Museo · 14 a
 
 # NOSOTROS
 P = "../"
-VALS = [(t("Largo plazo","Long term"), t("Invertimos nuestro propio patrimonio: cada proyecto tiene que tener sentido dentro de diez años.","We invest our own capital: every project has to make sense ten years from now.")),
-        (t("Calidad sin atajos","Quality without shortcuts"), t("Materiales nobles, buena arquitectura y luz mediterránea en cada estancia.","Fine materials, good architecture and Mediterranean light in every room.")),
-        (t("Trato directo","Direct contact"), t("Hablas con la familia que está detrás del proyecto, de la primera llamada a la entrega de llaves.","You speak with the family behind the project, from first call to handover."))]
+VALS = [
+    (t("Largo plazo", "A long view"),
+     t("Invertimos nuestro propio patrimonio. Cada proyecto tiene que tener sentido dentro de diez años.",
+       "We invest our own capital. Each project has to make sense ten years from now.")),
+    (t("Calidad sin atajos", "Quality without shortcuts"),
+     t("Materiales nobles, buena arquitectura y luz mediterránea en cada estancia.",
+       "Fine materials, thoughtful architecture and Mediterranean light in every room.")),
+    (t("Trato directo", "Personal contact"),
+     t("Desde la primera llamada hasta la entrega de llaves, hablas con la familia que está detrás del proyecto.",
+       "From your first call to the day you collect your keys, you speak to the family behind the project.")),
+]
 body = f'''
-<section class="hero short">
-  <div class="bg">{pic("r4-014", ("Villa al atardecer con el salón iluminado", "Villa at dusk with the living room lit"), eager=True, hero=True)}</div>
-  <div class="in"><nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Nosotros","About")}</span></nav>
-  <h1>{t("Una familia que construye para quedarse","A family that builds to stay")}</h1></div>
+<section class="about wrap">
+  <div>
+    <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Nosotros","About")}</span></nav>
+    <h1>{t("Una familia que construye para quedarse","A family that builds for generations")}</h1>
+  </div>
+  <figure class="drawing">
+    <div class="compare">
+      {pic("r5-000", ("Villa 5, fachada y piscina de El Campanario Golf", "Villa 5, façade and pool at El Campanario Golf"), "(max-width: 900px) 100vw, min(65vw, 1000px)", eager=True)}
+      <img class="outline" src="{P}img/villa-dibujo.svg" width="1600" height="843" decoding="async" fetchpriority="low" alt="" hidden>
+      <input type="range" min="0" max="100" value="40" {localized_attr("aria-label", ("Porcentaje de dibujo sobre la infografía de la Villa 5", "Percentage of drawing over the Villa 5 rendering"))} hidden>
+      <span aria-hidden="true"></span>
+    </div>
+    <figcaption><a href="{P}{CAMP}villa-5/">Villa 5</a><span hidden>{t("Desliza del dibujo a la infografía", "Slide between drawing and rendering")}</span></figcaption>
+  </figure>
+  <div class="about-intro">
+    <p class="lead">{t("En 1965, nuestro abuelo, Eduardo Ramos Guerbós, abrió su estudio de arquitectura en Málaga. Hoy, tres generaciones después, seguimos construyendo en la Costa del Sol.",
+      "Our grandfather, Eduardo Ramos Guerbós, opened his architecture practice in Málaga in 1965. Today, three generations on, we still build on the Costa del Sol.")}</p>
+    <a class="btn solid" href="{P}trayectoria/">{t("Conoce nuestra historia", "Explore our history")}</a>
+  </div>
 </section>
-<section class="band"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h2 style="margin-top:16px">{t("Promover, invertir, gestionar","Develop, invest, manage")}</h2></div>
-  <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas residenciales pensadas para crear valor duradero, como las villas de El Campanario Golf, e invertimos en activos que gestionamos con socios profesionales, como nuestro edificio en el centro de Málaga.", "Grupo SOMAR is our family's company. We develop residential homes designed to create lasting value, like the villas at El Campanario Golf, and invest in assets we manage with professional partners, like our building in central Málaga.")}</p>
-  <p class="lead">{t("Venimos de lejos: tres generaciones de arquitectos y promotores en Málaga, desde el estudio que abrió nuestro abuelo en 1965 hasta Grupo Evemarina y Doña Julia Golf Resort.", "We come from a long way back: three generations of architects and developers in Málaga, from the studio our grandfather opened in 1965 to Grupo Evemarina and Doña Julia Golf Resort.")} <a href="{P}trayectoria/" style="color:var(--acc-text)">{t("Ver trayectoria", "See our track record")} →</a></p>
-  <p class="lead">{t("Nuestra forma de trabajar es sencilla: preservar el capital, obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario y construir cosas de las que estemos orgullosos.", "Our way of working is simple: preserve capital, earn sound returns across the whole property cycle and build things we are proud of.")}</p></div>
-</div></section>
-<section class="band dark"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Lo que no negociamos","What we don't negotiate")}</h2></div></div>
-  <div class="specs">{"".join(f'<div class="rv"><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(VALS))}</div>
-</div></section>
-<section class="band" id="oportunidades"><div class="wrap split">
-  <div class="rv"><h2 style="margin-top:16px">{t("¿Tienes un solar o un edificio?","Own a plot or a building?")}</h2>
-  <p class="lead" style="margin-top:22px">{t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol. Puedes contarnos dónde está tu inmueble y cómo es.","We consider land and buildings for refurbishment on the Costa del Sol. Tell us about your property and its location.")}</p>
-  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablemos","Let's talk")}</a></div></div>
-  <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-002", ("Villa con muro de piedra natural", "Villa with a natural stone wall"), "(max-width:860px) 100vw, 50vw")}</div>
-</div></section>
+<section class="practice dark">
+  <div class="wrap split">
+    <div>
+      <h2>{t("Promover, invertir, gestionar", "Development, investment and management")}</h2>
+      <p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Tras la experiencia de Grupo Evemarina y Doña Julia Golf Resort, hoy promovemos las villas de El Campanario Golf y gestionamos, junto a socios profesionales, el Edificio Museo en el centro de Málaga.",
+          "Grupo SOMAR is our family business. Our work on Grupo Evemarina and Doña Julia Golf Resort informs what we do today. We develop the villas at El Campanario Golf and work with professional partners to manage Edificio Museo in central Málaga.")}</p>
+      <p class="lead">{t("Buscamos preservar el capital, obtener rentabilidades sensatas a lo largo del ciclo inmobiliario y construir viviendas de las que estemos orgullosos.",
+          "We aim to preserve capital, earn sound returns throughout the property cycle and build homes we are proud of.")}</p>
+      <a class="text-link" href="{P}proyectos/">{t("Ver proyectos", "View projects")}</a>
+    </div>
+    <dl>{"".join(f'<div><dt>{h}</dt><dd>{p}</dd></div>' for h, p in VALS)}</dl>
+  </div>
+</section>
+<section class="wrap split opportunity" id="oportunidades">
+  <div class="ph">{pic("r5-002", ("Villa 5 con muro de piedra natural", "Villa 5 with a natural stone wall"), "(max-width:860px) 95vw, min(42vw, 570px)")}</div>
+  <div><h2>{t("¿Tienes un solar o un edificio?", "Own a plot or a building?")}</h2>
+    <p class="lead">{t("Estudiamos solares y edificios para rehabilitar en la Costa del Sol. Cuéntanos dónde está tu inmueble y cómo es.", "We consider plots of land and buildings for refurbishment on the Costa del Sol. Tell us about your property and its location.")}</p>
+    <a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Habla con la familia", "Talk to the family")}</a>
+  </div>
+</section>
 '''
-pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r4-014"))
+pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
 
 exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
 exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())

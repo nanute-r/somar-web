@@ -47,6 +47,19 @@ document.addEventListener('click',e=>{
 smallNav.addEventListener('change',()=>toggleMenu(false));
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 
+/* Dos vistas de la misma fachada. Una sola posición para ratón, tacto y teclado. */
+const comparison=$('.drawing');
+if(comparison){
+ const slider=$('input',comparison),drawing=$('.outline',comparison);
+ const position=()=>comparison.style.setProperty('--cut',slider.value+'%');
+ drawing.decode().then(()=>{
+  position();
+  slider.addEventListener('input',position);
+  window.addEventListener('pageshow',position);
+  slider.hidden=drawing.hidden=$('figcaption span',comparison).hidden=false;
+ }).catch(()=>{}); // La infografía y el enlace funcionan por sí solos.
+}
+
 /* Mejora progresiva de maquetas. La imagen es la primera pintura y el
    respaldo permanente. No se importa el modelo si no se puede mostrar. */
 function enhanceModel(shell,entry){
