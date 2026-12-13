@@ -5,13 +5,16 @@ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* Reservar la esquina a la lectura y a los controles cuando no hay margen.
    El contacto sigue accesible con Tab. La barra de las villas tiene su propio espacio. */
-const floating=$('.wa:not(.villa-contact)');
+const floating=$('.wa');
 if(floating&&'IntersectionObserver' in window){
+ const bar=floating.classList.contains('villa-contact');
+ floating.classList.add('floating');
  let corner;
  function watchCorner(){
   corner?.disconnect();
+  corner=null;
   floating.classList.remove('resting');
-  if(innerWidth>=1240)return;
+  if(innerWidth>=1240||(bar&&innerWidth<=900))return;
   const {top,left}=floating.getBoundingClientRect();
   const hits=new Set();
   corner=new IntersectionObserver((changes,observer)=>{
@@ -25,7 +28,7 @@ if(floating&&'IntersectionObserver' in window){
   const content=[
    'h1,h2,h3,p,dl,summary,button,input,select,figcaption,.row a,.text-link',
    '.card .go,.card .tag,.crumbs,.stats>div>span,.data,.kpis,.cmap,.survey',
-   '.chron-top,.partners,.ficha,.arch,.cos,.hmeta,.pager'
+   '.chron-top,.partners,.ficha,.arch,.cos,.hmeta,.pager,.distances'
   ].join(',');
   $$(`main :is(${content}),.foot a,.foot p`).forEach(el=>corner.observe(el));
  }
