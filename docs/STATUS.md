@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hito 6 de 8 completado.** Siguiente paso, hito 7. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 7 de 8 completado.** Siguiente paso, hito 8. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
 
@@ -215,3 +215,34 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | villa-5 | 60 | 60 |
 | trayectoria | 57,2 | 53,4 |
 | inversion | 57,8 | 58,9 |
+
+## Hito 7 · La familia, la inversión y el contacto
+
+- [Nosotros y Contacto](../img/revision/familia.webp). La perspectiva de la Villa 5 se puede recorrer del dibujo a la infografía con el dedo, ratón o teclado. El dibujo es un SVG propio trazado a partir de la vista de fachada del repositorio. Se conserva la infografía si no carga el dibujo o falta JS. Prueba de arrastre y extremos del control en 12 anchos de 320 a 1920 px.
+- Contacto conserva el origen de la consulta, con una opción general al entrar desde el menú. Email a la izquierda, WhatsApp a la derecha y datos completos en una línea. Se comprobaron 92 combinaciones de idioma y ancho de formulario y 81 posiciones del pie con el botón flotante. Se corrigió un solapamiento con Marbella que solo se veía al final del desplazamiento.
+- Se probó la petición POST a FormSubmit mediante interceptación local. Hubo nueve casos de error, una caducidad a los 15 segundos, doble envío, cambio de idioma durante la petición, envío con Intro, comprobaciones de datos y respuesta positiva. Solo se reinicia el formulario al recibir confirmación válida. También se comprobó la apertura simulada de WhatsApp. La captura de éxito corresponde a una respuesta simulada. Queda pendiente confirmar el buzón con la familia.
+- [Inversión y Datos](../img/revision/consultas.webp). Las estrategias de inversión enlazan a obras concretas y se pueden leer sin JavaScript. Se mantienen las fuentes de 2025 y el aviso legal literal. Se probaron 34 anchuras en los dos idiomas y 60 interacciones con teclado. Los doce apartados de preguntas usan la misma información en página, datos estructurados y llms.txt. La respuesta de disponibilidad reutiliza las superficies del generador.
+- El comprobador rechaza cambios que rompan los canales de contacto, sus etiquetas, la confirmación de envío, los enlaces con motivo de consulta, el aviso de inversión o sus fuentes. Se verificó con 13 alteraciones en memoria.
+- Se comprobaron las 19 páginas a 390, 768 y 1440 px en los dos idiomas. Las cuatro páginas del hito se probaron en Chrome, Firefox y WebKitGTK, incluidas la confirmación simulada y la recuperación de un error. Axe comprobó además 60 estados interactivos en los tres anchos, en ambos idiomas, sin incidencias. La medición de rendimiento cubre esas cuatro páginas y las cuatro principales.
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 98 | 100 | 100 | 100 | 2,33 | 0,000 |
+| campanario | 99 | 100 | 100 | 100 | 2,18 | 0,033 |
+| villa-5 | 99 | 100 | 100 | 100 | 2,03 | 0,001 |
+| nosotros | 99 | 100 | 100 | 100 | 1,80 | 0,000 |
+| trayectoria | 98 | 100 | 100 | 100 | 2,18 | 0,006 |
+| inversion | 99 | 100 | 100 | 100 | 1,99 | 0,024 |
+| contacto | 100 | 100 | 100 | 100 | 1,51 | 0,000 |
+| datos | 100 | 100 | 100 | 100 | 1,51 | 0,000 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 57,8 | 56,7 |
+| campanario | 59,4 | 60 |
+| villa-5 | 57,2 | 58,4 |
+| nosotros | 60 | 60 |
+| trayectoria | 60 | 52,3 |
+| inversion | 60 | 59,5 |
+| contacto | 59,4 | 60 |
+| datos | 60 | 60 |
