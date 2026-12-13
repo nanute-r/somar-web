@@ -95,8 +95,8 @@ agrid_html = "".join(f'<figure class="acard">{gal_btn(im, (n if "<span" not in n
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
 body = f'''
-<section class="hhero dark grid-lines"><div class="wrap">
-  <div class="hud" style="position:static;margin-bottom:56px"><span><span class="dot"></span>{t("Archivo familiar", "Family archive")}</span><span>1965 — 2026</span></div>
+<section class="hhero dark"><div class="wrap">
+
   <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Trayectoria","Track record")}</span></nav>
   <h1>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h1>
   <p class="lead" style="margin-top:24px">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada hogar hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every home there are six decades of craft.")}</p>
@@ -109,7 +109,7 @@ body = f'''
   <p class="lead">{t("Hoy, Grupo SOMAR recoge esa experiencia con otra escala y otro ritmo, pocos proyectos, muy cuidados y con patrimonio propio.", "Today Grupo SOMAR builds on that experience at a different scale and pace, few projects, carefully made, with our own capital.")}</p></div>
 </div></section>
 
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres generaciones", "Three generations")}</h2></div></div>
   <ol class="tl">{tl_html}</ol>
 </div></section>
@@ -138,7 +138,7 @@ body = f'''
 <section class="band"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("La siguiente generación", "The next generation")}</h2>
   <p class="lead" style="margin-top:22px">{t("La misma forma de construir, aplicada hoy a dos proyectos: villas frente al golf en Estepona y un edificio histórico junto al Museo Picasso de Málaga.", "The same way of building, applied today to two projects: golf-front villas in Estepona and a historic building next to Málaga's Picasso Museum.")}</p>
-  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas {ARROW}</a><a class="btn" href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a></div></div>
+  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a class="btn" href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a></div></div>
   <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-014", ("Villa de Campanario Golf al atardecer", "Campanario Golf villa at dusk"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 '''

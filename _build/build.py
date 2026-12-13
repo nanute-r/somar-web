@@ -112,7 +112,7 @@ def gal_btn(stem, alt, gal, cls=""):
 
 ARROW = '<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
-WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.3Z"/></svg>'
+WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 11.8a9.5 9.5 0 0 1-14.1 8.3L2 21.6l1.5-5.2a9.5 9.5 0 1 1 18-4.6Z"/><path fill="currentColor" stroke="none" d="M8.6 6.8q.6-.1.9.6l1 2.1q.2.5-.3 1.1l-.6.7q1.3 2.4 3.6 3.2l1-1.2q.3-.4.8-.2l2.1 1q.6.2.4 1c-.3 1.7-2.2 2.2-3.5 1.8-3.5-1-6.6-4.1-7.2-7q-.3-1.5.8-2.7.4-.4 1-.4Z"/></svg>'
 HOUSE = '<svg viewBox="0 0 120 90" fill="none" stroke="#d9bf90" stroke-width="1.2" aria-hidden="true"><path d="M8 84h104M20 84V44l40-32 40 32v40"/><path d="M48 84V60h24v24"/><path d="M20 44h80" stroke-dasharray="3 5" opacity=".6"/><circle cx="60" cy="38" r="5"/></svg>'
 
 NAV = [("proyectos/", t("Proyectos", "Projects")), ("trayectoria/", t("Trayectoria", "Track record")),
@@ -188,6 +188,8 @@ def page(path, title, desc, body, og="r5-014"):
     current = next((h for h, _ in reversed(NAV) if path.startswith(h)), None)
     navl = "".join(f'<a href="{P}{h}"{" aria-current=page" if h == current else ""}>{l}</a>' for h, l in NAV)
     contact = t("Contacto", "Contact")
+    floating_contact = (f'<a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>'
+                        if route != "contacto/" else "")
     contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
     missing_page_base = (
         '<base href="/"><script>if(location.hostname==="nanute-r.github.io")'
@@ -216,7 +218,7 @@ def page(path, title, desc, body, og="r5-014"):
 <meta name="description" content="{html.escape(desc, quote=True)}">
 {search_meta}
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0b1012">
+<meta name="theme-color" content="#0e1317">
 <link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 {"".join(preloads)}
 <link rel="stylesheet" href="{P}assets/site.css?v={VER}">
@@ -243,7 +245,7 @@ def page(path, title, desc, body, og="r5-014"):
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
-<a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>
+{floating_contact}
 <dialog class="lb" id="lb" {localized_attr("aria-label", ("Galería", "Gallery"))}>
   <div class="top"><span id="lb-n" aria-live="polite" aria-atomic="true"></span><button type="button" id="lb-x" {localized_attr("aria-label", ("Cerrar", "Close"))} autofocus>×</button></div>
   <div class="stage"><button type="button" id="lb-p" {localized_attr("aria-label", ("Anterior", "Previous"))}>‹</button><div id="lb-photo"></div><button type="button" id="lb-nx" {localized_attr("aria-label", ("Siguiente", "Next"))}>›</button></div>
@@ -300,7 +302,7 @@ def cta(P, img="r8-014", title=None, text=None, interes=""):
     q = f"?interes={interes}" if interes else ""
     return (f'<section class="band"><div class="wrap"><div class="cta rv"><div class="bgimg">{pic(img, "", "100vw")}</div>'
             f'<h2>{title}</h2><p class="lead" style="color:rgba(255,255,255,.8);margin-top:16px">{text}</p>'
-            f'<div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}">WhatsApp {ARROW}</a>'
+            f'<div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}">WhatsApp</a>'
             f'<a class="btn" href="{P}contacto/{q}">{t("Escríbenos", "Write to us")}</a></div></div></div></section>')
 
 exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
@@ -313,12 +315,11 @@ P = ""
 body = f'''
 <section class="hero">
   <div class="bg slides" aria-hidden="true">{pic("r5-014", "", eager=True, cls="on", hero=True)}<template>{pic("r4-000", "", hero=True)}{pic("r8-002", "", hero=True)}</template></div>
-  <div class="hud"><span><span class="dot"></span>{t("Costa del Sol · España", "Costa del Sol · Spain")}</span><span>Marbella, Málaga</span></div>
+
   <div class="in">
-    
-    <h1 style="margin-top:18px">{t("Arquitectura mediterránea, pensada en familia", "Mediterranean architecture, built as a family")}</h1>
+    <h1>{t("Arquitectura mediterránea, pensada en familia", "Mediterranean architecture, built as a family")}</h1>
     <p class="lead">{t("Promovemos, invertimos y gestionamos vivienda en la Costa del Sol, con la vista puesta en el largo plazo.", "We develop, invest in and manage homes on the Costa del Sol, with a long-term view.")}</p>
-    <div class="row on-img"><a class="btn solid" href="{CAMP}">{t("Villas disponibles", "Available villas")} {ARROW}</a><a class="btn" href="proyectos/">{t("Ver proyectos", "See projects")}</a></div>
+    <div class="row on-img"><a class="btn solid" href="{CAMP}">{t("Villas disponibles", "Available villas")}</a><a class="btn" href="proyectos/">{t("Ver proyectos", "See projects")}</a></div>
   </div>
 </section>
 <section class="band"><div class="wrap">
@@ -328,11 +329,11 @@ body = f'''
     {card(CAMP, "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "8 four-bedroom villas with private pools, facing El Campanario golf course, Estepona."))}
     {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("14 apartamentos boutique en el centro histórico de Málaga, explotados por Soho Boutique Hotels.", "14 boutique apartments in Málaga's old town, operated by Soho Boutique Hotels."))}
   </div>
-  <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")} {ARROW}</a></div>
+  <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")}</a></div>
 </div></section>
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Sesenta años sobre el mismo mapa", "Sixty years on the same map")}</h2></div>
-  <p class="lead">{t("Lo que construimos hoy y lo que la familia ha levantado desde 1965, de Sotogrande a Málaga. Pasa el ratón por los puntos.", "What we build today and what the family has built since 1965, from Sotogrande to Málaga. Hover over the points.")}</p></div>
+  <p class="lead">{t("Lo que construimos hoy y lo que la familia ha levantado desde 1965, de Sotogrande a Málaga. Selecciona un proyecto en el mapa.", "What we build today and what the family has built since 1965, from Sotogrande to Málaga. Select a project on the map.")}</p></div>
   {costa_map(P)}
   <div class="kpis on-dark">
     <div class="rv"><b data-count="1965" data-dec="0" data-pre="" data-suf="" data-nosep="1">1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
@@ -340,13 +341,13 @@ body = f'''
     <div class="rv"><b>2</b><span>{t("Activos hoy en cartera, con capital propio", "Assets in portfolio today, with our own capital")}</span></div>
     <div class="rv"><b>Pelli, Moneo</b><span>{t("Arquitectos con los que ha trabajado la familia", "Architects the family has worked with")}</span></div>
   </div>
-  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")} {ARROW}</a></div>
+  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
 </div></section>
-<section class="band dark grid-lines"><div class="wrap split">
+<section class="band dark"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds to stay")}</h2></div>
   <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas que crean valor duradero e invertimos en activos que gestionamos con socios profesionales, buscando preservar el capital y obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario.", "Grupo SOMAR is our family's company. We develop homes that create lasting value and invest in assets we manage with professional partners, aiming to preserve capital and earn sound returns across the whole property cycle.")}</p>
   <div class="data" style="margin-top:28px"><div><b>{t("Promover", "Develop")}</b><span>{t("Vivienda nueva", "New homes")}</span></div><div><b>{t("Invertir", "Invest")}</b><span>{t("Patrimonio propio", "Own capital")}</span></div><div><b>{t("Gestionar", "Manage")}</b><span>{t("Con socios", "With partners")}</span></div></div>
-  <div class="row" style="margin-top:28px"><a class="btn solid" href="nosotros/">{t("Conócenos", "About us")} {ARROW}</a></div></div>
+  <div class="row" style="margin-top:28px"><a class="btn solid" href="nosotros/">{t("Conócenos", "About us")}</a></div></div>
 </div></section>
 {cta(P)}
 '''
@@ -407,12 +408,12 @@ specs = "".join(f'<div class="rv"><svg class="ico" viewBox="0 0 24 24" fill="non
 body = f'''
 <section class="hero">
   <div class="bg">{pic("r5-014", ("Villa de Campanario Golf al atardecer", "Campanario Golf villa at dusk"), eager=True, hero=True)}</div>
-  <div class="hud"><span><span class="dot"></span>{t("En venta · fase final de obra", "For sale · final stage of construction")}</span><span>El Campanario · Estepona</span></div>
+
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
     <h1>Campanario Golf Villas</h1>
     <p class="lead">{t("Ocho villas contemporáneas de cuatro dormitorios que se abren a las calles del campo de golf El Campanario, en la Nueva Milla de Oro. Quedan las tres últimas.", "Eight contemporary four-bedroom villas opening onto the fairways of El Campanario golf course, on the New Golden Mile. The last three remain.")}</p>
-    <div class="row on-img"><a class="btn solid" href="#villas">{t("Ver las 3 villas", "See the 3 villas")} {ARROW}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
+    <div class="row on-img"><a class="btn solid" href="#villas">{t("Ver las 3 villas", "See the 3 villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
     {stats([("3 / 8", t("Disponibles", "Available")), ("4", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
   </div>
 </section>
@@ -422,11 +423,11 @@ body = f'''
   <div class="data" style="margin-top:28px"><div><b>9′</b><span>San Pedro</span></div><div><b>15′</b><span>Puerto Banús</span></div><div><b>17′</b><span>Estepona</span></div><div><b>50′</b><span>{t("Aeropuerto","Airport")}</span></div></div></div>
   <div class="ph rv" style="aspect-ratio:4/5">{pic("r4-002", ("Villa con piscina y palmeras", "Villa with a pool and palm trees"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
-<section class="band dark grid-lines compact" id="masterplan"><div class="wrap split">
+<section class="band dark compact" id="masterplan"><div class="wrap split">
   <div class="plan rv">{pic("masterplan", ("Plano de situación de las 8 villas junto al campo de golf", "Site plan of the eight villas beside the golf course"), "(max-width:860px) 90vw, 50vw")}{pins}</div>
   <div class="rv"><h2 style="margin-top:16px">{t("Ocho parcelas frente al golf", "Eight plots facing the golf course")}</h2>
   <p class="lead" style="margin-top:18px">{t("Las villas 4, 5 y 8 siguen disponibles. Pulsa una para ver fotos, planos y superficies.", "Villas 4, 5 and 8 are still available. Tap one to see photos, plans and areas.")}</p>
-  <div class="scroll" role="region" tabindex="0" {localized_attr("aria-label", ("Comparativa de villas", "Villa comparison"))} style="margin-top:24px"><table class="tbl"><thead><tr><td></td>{"".join(f'<th scope="col"><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)}</tr></thead><tbody>{rows}</tbody></table></div></div>
+  <div class="scroll" role="region" {localized_attr("aria-label", ("Comparativa de villas", "Villa comparison"))} style="margin-top:24px"><table class="tbl"><thead><tr><td></td>{"".join(f'<th scope="col"><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)}</tr></thead><tbody>{rows}</tbody></table></div></div>
 </div></section>
 <section class="band" id="villas"><div class="wrap">
   <div class="head rv"><div><h2>{t("Las tres últimas villas", "The last three villas")}</h2></div><p class="lead">{t("Precio a consultar. Te enviamos el dossier completo con planos y calidades.", "Price on request. We will send the full dossier with plans and specifications.")}</p></div>
@@ -451,27 +452,27 @@ for n, v in VILLAS.items():
     P = "../../../"
     gal = "".join(gal_btn(f"r{n}-{r}", tuple(f"Villa {n} · {label}" for label in ROOM_ALT[i]), f"v{n}", cls)
                   for i, (r, cls) in enumerate(zip(ROOMS, ["w2 h2", "", "", "w2", "", "", "w2", "w4 h2"])))
-    plans = "".join(f'<figure style="margin:0"><div class="ph" style="aspect-ratio:16/8.6;background:#233540">{gal_btn(f"plan{n}-{k}", (f"Villa {n} · plano de {labels[0].lower()}", f"Villa {n} · {labels[1]} plan"), f"p{n}")}</div><figcaption class="mono mute" style="font-size:12px;margin-top:10px;text-transform:uppercase">{t(*labels)}</figcaption></figure>' for k, labels in PLANS)
+    plans = "".join(f'<figure style="margin:0"><div class="ph" style="aspect-ratio:16/8.6;background:#233540">{gal_btn(f"plan{n}-{k}", (f"Villa {n} · plano de {labels[0].lower()}", f"Villa {n} · {labels[1]} plan"), f"p{n}")}</div><figcaption class="mute" style="font-size:12px;margin-top:10px;text-transform:uppercase">{t(*labels)}</figcaption></figure>' for k, labels in PLANS)
     data = "".join(f'<div><b>{v[k]} m²</b><span>{LBL[k]}</span></div>' for k in ("plot", "built", "ter", "cov", "park", "base", "pool", "tot"))
     i = ids.index(n); prv, nxt = ids[i - 1], ids[(i + 1) % len(ids)]
     body = f'''
 <section class="hero short">
   <div class="bg">{pic(v["hero"], f"Villa {n}, Campanario Golf Villas", eager=True, hero=True)}</div>
-  <div class="hud"><span><span class="dot"></span>{t("Disponible","Available")}</span><span>{t("Parcela","Plot")} {n} / 8</span></div>
+
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../../">{t("Proyectos","Projects")}</a><span>/</span><a href="../">Campanario Golf Villas</a><span>/</span><span>Villa {n}</span></nav>
     <h1>Villa {n}</h1>
     <p class="lead">{v["short"]}</p>
-    <div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20la%20Villa%20{n}" data-href-en="https://wa.me/{WA}?text=Hello%2C%20I%20am%20interested%20in%20Villa%20{n}">{t("Pedir precio por WhatsApp","Ask for price on WhatsApp")} {ARROW}</a><a class="btn" href="#planos">{t("Ver planos","See floor plans")}</a></div>
+    <div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20la%20Villa%20{n}" data-href-en="https://wa.me/{WA}?text=Hello%2C%20I%20am%20interested%20in%20Villa%20{n}">{t("Pedir precio por WhatsApp","Ask for price on WhatsApp")}</a><a class="btn" href="#planos">{t("Ver planos","See floor plans")}</a></div>
     {stats([(f'{v["plot"]} m²', t("Parcela","Plot")), (f'{v["tot"]} m²', t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
 <section class="band"><div class="wrap split" style="align-items:start">
   <div class="rv"><h2 style="margin-top:16px">{t("Tu refugio bajo el sol mediterráneo","Your retreat under the Mediterranean sun")}</h2></div>
-  <div class="rv"><p class="lead">{v["d"]}</p><p class="mono" style="font-size:13px;margin-top:20px">{t("PRECIO A CONSULTAR","PRICE ON REQUEST")}</p></div>
+  <div class="rv"><p class="lead">{v["d"]}</p><p class="detail">{t("Precio a consultar","Price on request")}</p></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><div class="mosaic rv">{gal}</div></div></section>
-<section class="band dark grid-lines" id="planos"><div class="wrap">
+<section class="band dark" id="planos"><div class="wrap">
   <div class="head rv"><div><h2>{t("Cada metro, a la vista","Every metre, in sight")}</h2></div><div class="data">{data}</div></div>
   <div class="cards rv" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">{plans}</div>
 </div></section>
@@ -491,12 +492,12 @@ TYPES = [("35 m²", "Loft", t("Para 2 · hasta 3", "Sleeps 2 · up to 3")), ("60
 body = f'''
 <section class="hero">
   <div class="bg">{pic("museo-fachada", ("Fachada blanca del edificio con balcones de forja en el centro de Málaga", "White façade with wrought-iron balconies in central Málaga"), eager=True, hero=True)}</div>
-  <div class="hud"><span><span class="dot"></span>{t("En gestión · Soho Boutique Hotels","Under management · Soho Boutique Hotels")}</span><span>36.72° N · 4.42° W</span></div>
+
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>{t("Edificio Museo","Museo building")}</span></nav>
     <h1>{t("Edificio Museo","Museo building")}</h1>
     <p class="lead">{t("Un edificio de nuestra propiedad en calle Marquesa de Moya, en el centro histórico de Málaga, a dos minutos del Museo Picasso.", "A building we own on Calle Marquesa de Moya, in Málaga's old town, two minutes from the Picasso Museum.")}</p>
-    <div class="row on-img"><a class="btn solid" href="https://www.sohohoteles.com/destinos/apartamentos-soho-boutique-museo-1-llave/">{t("Reservar una estancia","Book a stay")} {ARROW}</a></div>
+    <div class="row on-img"><a class="btn solid" href="https://www.sohohoteles.com/destinos/apartamentos-soho-boutique-museo-1-llave/">{t("Reservar una estancia","Book a stay")}</a></div>
     {stats([("14", t("Apartamentos","Apartments")), ("2′", "Museo Picasso"), ("3′", "Alcazaba"), ("5′", t("Catedral","Cathedral"))])}
   </div>
 </section>
@@ -510,7 +511,7 @@ body = f'''
   <div><h2>{t("A dos minutos del Museo Picasso", "Two minutes from the Picasso Museum")}</h2></div>
   <p class="lead">{t("Desde la calle Marquesa de Moya se llega a pie a la Alcazaba en tres minutos y a la Catedral en cinco. Los catorce apartamentos se distribuyen entre lofts, apartamentos de un dormitorio y dúplex.", "From Calle Marquesa de Moya, the Alcazaba is a three-minute walk away and the cathedral is five minutes away. The fourteen apartments include lofts, one-bedroom apartments and duplexes.")}</p>
 </div></div></section>
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres formas de quedarse","Three ways to stay")}</h2></div></div>
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
   <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gal_btn("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gal_btn("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gal_btn("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gal_btn("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
@@ -537,14 +538,14 @@ body = f'''
   <p class="lead">{t("Venimos de lejos: tres generaciones de arquitectos y promotores en Málaga, desde el estudio que abrió nuestro abuelo en 1965 hasta Grupo Evemarina y Doña Julia Golf Resort.", "We come from a long way back: three generations of architects and developers in Málaga, from the studio our grandfather opened in 1965 to Grupo Evemarina and Doña Julia Golf Resort.")} <a href="{P}trayectoria/" style="color:var(--acc-text)">{t("Ver trayectoria", "See our track record")} →</a></p>
   <p class="lead">{t("Nuestra forma de trabajar es sencilla: preservar el capital, obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario y construir cosas de las que estemos orgullosos.", "Our way of working is simple: preserve capital, earn sound returns across the whole property cycle and build things we are proud of.")}</p></div>
 </div></section>
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Lo que no negociamos","What we don't negotiate")}</h2></div></div>
   <div class="specs">{"".join(f'<div class="rv"><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(VALS))}</div>
 </div></section>
 <section class="band" id="oportunidades"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("¿Tienes un solar o un edificio?","Own a plot or a building?")}</h2>
   <p class="lead" style="margin-top:22px">{t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol. Puedes contarnos dónde está tu inmueble y cómo es.","We consider land and buildings for refurbishment on the Costa del Sol. Tell us about your property and its location.")}</p>
-  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablemos","Let's talk")} {ARROW}</a></div></div>
+  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablemos","Let's talk")}</a></div></div>
   <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-002", ("Villa con muro de piedra natural", "Villa with a natural stone wall"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 '''
@@ -557,7 +558,7 @@ exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
 P = "../"
 TOPICS = [("Villa 4", "Villa 4"), ("Villa 5", "Villa 5"), ("Villa 8", "Villa 8"), ("Campanario", "Campanario Golf Villas"), ("Inversion", "Inversión", "Investment"), ("Otro", "Otro", "Other")]
 options = "".join(
-    f'<option value="{value}" data-topic-es="{labels[0]}" data-topic-en="{labels[-1]}">{" / ".join(labels)}</option>'
+    f'<option value="{value}" data-topic-es="{labels[0]}" data-topic-en="{labels[-1]}">{labels[0]}</option>'
     for value, *labels in TOPICS
 )
 body = f'''
@@ -569,12 +570,12 @@ body = f'''
     <a href="tel:+{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg></i><span><small>{t("Teléfono","Phone")}</small><b>{PHONE}</b></span><em>{t("Llamar","Call")}</em></a>
     <a href="mailto:{MAIL}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><span><small>Email</small><b>{MAIL}</b></span><em>{t("Escribir","Write")}</em></a>
   </div></div>
-  <form class="form rv" id="form">
-    <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required autocomplete="email"></label></div>
+  <form class="form rv" id="form" data-wa="{WA}" data-recipient="{MAIL}">
+    <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required pattern=".*\\S.*" autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required pattern=".*\\S.*" autocomplete="email"></label></div>
     <label>{t("Me interesa","I'm interested in")}<select id="f-topic">{options}</select></label>
     <label>{t("Mensaje","Message")}<textarea id="f-msg"></textarea></label>
     <div class="sendrow"><button class="btn solid" type="submit" data-via="mail">{t("Enviar por email","Send by email")}</button><button class="btn btn-wa" type="submit" data-via="wa">{t("Enviar por WhatsApp","Send via WhatsApp")}</button></div>
-    <p class="mute" role="status" aria-live="polite" style="font-size:14px;margin:0"><span id="f-note">{t("Por email nos llega al momento; por WhatsApp se abrirá la app con tu mensaje listo.","By email it reaches us instantly; WhatsApp opens with your message ready.")}</span><span id="f-ok" class="okmsg" hidden>{t("✓ Enviado correctamente. Te respondemos muy pronto.","✓ Sent successfully. We will reply very soon.")}</span><span id="f-err" hidden>{t(f"No se ha podido enviar ahora mismo. Escríbenos al {PHONE} o a {MAIL}.", f"It could not be sent right now. Message us on {PHONE} or {MAIL}.")}</span><span id="f-wait" hidden>{t("Enviando…","Sending…")}</span><span id="f-fallback" hidden>{t(f"Si no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If nothing opened, message us on {PHONE} or {MAIL}.")}</span></p>
+    <p class="mute" role="status" aria-live="polite" style="font-size:14px;margin:0"><span id="f-note">{t("El email se envía desde aquí. En WhatsApp podrás revisar el mensaje antes de enviarlo.","Email is sent directly. In WhatsApp you can review your message before sending it.")}</span><span id="f-ok" class="okmsg" hidden>{t("✓ Enviado correctamente. Te respondemos muy pronto.","✓ Sent successfully. We will reply very soon.")}</span><span id="f-err" hidden>{t(f"No se ha podido enviar ahora mismo. Escríbenos al {PHONE} o a {MAIL}.", f"It could not be sent right now. Message us on {PHONE} or {MAIL}.")}</span><span id="f-wait" hidden>{t("Enviando…","Sending…")}</span><span id="f-fallback" hidden>{t(f"Si no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If nothing opened, message us on {PHONE} or {MAIL}.")}</span></p>
   </form>
 </div></section>
 '''
@@ -625,7 +626,6 @@ facts = [("Grupo SOMAR Properties", t("Nombre", "Name")), (t("Empresa familiar",
          (t("2 proyectos", "2 projects"), t("Cartera actual", "Current portfolio")), (t("Desde 1965", "Since 1965"), t("Trayectoria familiar", "Family track record")), (PHONE, "WhatsApp")]
 faq_html = "".join(f'<details class="rv"><summary><h3>{t(qe, qn)}</h3></summary><p class="lead">{t(ae, an)}</p></details>' for qe, qn, ae, an in FAQ)
 body = f"""
-<style>.faq details{{border-top:1px solid var(--line);padding:22px 0}}.faq details:last-child{{border-bottom:1px solid var(--line)}}.faq summary{{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center}}.faq summary::-webkit-details-marker{{display:none}}.faq summary::after{{content:"+";font:300 28px var(--sans);color:var(--acc)}}.faq details[open] summary::after{{content:"–"}}.faq .lead{{margin:14px 0 0;max-width:75ch}}</style>
 <section class="band" style="padding-top:150px"><div class="wrap">
   <div class="head rv"><div><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("SOMAR en datos", "SOMAR in facts")}</h1></div>
   <p class="lead">{t("Todo lo esencial sobre Grupo SOMAR y sus proyectos, en una sola página.", "Everything essential about Grupo SOMAR and its projects, on one page.")}</p></div>
@@ -634,7 +634,7 @@ body = f"""
 <section class="band" style="padding-top:0"><div class="wrap faq">
   <h2 class="label rv" style="margin-bottom:20px">{t("Preguntas frecuentes", "Frequently asked questions")}</h2>
   {faq_html}
-  <div class="row rv" style="margin-top:36px"><a class="btn solid" href="{P}contacto/">{t("Hablar con la familia", "Talk to the family")} {ARROW}</a></div>
+  <div class="row rv" style="margin-top:36px"><a class="btn solid" href="{P}contacto/">{t("Hablar con la familia", "Talk to the family")}</a></div>
 </div></section>
 """
 pages.append(page("datos/index.html", "SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
@@ -660,7 +660,7 @@ with open("llms.txt", "w") as f:
 
 # 404
 body = f'''<section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Esta página no existe","This page does not exist")}</h1>
-<div class="row" style="margin-top:30px"><a class="btn solid" href="./">{t("Ir al inicio","Go home")} {ARROW}</a></div></div></section>'''
+<div class="row" style="margin-top:30px"><a class="btn solid" href="./">{t("Ir al inicio","Go home")}</a></div></div></section>'''
 page("404.html", "Página no encontrada · Grupo SOMAR", "Página no encontrada.", body)
 
 # sitemap

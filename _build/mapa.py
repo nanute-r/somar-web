@@ -47,15 +47,13 @@ def costa_map(P, title=None):
     return f'''<div class="cmap rv" data-f="all">
   <div class="mtop"><div class="mfilter" role="group" {localized_attr("aria-label", ("Filtrar el mapa", "Filter the map"))}>
     <button type="button" data-f="all" aria-pressed="true">{t("Todo", "All")}</button><button type="button" data-f="now" aria-pressed="false"><i class="now"></i>{t("Hoy", "Today")}</button><button type="button" data-f="past" aria-pressed="false"><i class="past"></i>{t("Trayectoria", "Track record")}</button></div>
-    <span class="mono mhud">36.2°–36.8° N · 4.3°–5.4° W</span></div>
+</div>
   <div class="mstage"><div class="mplot">
     <svg viewBox="0 0 925 600" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-      <defs><pattern id="mgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" class="gl"/></pattern>
-      <pattern id="mdots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="ld"/></pattern></defs>
-      <rect width="925" height="600" fill="url(#mgrid)"/>
-      <path d="{land}" class="land"/><path d="{land}" fill="url(#mdots)"/>
+      <path d="{land}" class="land"/>
       <polyline points="{coast}" class="coast"/>
-      <text x="300" y="540" class="sea">MAR MEDITERRÁNEO</text>
+      <text x="300" y="540" class="sea" lang="es">Mar Mediterráneo</text>
+      <text x="300" y="540" class="sea" lang="en">Mediterranean Sea</text>
       {cities}
     </svg>
     {pins_html}</div>

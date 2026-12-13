@@ -144,8 +144,8 @@ for i, h in enumerate(HP):
               f'<a href="../">{t("Trayectoria","Track record")}</a><span>/</span><span>{h["name"]}</span></nav>')
     meta = '<div class="hmeta">' + "".join(f"<span>{h[k]}</span>" for k in ("year", "kind", "place") if h[k]) + "</div>"
     img = f'<div class="ph hph rv">{pic(h["hero"], h["alt"], "(max-width:860px) 100vw, 50vw", eager=True)}</div>' if h["hero"] else ""
-    hero = (f'<section class="hhero dark grid-lines sub{" noimg" if not h["hero"] else ""}"><div class="wrap">'
-            f'<div class="hud" style="position:static;margin-bottom:40px"><span><span class="dot"></span>{t("Archivo familiar", "Family archive")}</span><span>{h["place"]}</span></div>'
+    hero = (f'<section class="hhero dark sub{" noimg" if not h["hero"] else ""}"><div class="wrap">'
+
             f'<div class="split"><div>{crumbs}<h1>{h["name"]}</h1><p class="lead" style="margin-top:22px">{h["tag"]}</p>{meta}</div>{img}</div></div></section>')
     ficha = "".join(f'<div><span>{k}</span><b>{v}</b></div>' for k, v in h["ficha"])
     claves = "".join(f'<div class="rv"><h3>{a}</h3><p>{b}</p></div>' for j, (a, b) in enumerate(h["claves"]))
@@ -157,7 +157,7 @@ for i, h in enumerate(HP):
   <div class="ficha rv"><span class="label">{t("Ficha", "Fact file")}</span>{ficha}</div>
 </div></section>
 {gal_html}
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Claves del proyecto", "Project highlights")}</h2></div></div>
   <div class="specs">{claves}</div>
 </div></section>
@@ -165,7 +165,7 @@ for i, h in enumerate(HP):
   <a href="../{prv["slug"]}/"><span class="label">{t("Anterior","Previous")}</span><h3 style="margin-top:10px">{prv["name"]}</h3></a>
   <a href="../{nxt["slug"]}/"><span class="label" style="justify-content:flex-end">{t("Siguiente","Next")}</span><h3 style="margin-top:10px">{nxt["name"]}</h3></a>
 </div>
-<div class="row rv" style="margin-top:28px;justify-content:center"><a class="btn" href="../">{t("Toda la trayectoria", "Full track record")} {ARROW}</a><a class="btn solid" href="{P}proyectos/">{t("Proyectos actuales", "Current projects")} {ARROW}</a></div>
+<div class="row rv" style="margin-top:28px;justify-content:center"><a class="btn" href="../">{t("Toda la trayectoria", "Full track record")}</a><a class="btn solid" href="{P}proyectos/">{t("Proyectos actuales", "Current projects")}</a></div>
 </div></section>
 '''
     plain = h["name"] if "<span" not in h["name"] else "Ciudad de la Salud"

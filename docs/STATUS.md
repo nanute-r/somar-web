@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hito 1 de 8 completado.** Auditoría sobre `d076a43`. El generador y las 19 páginas quedan intactos. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 2 de 8 completado.** Siguiente paso, hito 3. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
 
@@ -85,3 +85,29 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | campanario | 60 | 60 |
 | villa-5 | 59,5 | 56,7 |
 | trayectoria | 60 | 58,9 |
+
+## Hito 2 · Base técnica
+
+- Se comparten los tamaños y recortes de WebP entre la imagen prioritaria y su precarga. Las miniaturas salen del JPEG original y mantienen el tamaño intrínseco en el HTML. Se comprobaron en disco los anchos declarados, enlaces, anclas y referencias de accesibilidad de las 19 páginas.
+- Se consolidó la cascada en base, componentes, páginas y movimiento. Las diferencias deliberadas en las capturas incluyen el contraste sobre foto, el símbolo de WhatsApp, los objetivos táctiles, la disposición de formularios y pestañas y las franjas que dejaban huecos. Sin efectos de entrada de bloques ni dependencia de JS para verlos.
+- El menú responde a Escape y se cierra al salir con Tab. El visor devuelve el foco, admite Inicio, Fin y flechas y usa el ancho del móvil. La tabla mantiene las tres columnas a 320 px. El filtro del mapa actualiza la ficha y excluye del teclado los puntos filtrados.
+- El formulario comprueba la respuesta JSON de FormSubmit y conserva el texto ante un error o caducidad. Se interceptaron las peticiones, las aperturas de WhatsApp y los casos de error. En 320, 390, 768, 1024 y 1440 px se verificaron orden, alineación y datos de contacto.
+- Se distinguió la sede de Marbella de los inmuebles de Estepona, con validación de ambos tipos en JSON-LD. Se retiraron las fechas excluidas, las llamadas a captar capital y la afirmación de mercado pendiente de fuente. La FAQ, el texto visible y el resumen para buscadores comparten datos.
+- Se compararon las 114 combinaciones de capturas con la referencia. Se probaron navegación, idiomas, visor, filtros, formulario y lectura sin JS en Chrome. Se hicieron pruebas adicionales de navegación y teclado en Firefox y de navegación en WebKitGTK 2.52.6. En WebKitGTK a 390 px se usa un marco de esa anchura porque la barra de MiniBrowser fija un ancho mínimo mayor.
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 99 | 100 | 100 | 100 | 1,67 | 0,000 |
+| campanario | 100 | 100 | 100 | 100 | 1,82 | 0,033 |
+| villa-5 | 100 | 100 | 100 | 100 | 1,81 | 0,000 |
+| trayectoria | 100 | 100 | 100 | 100 | 1,51 | 0,012 |
+| inversion | 100 | 100 | 100 | 100 | 1,58 | 0,000 |
+| contacto | 100 | 100 | 100 | 100 | 1,36 | 0,000 |
+| datos | 100 | 100 | 100 | 100 | 1,51 | 0,000 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 56,7 | 55 |
+| campanario | 58,9 | 57,2 |
+| villa-5 | 59,5 | 60 |
+| trayectoria | 57,8 | 57,2 |
