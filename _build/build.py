@@ -60,16 +60,25 @@ def resized(stem, width, kind, quality=80, aspect=None):
 
 def image_sources(stem, sizes, hero, eager):
     w, _ = ensure_webp(stem)
+    if stem == "luz":
+        # Dos encuadres del mismo amanecer. El primero mantiene la villa entera en vertical.
+        yield "(max-aspect-ratio: 4/5)", resized("luz-movil", 780, "inicio", 79), "100vw"
     if hero:
         yield "(max-aspect-ratio: 2/3)", resized(stem, 620, "mobile", 76, .62), "100vw"
-    if eager and not hero:
+    if eager and not hero and stem != "luz":
         yield "(max-width: 580px)", resized(stem, 640, "lead", 76), sizes
     choices = []
     if w > 500 and not eager and not hero:
         choices.append(resized(stem, 432, "small"))
+    if stem == "r8-002" and not hero and not eager:
+        choices.append(resized(stem, 640, "lead", 76))
     if w > 800:
         choices.append(f"{{P}}img/{stem}-800.webp 800w")
+    if stem == "luz":
+        choices.append(resized(stem, 1200, "medio", 80))
     choices.append(f"{{P}}img/{stem}.webp {min(w, 1600)}w")
+    if stem == "luz":
+        choices.append(resized(stem, 2400, "grande", 83))
     yield "", ", ".join(choices), sizes
 
 
@@ -288,8 +297,14 @@ CAMP = "proyectos/campanario-golf-villas/"
 def stats(items):
     return '<div class="stats">' + "".join(f"<div><b>{b}</b><span>{s}</span></div>" for b, s in items) + "</div>"
 
-def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 85vw, min(43vw, 560px)"):
-    ph = f'<div class="ph">{HOUSE}</div>' if ghost else f'<div class="ph">{pic(img, "", sizes, eager=wide)}</div>'
+def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 85vw, min(43vw, 560px)", slides=()):
+    if ghost:
+        ph = f'<div class="ph">{HOUSE}</div>'
+    elif slides:
+        rest = "".join(pic(photo, "", sizes) for photo in slides)
+        ph = f'<div class="ph slides" aria-hidden="true">{pic(img, "", sizes, cls="on")}<template>{rest}</template></div>'
+    else:
+        ph = f'<div class="ph">{pic(img, "", sizes, eager=wide)}</div>'
     heading = "h2" if cat else "h3"
     return (f'<a class="card rv{" wide" if wide else ""}{" ghost" if ghost else ""}" href="{href}"{f" data-cat={cat}" if cat else ""}>'
             f'<span class="tag{" off" if off else ""}"><i></i>{tag}</span>{ph}'
@@ -313,20 +328,35 @@ pages = []
 # INICIO
 P = ""
 body = f'''
-<section class="hero">
-  <div class="bg slides" aria-hidden="true">{pic("r5-014", "", eager=True, cls="on", hero=True)}<template>{pic("r4-000", "", hero=True)}{pic("r8-002", "", hero=True)}</template></div>
-
-  <div class="in">
-    <h1>{t("Arquitectura mediterránea, pensada en familia", "Mediterranean architecture, built as a family")}</h1>
-    <p class="lead">{t("Promovemos, invertimos y gestionamos vivienda en la Costa del Sol, con la vista puesta en el largo plazo.", "We develop, invest in and manage homes on the Costa del Sol, with a long-term view.")}</p>
-    <div class="row on-img"><a class="btn solid" href="{CAMP}">{t("Villas disponibles", "Available villas")}</a><a class="btn" href="proyectos/">{t("Ver proyectos", "See projects")}</a></div>
+<section class="sun-story">
+  <div class="sun-stay">
+    <div class="model">
+      {pic("luz", ("Maqueta interpretativa de la Villa 5 de Campanario Golf Villas, con las pérgolas y la piscina", "Study model of Villa 5 at Campanario Golf Villas, showing the pergolas and pool"), eager=True)}
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="wrap welcome">
+      <h1>{t("Arquitectura mediterránea, <em>pensada en familia</em>", "Mediterranean architecture, <em>built as a family</em>")}</h1>
+      <div>
+        <p class="lead">{t("Promovemos, invertimos y gestionamos vivienda en la Costa del Sol, con la vista puesta en el largo plazo.", "We develop, invest in and manage homes on the Costa del Sol, with a long-term view.")}</p>
+        <div class="row"><a class="btn solid" href="{CAMP}">{t("Villas disponibles", "Available villas")}</a><a class="text-link" href="proyectos/">{t("Ver proyectos", "See projects")}</a></div>
+      </div>
+    </div>
+    <div class="wrap daylight">
+      <a href="{CAMP}villa-5/">{t("Villa 5 · Maqueta de estudio", "Villa 5 · Study model")}</a>
+      <span class="sr" id="light-help">{t("De la mañana al atardecer. También puedes cambiar la luz al desplazarte.", "From morning to sunset. You can also change the light by scrolling.")}</span>
+      <label class="hours">
+        {t("Mañana", "Morning")}
+        <input type="range" min="0" max="100" step="1" value="0" aria-describedby="light-help" {localized_attr("aria-label", ("Luz del sol sobre la villa", "Sunlight on the villa"))} disabled>
+        {t("Atardecer", "Sunset")}
+      </label>
+    </div>
   </div>
 </section>
-<section class="band"><div class="wrap">
+<section class="band homes"><div class="wrap">
   <div class="head rv"><div><h2>{t("Lo que construimos y lo que cuidamos", "What we build and what we look after")}</h2></div>
   <p class="lead">{t("Una promoción en venta frente al golf y un edificio en propiedad en el corazón de Málaga. Y lo siguiente, ya en estudio.", "A development for sale on the golf course and a building we own in the heart of Málaga. And the next one, already in study.")}</p></div>
   <div class="cards">
-    {card(CAMP, "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "8 four-bedroom villas with private pools, facing El Campanario golf course, Estepona."))}
+    {card(CAMP, "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "8 four-bedroom villas with private pools, facing El Campanario golf course, Estepona."), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
     {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("14 apartamentos boutique en el centro histórico de Málaga, explotados por Soho Boutique Hotels.", "14 boutique apartments in Málaga's old town, operated by Soho Boutique Hotels."))}
   </div>
   <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")}</a></div>

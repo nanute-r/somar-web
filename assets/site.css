@@ -84,8 +84,8 @@ p{margin:0 0 1em}
 .hero.short{min-height:min(88svh,860px)}
 .hero .bg{position:absolute;inset:0;z-index:-2}
 .hero .bg img{width:100%;height:100%;object-fit:cover}
-.hero .bg.slides img{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity 1.6s ease,transform 10s ease-out}
-.hero .bg.slides img.on{opacity:1;transform:scale(1)}
+.slides img{position:absolute;inset:0;opacity:0;transform:scale(1.04)}
+.slides img.on{opacity:1;transform:scale(1)}
 
 .hero .bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,19,23,.23),transparent 25%,rgba(14,19,23,.25) 48%,rgba(14,19,23,.86))}
 .hero .in{position:relative;isolation:isolate;width:100%;max-width:var(--max);margin:0 auto;padding:120px var(--pad) clamp(36px,7vh,80px)}
@@ -106,7 +106,6 @@ p{margin:0 0 1em}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stats b{font-size:clamp(26px,8vw,34px)}
  .row .btn{padding-inline:20px}
- .hero:not(.short):has(.slides) .in{padding-bottom:92px}
 }
 @media(max-width:370px){.hero h1{font-size:clamp(38px,11vw,42px)}.hero .row{gap:8px}.hero .btn{padding-inline:14px}}
 
@@ -235,6 +234,84 @@ p{margin:0 0 1em}
 }
 
 @layer pages {
+/* La luz de la Costa del Sol */
+.sun-story{background:var(--bg)}
+.sun-story.live.fits::after{content:"";display:block;height:min(48svh,520px)}
+.nav:has(+main .sun-story.live){backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(250,250,249,.965)}
+.sun-stay{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between}
+.live.fits .sun-stay{position:sticky;top:0;isolation:isolate}
+.model{position:relative;overflow:hidden;background:#e7eaeb;height:clamp(390px,63svh,56vw);min-height:min(33.4vw,820px)}
+.model img,.model canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 58%}
+.model canvas{object-fit:fill;opacity:0;transition:opacity var(--reveal) var(--ease-out)}
+.live .model canvas{opacity:1}
+.welcome,.daylight{max-width:1360px;width:100%;padding-inline:min(var(--pad),72px)}
+.welcome{display:grid;grid-template-columns:1.72fr 1fr;gap:clamp(28px,4vw,68px);align-items:center;padding-block:clamp(26px,4.2svh,72px)}
+.welcome h1{font-size:clamp(48px,4.95vw,67px);letter-spacing:-.024em}
+.welcome em{display:block;font-weight:400}
+.welcome .lead{font-size:clamp(17px,1.35vw,20px);margin-bottom:1.15em;color:#484d50}
+.welcome .row{gap:clamp(18px,2.1vw,36px)}
+.text-link{font-weight:450;text-underline-offset:5px;text-decoration-color:var(--acc);transition:color var(--quick)}
+.text-link:hover{color:var(--acc-text)}
+.daylight{padding-right:98px;display:flex;align-items:center;justify-content:space-between;gap:8px 24px;padding-bottom:clamp(16px,3svh,44px);color:var(--mute);font-size:14px}
+.daylight a{display:flex;align-items:center;min-height:36px;text-decoration:none}
+.daylight a:hover{text-decoration:underline;text-underline-offset:4px}
+.daylight:has(input:disabled) .sr{display:none}
+.hours{display:flex;align-items:center;gap:14px;visibility:hidden}
+.live .hours{visibility:visible}
+.hours input{appearance:none;background:none;width:clamp(120px,16vw,240px);height:44px;cursor:ew-resize;margin:0;accent-color:var(--acc-text);touch-action:pan-y;scroll-margin-bottom:-72px}
+.hours input::-webkit-slider-runnable-track{height:2px;background:#99805a}
+.hours input::-moz-range-track{height:2px;background:#99805a}
+.hours input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-7px;background:var(--acc-text);border-radius:50%;box-shadow:0 0 0 4px var(--bg)}
+.hours input::-moz-range-thumb{width:16px;height:16px;background:var(--acc-text);border:none;border-radius:50%;box-shadow:0 0 0 4px var(--bg)}
+.homes{padding-top:clamp(58px,6vw,96px);background:var(--paper)}
+.homes .cards{grid-template-columns:1.52fr 1fr;align-items:start;gap:clamp(30px,4vw,64px)}
+.homes .card{border:0;padding:0;background:transparent}
+.homes .ph{aspect-ratio:auto;height:clamp(360px,33vw,488px)}
+.homes .bd{padding:20px 0 0}
+.homes .card h3{font-size:clamp(29px,2.65vw,42px)}
+.homes .slides img{transition:opacity 1.6s ease,transform 10s ease-out}
+@media(max-width:1260px) and (min-width:921px){
+ .welcome h1{font-size:4.8vw}
+ .welcome .btn{padding-inline:20px}
+ .welcome .row{gap:15px}
+}
+@media(max-width:920px){
+ .model{height:min(55svh,104vw)}
+ .welcome{display:block;padding-block:28px 14px}
+ .welcome h1{font-size:clamp(42px,7.6vw,62px)}
+ .welcome .lead{max-width:54ch;margin-block:18px}
+ .daylight{padding-right:98px;padding-bottom:24px}
+ .homes .cards{grid-template-columns:1fr 1fr;gap:24px}
+ .homes .ph{height:300px}
+}
+@media(max-width:760px){
+ .welcome h1{font-size:clamp(36px,10.95vw,56px)}
+ .welcome .lead{font-size:17px;line-height:1.48}
+ .welcome .row{gap:20px}
+ .welcome .text-link{font-size:15px}
+ .daylight{flex-direction:column;align-items:flex-start;gap:0;padding-block:0 14px;font-size:13px;padding-right:var(--pad)}
+ .hours{gap:10px}
+ .homes .cards{grid-template-columns:1fr;gap:42px}
+ .homes .ph{height:auto;aspect-ratio:4/3}
+ .homes .card .tag{top:14px;left:14px}
+}
+@media(max-width:365px){
+ .welcome .row{gap:14px}
+ .welcome .btn{padding-inline:14px;font-size:14px}
+ .hours input{width:98px}
+}
+@media(max-width:760px) and (max-height:760px){
+ .model{height:max(300px,46svh)}
+ .welcome{padding-block:16px 8px}
+ .welcome h1{font-size:clamp(33px,9.5vw,46px)}
+ .welcome .lead{font-size:16px;margin-block:12px}
+}
+@media(max-height:560px){
+ .sun-story.live.fits::after{display:none}
+ .live.fits .sun-stay{position:static}
+ .model{height:max(338px,44vw)}
+}
+
 /* masterplan */
 .plan{position:relative;max-width:560px;width:100%;justify-self:center}
 .plan img{width:100%;height:auto;aspect-ratio:1100/1062;border-radius:14px}

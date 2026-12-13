@@ -46,6 +46,57 @@ document.addEventListener('click',e=>{
 smallNav.addEventListener('change',()=>toggleMenu(false));
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 
+/* Mejora progresiva de maquetas. La imagen es la primera pintura y el
+   respaldo permanente. No se importa el modelo si no se puede mostrar. */
+function enhanceModel(shell,entry){
+ const canvas=$('canvas',shell),poster=$('img',shell);
+ if(!('WebGL2RenderingContext' in window)||!('IntersectionObserver' in window)||!('ResizeObserver' in window)||
+    navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<2)return;
+ let inView=false,pending=false,lost=false,failed=false,scene;
+ const enabled=()=>!lost&&!failed&&!reducedMotion.matches;
+ const visible=()=>enabled()&&inView&&!document.hidden;
+ const pause=()=>scene?.pause();
+ function stop(){
+  scene?.dispose();
+  scene=null;
+  shell.classList.remove('live');
+ }
+ async function sync(){
+  if(!enabled()){stop();return}
+  if(!visible()){pause();return}
+  if(scene){scene.resume();return}
+  if(pending)return;
+  pending=true;
+  try{
+   await poster.decode();
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   if(!visible())return;
+   const module=await import(entry);
+   if(!enabled())return;
+   scene=await module.mount(canvas,shell,()=>{failed=true;stop()});
+   if(!enabled()){stop();return}
+   if(visible())scene.resume();
+  }catch{
+   failed=!lost;
+   stop();
+  }finally{
+   pending=false;
+  }
+ }
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();lost=true;stop();
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{lost=false;failed=false;sync()});
+ new IntersectionObserver(([e])=>{inView=e.isIntersecting;sync()}).observe(canvas);
+ document.addEventListener('visibilitychange',sync);
+ reducedMotion.addEventListener('change',sync);
+ window.addEventListener('pageshow',sync);
+ window.addEventListener('pagehide',pause);
+}
+const sunrise=$('.sun-story');
+if(sunrise)enhanceModel(sunrise,'./scene/day.js');
+
+
 /* Cada titular conserva su texto, espacios y nodos de idioma. */
 const title=$('main h1');
 if(title&&!reducedMotion.matches){
@@ -94,7 +145,7 @@ window.addEventListener('pageswap',event=>sharePhoto(event,event.activation?.ent
 window.addEventListener('pagereveal',event=>sharePhoto(event,window.navigation?.activation?.from?.url||document.referrer));
 
 /* portada: imágenes que se suceden */
-const slideContainer=$('.hero .slides');
+const slideContainer=$('.slides');
 if(slideContainer){
  let index=0,timer,playing;
  const advance=async()=>{
