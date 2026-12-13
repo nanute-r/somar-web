@@ -72,7 +72,7 @@ def comparison():
         cells = "".join(f'<td data-column="{n}">{value}</td>' for n, value in values)
         return f'<tr><th scope="row">{label}</th>{cells}</tr>'
     header = "".join(f'<th scope="col" data-column="{n}"><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)
-    rows = "".join(row(LBL[k] + ' (m²)', ((n, v[k]) for n, v in VILLAS.items()))
+    rows = "".join(row(LBL[k] + ' (m²)', ((n, area(v[k], with_unit=False)) for n, v in VILLAS.items()))
                    for k in ("plot", "built", "tot", "ter", "base", "pool"))
     rooms = row(t("Dormitorios", "Bedrooms"), ((n, 4) for n in VILLAS))
     baths = row(t("Baños", "Bathrooms"), ((n, v["bathn"]) for n, v in VILLAS.items()))
@@ -119,28 +119,28 @@ def masterplan():
 # Una descripción por nivel. Se conserva la distribución publicada de cada vivienda.
 FLOORS = {
     4: [
-        t("El recibidor da paso al salón comedor, con cocina abierta y lavadero. El porche comunica el salón con la piscina privada. En esta planta hay también un dormitorio de invitados o despacho y un baño.",
-          "The hall leads to the living and dining room, with an open kitchen and a laundry room. A covered porch connects the living area to the private pool. There is also a guest bedroom or study and a bathroom."),
+        t("El recibidor da paso al salón-comedor, con cocina abierta y lavadero. El porche comunica el salón con la piscina privada. En esta planta hay también un dormitorio de invitados o despacho y un baño.",
+          "The hall leads to the living and dining room, with an open-plan kitchen and a laundry room. A covered porch connects the living area to the private pool. There is also a guest bedroom or study and a bathroom."),
         t("La suite principal tiene vestidor, baño propio y acceso a una amplia terraza con vistas. Otros dos dormitorios comparten un baño.",
           "The main bedroom has a dressing room, an en suite bathroom and a large terrace with views. Two more bedrooms share a bathroom."),
         t("El sótano recibe luz natural y dispone de un baño completo y una sala técnica. Hay espacio para un gimnasio, una sala de cine o una zona de ocio.",
           "The basement has natural light, a full bathroom and a plant room. It has space for a gym, a cinema or a games room."),
     ],
     5: [
-        t("Los ventanales del salón comedor se abren al porche y a la piscina. Junto a la cocina abierta y equipada hay un lavadero. La planta se completa con un dormitorio de invitados o despacho y un baño.",
-          "Wide windows open from the living and dining room onto the porch and pool. A laundry room adjoins the fitted, open kitchen. There is also a guest bedroom or study and a bathroom."),
+        t("Los ventanales del salón-comedor se abren al porche y a la piscina. Junto a la cocina abierta y equipada hay un lavadero. La planta se completa con un dormitorio de invitados o despacho y un baño.",
+          "Wide windows open from the living and dining room onto the porch and pool. A laundry room adjoins the fitted, open-plan kitchen. There is also a guest bedroom or study and a bathroom."),
         t("La suite principal se abre a una amplia terraza y cuenta con vestidor y baño propio. Otros dos dormitorios comparten un baño.",
           "The main bedroom opens onto a generous terrace and has a dressing room and en suite bathroom. Two more bedrooms share a bathroom."),
         t("Junto al garaje para dos coches hay una sala polivalente con luz natural, un aseo, un trastero y una sala técnica. La sala admite distintos usos, como gimnasio, cine o zona de bienestar.",
-          "Alongside the two-car garage is a room with natural light that could be used as a gym, cinema or wellness space. There is also a guest WC, a store and a plant room."),
+          "Alongside the two-car garage is a room with natural light that could be used as a gym, cinema or wellness space. There is also a guest WC, a storeroom and a plant room."),
     ],
     8: [
-        t("El recibidor conduce al salón comedor, abierto al porche y a la piscina privada. En esta planta se sitúan la cocina equipada con lavadero, un dormitorio de invitados o despacho y un aseo.",
+        t("El recibidor conduce al salón-comedor, abierto al porche y a la piscina privada. En esta planta se sitúan la cocina equipada con lavadero, un dormitorio de invitados o despacho y un aseo.",
           "The entrance hall leads to the living and dining room, which opens onto the porch and private pool. This floor also has a fitted kitchen with a laundry room, a guest bedroom or study and a WC."),
         t("La suite principal tiene vestidor, baño propio y terraza privada. Otros dos dormitorios comparten un baño.",
           "The main bedroom has a dressing room, an en suite bathroom and its own terrace. Two more bedrooms share a bathroom."),
         t("Una sala con luz natural permite habilitar un estudio, un cine, una zona de bienestar o una suite de invitados. La planta cuenta con baño completo, trastero y sala técnica.",
-          "A room with natural light could become a study, a cinema, a wellness space or a guest suite. This floor also has a full bathroom, a store and a plant room."),
+          "A room with natural light could become a study, a cinema, a wellness space or a guest suite. This floor also has a full bathroom, a storeroom and a plant room."),
     ],
 }
 
