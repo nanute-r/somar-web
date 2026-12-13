@@ -706,60 +706,122 @@ body = f'''
 pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
 
 # SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
-FAQ = [
- ("¿Cómo invierte Grupo SOMAR?", "How does Grupo SOMAR invest?",
-  "SOMAR invierte capital familiar en promoción residencial, rehabilitación de edificios y activos en renta en la Costa del Sol. En proyectos concretos colabora con otras familias y socios estratégicos.",
-  "SOMAR invests family capital in residential development, refurbishment and income-producing properties on the Costa del Sol. On selected projects it works with other families and strategic partners."),
- ("¿Qué experiencia tiene la familia detrás de SOMAR?", "What experience does the family behind SOMAR have?",
-  "Tres generaciones de arquitectura y promoción en Málaga: el estudio de Eduardo Ramos Guerbós (1965), Ramos y Ramos Arquitectos (1992) y Grupo Evemarina (2001), fundado por Borja Ramos, que desarrolló Doña Julia Golf Resort en Casares (650 ha y campo de golf abierto en 2005) y proyectos con César Pelli (Las Palmas) y Rafael Moneo (Málaga). Hoy Grupo SOMAR trabaja a otra escala, con pocos proyectos y capital propio.",
-  "Three generations of architecture and development in Málaga: the studio of Eduardo Ramos Guerbós (1965), Ramos y Ramos Arquitectos (1992) and Grupo Evemarina (2001), founded by Borja Ramos, which developed Doña Julia Golf Resort in Casares (650 ha and a golf course open since 2005) and projects with César Pelli (Las Palmas) and Rafael Moneo (Málaga). Today Grupo SOMAR works at a different scale, with few projects and its own capital."),
- ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
-  "Es una empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). Promueve viviendas residenciales pensadas para crear valor a largo plazo e invierte en activos que gestiona con socios profesionales.",
-  "A Spanish family company that develops, invests in and manages homes on the Costa del Sol (Málaga). It develops residential homes designed to create long-term value and invests in assets managed with professional partners."),
- ("¿Qué proyectos tiene SOMAR?", "What projects does SOMAR have?",
-  "Campanario Golf Villas, una promoción propia de 8 villas en El Campanario Golf (Estepona), de las que quedan 3 a la venta; y el Edificio Museo, un edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels.",
-  "Campanario Golf Villas, its own development of 8 villas at El Campanario Golf (Estepona), with 3 still for sale; and the Museo building, an owned building with 14 tourist apartments in Málaga's old town, operated by Soho Boutique Hotels."),
- ("¿Dónde están las Campanario Golf Villas?", "Where are the Campanario Golf Villas?",
-  "En la urbanización de El Campanario Golf, Estepona, en la Nueva Milla de Oro, el tramo de costa entre San Pedro Alcántara (Marbella) y Estepona, dentro del llamado Triángulo del Golf (campos de El Campanario, El Paraíso y La Atalaya). Están a unos 9 minutos de San Pedro, 15 de Puerto Banús, 17 de Estepona y 50 del aeropuerto de Málaga.",
-  "At El Campanario Golf, Estepona, on the New Golden Mile between San Pedro Alcántara (Marbella) and Estepona, in the Golf Triangle (El Campanario, El Paraíso and La Atalaya courses). About 9 minutes from San Pedro, 15 from Puerto Banús, 17 from Estepona and 50 from Málaga airport."),
- ("¿Qué villas quedan disponibles y cómo son?", "Which villas are still available and what are they like?",
-  "Quedan las villas 4, 5 y 8. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente. Villa 4: parcela de 680,93 m², 529,56 m² construidos en total, 4 baños y sótano de 157,82 m². Villa 5: parcela de 567,32 m², 525,97 m² construidos, 3 baños y aseo, sótano de 174,96 m² con garaje para dos coches. Villa 8: parcela de 419,37 m², 362,70 m² construidos, 3 baños y aseo, sótano de 92,05 m².",
-  "Villas 4, 5 and 8 remain. All have 4 bedrooms, a private pool, a garden facing the golf course and a multi-purpose basement. Villa 4: 680.93 m² plot, 529.56 m² total built, 4 bathrooms, 157.82 m² basement. Villa 5: 567.32 m² plot, 525.97 m² built, 3 bathrooms plus WC, 174.96 m² basement with a two-car garage. Villa 8: 419.37 m² plot, 362.70 m² built, 3 bathrooms plus WC, 92.05 m² basement."),
- ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
-  "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
-  "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
- ("¿Se pueden personalizar?", "Can they be customised?",
-  "Sí. Se pueden añadir bodega acristalada a medida, gimnasio equipado, sauna, interiorismo llave en mano, sistema de seguridad y gestión de la propiedad y del alquiler vacacional.",
-  "Yes. Options include a custom glass wine cellar, equipped gym, sauna, turnkey interior design, a security system, and property and holiday-rental management."),
- ("¿Cuánto cuestan y en qué estado están?", "How much are they and what stage are they at?",
-  "El precio se facilita a consulta, junto con el dossier completo con planos y calidades. Las villas están en la fase final de obra.",
-  "Prices are given on request, together with the full dossier with plans and specifications. The villas are in the final stage of construction."),
- ("¿Cómo puedo visitarlas o pedir información?", "How can I visit or get information?",
-  "Directamente con la familia: WhatsApp o teléfono +34 617 44 30 29, email info@gruposomarproperties.com, o el formulario de la web.",
-  "Directly with the family: WhatsApp or phone +34 617 44 30 29, email info@gruposomarproperties.com, or the website form."),
- ("¿Qué es el Edificio Museo?", "What is the Museo building?",
-  "Un edificio propiedad de SOMAR en la calle Marquesa de Moya, en el centro histórico de Málaga, a 2 minutos del Museo Picasso, 3 de la Alcazaba y 5 de la Catedral. Tiene 14 apartamentos (lofts de 35 m², apartamentos de 1 dormitorio de 60 m² y dúplex de 2 dormitorios de 55 m² con terraza a la Alcazaba) que explota Soho Boutique Hotels como alojamiento turístico.",
-  "A building owned by SOMAR on Calle Marquesa de Moya in Málaga's old town, 2 minutes from the Picasso Museum, 3 from the Alcazaba and 5 from the Cathedral. It has 14 apartments (35 m² lofts, 60 m² one-bedroom apartments and 55 m² two-bedroom duplexes with a terrace facing the Alcazaba), operated by Soho Boutique Hotels as tourist accommodation."),
- ("¿Qué proyectos estudia SOMAR?", "What projects does SOMAR consider?",
-  "Estudia suelo y edificios para rehabilitar en la Costa del Sol.",
-  "SOMAR considers sites and buildings for refurbishment on the Costa del Sol."),
+def available_homes(lang):
+    """La ficha, las preguntas, su JSON-LD y llms.txt usan las mismas superficies."""
+    es = lang == "es"
+    numbers = [str(n) for n in VILLAS]
+    names = ", ".join(numbers[:-1]) + (" y " if es else " and ") + numbers[-1]
+    lines = [f"Quedan las villas {names}. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente." if es else
+             f"Villas {names} are available. Each has 4 bedrooms, a private pool, a garden overlooking the golf course and a multi-purpose basement."]
+    for n, v in VILLAS.items():
+        plot, total, basement = (v[key] for key in ("plot", "tot", "base"))
+        if es:
+            baths = "3 baños y aseo" if v["bathn"] == "3½" else f'{v["bathn"]} baños'
+            garage = " con garaje para dos coches" if n == 5 else ""
+            lines.append(f"La Villa {n} tiene una parcela de {plot} m², {total} m² construidos en total, {baths} y un sótano de {basement} m²{garage}.")
+        else:
+            baths = "3 bathrooms plus a WC" if v["bathn"] == "3½" else f'{v["bathn"]} bathrooms'
+            garage = " with a two-car garage" if n == 5 else ""
+            plot, total, basement = (value.replace(",", ".") for value in (plot, total, basement))
+            lines.append(f"Villa {n} has a {plot} m² plot, {total} m² of total built area, {baths} and a {basement} m² basement{garage}.")
+    return "\n\n".join(lines)
+
+FAQ_VILLAS = [
+    ("¿Dónde están las Campanario Golf Villas?", "Where are the Campanario Golf Villas?",
+     "En la urbanización de El Campanario Golf, Estepona, en la Nueva Milla de Oro, el tramo de costa entre San Pedro Alcántara (Marbella) y Estepona, dentro del llamado Triángulo del Golf (campos de El Campanario, El Paraíso y La Atalaya). Están a unos 9 minutos de San Pedro, 15 de Puerto Banús, 17 de Estepona y 50 del aeropuerto de Málaga.",
+     "At El Campanario Golf, Estepona, on the New Golden Mile between San Pedro Alcántara (Marbella) and Estepona, in the Golf Triangle (El Campanario, El Paraíso and La Atalaya courses). About 9 minutes from San Pedro, 15 from Puerto Banús, 17 from Estepona and 50 from Málaga airport."),
+    ("¿Qué villas quedan disponibles y cómo son?", "Which villas are still available and what are they like?",
+     available_homes("es"), available_homes("en")),
+    ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
+     "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
+     "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
+    ("¿Se pueden personalizar las villas?", "Can the villas be customised?",
+     "Sí. Se pueden añadir bodega acristalada a medida, gimnasio equipado, sauna, interiorismo llave en mano, sistema de seguridad y gestión de la propiedad y del alquiler vacacional.",
+     "Yes. Options include a custom glass wine cellar, equipped gym, sauna, turnkey interior design, a security system, and property and holiday-rental management."),
+    ("¿Cuánto cuestan las villas y en qué fase están?", "How much do the villas cost and what stage are they at?",
+     "Precio a consultar. La familia facilita el dossier completo con los planos y la memoria de calidades. Las villas están en la fase final de obra.",
+     "Price on request. The family can provide the full brochure, including floor plans and specifications. The villas are in the final stage of construction."),
+    ("¿Cómo puedo visitarlas o pedir información?", "How can I arrange a viewing or request information?",
+     f"Puedes hablar directamente con la familia por WhatsApp o teléfono en el {PHONE}, por email en {MAIL} o a través del formulario de la web.",
+     f"Contact the family directly by WhatsApp or phone on {PHONE}, email {MAIL} or use the form on this website."),
 ]
+
+FAQ_MUSEO = [
+    ("¿Qué es el Edificio Museo?", "What is Edificio Museo?",
+     "Un edificio propiedad de SOMAR en la calle Marquesa de Moya, en el centro histórico de Málaga, a 2 minutos del Museo Picasso, 3 de la Alcazaba y 5 de la Catedral. Tiene 14 apartamentos (lofts de 35 m², apartamentos de 1 dormitorio de 60 m² y dúplex de 2 dormitorios de 55 m² con terraza a la Alcazaba) que explota Soho Boutique Hotels como alojamiento turístico.",
+     "A building owned by SOMAR on Calle Marquesa de Moya in Málaga's old town, 2 minutes from the Picasso Museum, 3 from the Alcazaba and 5 from the Cathedral. It has 14 apartments (35 m² lofts, 60 m² one-bedroom apartments and 55 m² two-bedroom duplexes with a terrace facing the Alcazaba), operated by Soho Boutique Hotels as tourist accommodation."),
+]
+
+FAQ_GROUP = [
+    ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
+     "Es una empresa familiar española con sede en Marbella. Promueve, invierte y gestiona vivienda en la Costa del Sol. Desarrolla viviendas para crear valor a largo plazo e invierte en inmuebles que gestiona con socios profesionales.",
+     "It is a Spanish family company based in Marbella. It develops, invests in and manages homes on the Costa del Sol. It builds homes for long-term value and works with professional partners to manage its investments."),
+    ("¿Cuáles son sus proyectos actuales?", "What are its current projects?",
+     "Campanario Golf Villas es una promoción propia de 8 villas en El Campanario Golf, Estepona. Quedan 3 a la venta. SOMAR también es propietaria del Edificio Museo, con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels.",
+     "Campanario Golf Villas is SOMAR’s own development of 8 villas at El Campanario Golf in Estepona. Three are still for sale. SOMAR also owns Edificio Museo, a building with 14 holiday apartments in Málaga’s old town, operated by Soho Boutique Hotels."),
+    ("¿Qué experiencia tiene la familia?", "What is the family’s background?",
+     "La familia lleva tres generaciones en la arquitectura y la promoción inmobiliaria en Málaga. Eduardo Ramos Guerbós abrió su estudio en 1965. Le siguieron Ramos y Ramos Arquitectos en 1992 y Grupo Evemarina en 2001. Fundado por Borja Ramos, Grupo Evemarina desarrolló Doña Julia Golf Resort en Casares (650 ha, con campo de golf abierto en 2005) y proyectos con César Pelli en Las Palmas y Rafael Moneo en Málaga. Hoy Grupo SOMAR trabaja en pocos proyectos con capital propio.",
+     "Three generations of the family have worked in architecture and property development in Málaga. Eduardo Ramos Guerbós opened his practice in 1965, followed by Ramos y Ramos Arquitectos in 1992 and Grupo Evemarina in 2001. Founded by Borja Ramos, Grupo Evemarina developed Doña Julia Golf Resort in Casares (650 ha, with a golf course opened in 2005) and undertook projects with César Pelli in Las Palmas and Rafael Moneo in Málaga. Today Grupo SOMAR focuses on a small number of projects funded with its own capital."),
+    ("¿Cómo invierte Grupo SOMAR?", "How does Grupo SOMAR invest?",
+     "SOMAR invierte capital familiar en promoción residencial, rehabilitación de edificios y activos en renta en la Costa del Sol. En proyectos concretos colabora con otras familias y socios estratégicos.",
+     "SOMAR invests family capital in residential development, refurbishment and income-producing properties on the Costa del Sol. On selected projects it works with other families and strategic partners."),
+    ("¿Qué proyectos estudia SOMAR?", "What projects does SOMAR consider?",
+     "Estudia suelo y edificios para rehabilitar en la Costa del Sol.",
+     "SOMAR considers sites and buildings for refurbishment on the Costa del Sol."),
+]
+
 P = "../"
-facts = [("Grupo SOMAR Properties", t("Nombre", "Name")), (t("Empresa familiar", "Family company"), t("Tipo", "Type")),
-         ("Costa del Sol", t("Zona", "Area")), (t("Promover · invertir · gestionar", "Develop · invest · manage"), t("Actividad", "Activity")),
-         (t("2 proyectos", "2 projects"), t("Cartera actual", "Current portfolio")), (t("Desde 1965", "Since 1965"), t("Trayectoria familiar", "Family track record")), (PHONE, "WhatsApp")]
-faq_html = "".join(f'<details class="rv"><summary><h3>{t(qe, qn)}</h3></summary><p class="lead">{t(ae, an)}</p></details>' for qe, qn, ae, an in FAQ)
+FAQ_SECTIONS = [
+    ("villas", "Campanario Golf Villas", FAQ_VILLAS, CAMP + "#masterplan", t("Comparar las villas", "Compare the villas")),
+    ("museo", "Edificio Museo", FAQ_MUSEO, "proyectos/edificio-museo/", t("Conocer el edificio", "Explore the building")),
+    ("grupo", "Grupo SOMAR", FAQ_GROUP, "nosotros/", t("Conocer a la familia", "Meet the family")),
+]
+FAQ = [item for _, _, entries, _, _ in FAQ_SECTIONS for item in entries]
+facts = [
+    (t("Nombre", "Name"), "Grupo SOMAR Properties"),
+    (t("Tipo", "Type"), t("Empresa familiar", "Family business")),
+    (t("Sede", "Head office"), "Marbella · Málaga"),
+    (t("Zona", "Area"), "Costa del Sol"),
+    (t("Actividad", "Activity"), t("Promover, invertir y gestionar", "Development, investment and management")),
+    (t("Cartera actual", "Current portfolio"), t("2 proyectos", "2 projects")),
+    (t("Trayectoria familiar", "Family history"), t("Desde 1965", "Since 1965")),
+    ("WhatsApp", f'<a href="https://wa.me/{WA}">{PHONE}</a>'),
+]
+
+def faq_section(anchor, title, entries, path, action):
+    questions = "".join(
+        f'<details><summary>{t(qe, qn)}</summary><p class="lead">{t(ae, an)}</p></details>'
+        for qe, qn, ae, an in entries
+    )
+    return (f'<section><h3 id="{anchor}" tabindex="-1">{title}</h3>{questions}'
+            f'<a class="text-link" href="{P}{path}">{action}</a></section>')
+
 body = f"""
-<section class="band" style="padding-top:150px"><div class="wrap">
-  <div class="head rv"><div><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("SOMAR en datos", "SOMAR in facts")}</h1></div>
-  <p class="lead">{t("Todo lo esencial sobre Grupo SOMAR y sus proyectos, en una sola página.", "Everything essential about Grupo SOMAR and its projects, on one page.")}</p></div>
-  <div class="data rv">{"".join(f'<div><b style="font-size:clamp(18px,1.6vw,22px);white-space:normal">{a}</b><span>{b}</span></div>' for a, b in facts)}</div>
-</div></section>
-<section class="band" style="padding-top:0"><div class="wrap faq">
-  <h2 class="label rv" style="margin-bottom:20px">{t("Preguntas frecuentes", "Frequently asked questions")}</h2>
-  {faq_html}
-  <div class="row rv" style="margin-top:36px"><a class="btn solid" href="{P}contacto/">{t("Hablar con la familia", "Talk to the family")}</a></div>
-</div></section>
+<section class="facts dark">
+  <div class="wrap split">
+    <div>
+      <h1>{t("SOMAR en datos", "SOMAR at a glance")}</h1>
+      <p class="lead">{t("La empresa, los proyectos y las respuestas a las preguntas que nos hacéis antes de una visita.", "The company, our projects and the questions we’re often asked before a viewing.")}</p>
+      <a class="btn solid" href="#faq">{t("Ver preguntas frecuentes", "Browse questions")}</a>
+    </div>
+    <dl>{"".join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in facts)}</dl>
+  </div>
+</section>
+<section class="wrap faq" id="faq">
+  <div>
+    <h2>{t("Preguntas frecuentes", "Frequently asked questions")}</h2>
+    <nav {localized_attr("aria-label", ("Preguntas por tema", "Questions by topic"))}>
+      {"".join(f'<a href="#{anchor}">{title}</a>' for anchor, title, *_ in FAQ_SECTIONS)}
+    </nav>
+  </div>
+  <div>
+    {"".join(faq_section(*section) for section in FAQ_SECTIONS)}
+    <div class="row">
+      <a class="btn solid" href="https://wa.me/{WA}">WhatsApp</a>
+      <a class="btn" href="{P}contacto/">{t("Escribir a la familia", "Write to the family")}</a>
+    </div>
+  </div>
+</section>
 """
 pages.append(page("datos/index.html", "SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
      "Datos clave y preguntas frecuentes sobre Grupo SOMAR Properties: Campanario Golf Villas en Estepona (villas 4, 5 y 8 disponibles) y el Edificio Museo en Málaga.", body))
