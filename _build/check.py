@@ -162,17 +162,39 @@ for d, _, files in os.walk(camp):
         if not all(label in text.lower() for label in ("precio a consultar", "price on request")):
             fail(f"{rel(path)}: falta el precio a consultar en ES o EN (decisión 2)")
 
+investment = open(os.path.join(ROOT, "inversores", "index.html"), encoding="utf-8").read()
+if "no constituye una oferta de inversión" not in visible_text(investment):
+    fail("inversión: falta el aviso informativo (decisión 10)")
+for source in ("Aena", "Colegio de Registradores", "Savills", "Knight Frank"):
+    if source not in visible_text(investment):
+        fail(f"inversión: falta la fuente de mercado {source} (decisión 10)")
+
 contact = open(os.path.join(ROOT, "contacto", "index.html"), encoding="utf-8").read()
 if 'class="cways"' not in contact:
     fail("contacto: falta la lista .cways (decisión 17)")
-mail_btn, wa_btn = contact.find('data-via="mail"'), contact.find('data-via="wa"')
-if mail_btn == -1 or wa_btn == -1 or mail_btn > wa_btn:
+block = re.search(r"<form\b[^>]*>.*?</form>", contact, re.S)
+form = block[0] if block else ""
+buttons = [(channel, visible_text(label)) for channel, label in
+           re.findall(r'<button\b[^>]*data-via="([^"]+)"[^>]*>(.*?)</button>', form, re.S)]
+if [key for key, _ in buttons] != ["mail", "wa"] or any(
+    label not in item for (_, item), label in zip(buttons, ("Enviar por email", "Enviar por WhatsApp"))
+):
     fail("contacto: «Enviar por email» debe ir antes (izquierda) que WhatsApp (decisión 18)")
+if "✓ Enviado correctamente" not in visible_text(form) or "mailto:" in form.lower():
+    fail("contacto: revisa la confirmación del formulario y el envío directo (decisión 18)")
+
+# Las fichas deben abrir el formulario con el proyecto que se acaba de consultar.
+topics = set(re.findall(r'<option\b[^>]*value="([^"]+)"', form))
+for p in pages:
+    raw = open(p, encoding="utf-8").read()
+    for value in re.findall(r'contacto/\?interes=([^"&]+)', raw):
+        if unquote(value) not in topics:
+            fail(f"{rel(p)}: motivo de contacto desconocido → {value}")
 
 js = open(os.path.join(ROOT, "assets", "site.js"), encoding="utf-8").read()
 if "formsubmit.co/ajax/" not in js:
     fail("site.js: el formulario debe enviar por FormSubmit AJAX (decisión 18)")
-if re.search(r"location\.href\s*=\s*['\"]mailto:", js):
+if "mailto:" in js.lower():
     fail("site.js: el formulario no debe abrir mailto (decisión 18)")
 
 css = open(os.path.join(ROOT, "assets", "site.css"), encoding="utf-8").read()

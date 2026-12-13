@@ -295,7 +295,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
     <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
     <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversión", "Investment")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
-    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}">{MAIL}</a><span>Marbella · Málaga</span></div>
+    <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}" class="nw">{MAIL}</a><span>Marbella · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
@@ -572,126 +572,256 @@ body = f'''
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
   <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gallery_link("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gallery_link("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gallery_link("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gallery_link("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
 </div></section>
-{cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Otro")}
+{cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Museo")}
 '''
 pages.append(page("proyectos/edificio-museo/index.html", "Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
      "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada"))
 
 # NOSOTROS
 P = "../"
-VALS = [(t("Largo plazo","Long term"), t("Invertimos nuestro propio patrimonio: cada proyecto tiene que tener sentido dentro de diez años.","We invest our own capital: every project has to make sense ten years from now.")),
-        (t("Calidad sin atajos","Quality without shortcuts"), t("Materiales nobles, buena arquitectura y luz mediterránea en cada estancia.","Fine materials, good architecture and Mediterranean light in every room.")),
-        (t("Trato directo","Direct contact"), t("Hablas con la familia que está detrás del proyecto, de la primera llamada a la entrega de llaves.","You speak with the family behind the project, from first call to handover."))]
+VALS = [
+    (t("Largo plazo", "A long view"),
+     t("Invertimos nuestro propio patrimonio. Cada proyecto tiene que tener sentido dentro de diez años.",
+       "We invest our own capital. Each project has to make sense ten years from now.")),
+    (t("Calidad sin atajos", "Quality without shortcuts"),
+     t("Materiales nobles, buena arquitectura y luz mediterránea en cada estancia.",
+       "Fine materials, thoughtful architecture and Mediterranean light in every room.")),
+    (t("Trato directo", "Personal contact"),
+     t("Desde la primera llamada hasta la entrega de llaves, hablas con la familia que está detrás del proyecto.",
+       "From your first call to the day you collect your keys, you speak to the family behind the project.")),
+]
 body = f'''
-<section class="hero short">
-  <div class="bg">{pic("r4-014", ("Villa al atardecer con el salón iluminado", "Villa at dusk with the living room lit"), eager=True, hero=True)}</div>
-  <div class="in"><nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Nosotros","About")}</span></nav>
-  <h1>{t("Una familia que construye para quedarse","A family that builds to stay")}</h1></div>
+<section class="about wrap">
+  <div>
+    <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Nosotros","About")}</span></nav>
+    <h1>{t("Una familia que construye para quedarse","A family that builds for generations")}</h1>
+  </div>
+  <figure class="drawing">
+    <div class="compare">
+      {pic("r5-000", ("Villa 5, fachada y piscina de El Campanario Golf", "Villa 5, façade and pool at El Campanario Golf"), "(max-width: 900px) 100vw, min(65vw, 1000px)", eager=True)}
+      <img class="outline" src="{P}img/villa-dibujo.svg" width="1600" height="843" decoding="async" fetchpriority="low" alt="" hidden>
+      <input type="range" min="0" max="100" value="40" {localized_attr("aria-label", ("Porcentaje de dibujo sobre la infografía de la Villa 5", "Percentage of drawing over the Villa 5 rendering"))} hidden>
+      <span aria-hidden="true"></span>
+    </div>
+    <figcaption><a href="{P}{CAMP}villa-5/">Villa 5</a><span hidden>{t("Desliza del dibujo a la infografía", "Slide between drawing and rendering")}</span></figcaption>
+  </figure>
+  <div class="about-intro">
+    <p class="lead">{t("En 1965, nuestro abuelo, Eduardo Ramos Guerbós, abrió su estudio de arquitectura en Málaga. Hoy, tres generaciones después, seguimos construyendo en la Costa del Sol.",
+      "Our grandfather, Eduardo Ramos Guerbós, opened his architecture practice in Málaga in 1965. Today, three generations on, we still build on the Costa del Sol.")}</p>
+    <a class="btn solid" href="{P}trayectoria/">{t("Conoce nuestra historia", "Explore our history")}</a>
+  </div>
 </section>
-<section class="band"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h2 style="margin-top:16px">{t("Promover, invertir, gestionar","Develop, invest, manage")}</h2></div>
-  <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas residenciales pensadas para crear valor duradero, como las villas de El Campanario Golf, e invertimos en activos que gestionamos con socios profesionales, como nuestro edificio en el centro de Málaga.", "Grupo SOMAR is our family's company. We develop residential homes designed to create lasting value, like the villas at El Campanario Golf, and invest in assets we manage with professional partners, like our building in central Málaga.")}</p>
-  <p class="lead">{t("Venimos de lejos: tres generaciones de arquitectos y promotores en Málaga, desde el estudio que abrió nuestro abuelo en 1965 hasta Grupo Evemarina y Doña Julia Golf Resort.", "We come from a long way back: three generations of architects and developers in Málaga, from the studio our grandfather opened in 1965 to Grupo Evemarina and Doña Julia Golf Resort.")} <a href="{P}trayectoria/" style="color:var(--acc-text)">{t("Ver trayectoria", "See our track record")} →</a></p>
-  <p class="lead">{t("Nuestra forma de trabajar es sencilla: preservar el capital, obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario y construir cosas de las que estemos orgullosos.", "Our way of working is simple: preserve capital, earn sound returns across the whole property cycle and build things we are proud of.")}</p></div>
-</div></section>
-<section class="band dark"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Lo que no negociamos","What we don't negotiate")}</h2></div></div>
-  <div class="specs">{"".join(f'<div class="rv"><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(VALS))}</div>
-</div></section>
-<section class="band" id="oportunidades"><div class="wrap split">
-  <div class="rv"><h2 style="margin-top:16px">{t("¿Tienes un solar o un edificio?","Own a plot or a building?")}</h2>
-  <p class="lead" style="margin-top:22px">{t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol. Puedes contarnos dónde está tu inmueble y cómo es.","We consider land and buildings for refurbishment on the Costa del Sol. Tell us about your property and its location.")}</p>
-  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablemos","Let's talk")}</a></div></div>
-  <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-002", ("Villa con muro de piedra natural", "Villa with a natural stone wall"), "(max-width:860px) 100vw, 50vw")}</div>
-</div></section>
+<section class="practice dark">
+  <div class="wrap split">
+    <div>
+      <h2>{t("Promover, invertir, gestionar", "Development, investment and management")}</h2>
+      <p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Tras la experiencia de Grupo Evemarina y Doña Julia Golf Resort, hoy promovemos las villas de El Campanario Golf y gestionamos, junto a socios profesionales, el Edificio Museo en el centro de Málaga.",
+          "Grupo SOMAR is our family business. Our work on Grupo Evemarina and Doña Julia Golf Resort informs what we do today. We develop the villas at El Campanario Golf and work with professional partners to manage Edificio Museo in central Málaga.")}</p>
+      <p class="lead">{t("Buscamos preservar el capital, obtener rentabilidades sensatas a lo largo del ciclo inmobiliario y construir viviendas de las que estemos orgullosos.",
+          "We aim to preserve capital, earn sound returns throughout the property cycle and build homes we are proud of.")}</p>
+      <a class="text-link" href="{P}proyectos/">{t("Ver proyectos", "View projects")}</a>
+    </div>
+    <dl>{"".join(f'<div><dt>{h}</dt><dd>{p}</dd></div>' for h, p in VALS)}</dl>
+  </div>
+</section>
+<section class="wrap split opportunity" id="oportunidades">
+  <div class="ph">{pic("r5-002", ("Villa 5 con muro de piedra natural", "Villa 5 with a natural stone wall"), "(max-width:860px) 95vw, min(42vw, 570px)")}</div>
+  <div><h2>{t("¿Tienes un solar o un edificio?", "Own a plot or a building?")}</h2>
+    <p class="lead">{t("Estudiamos solares y edificios para rehabilitar en la Costa del Sol. Cuéntanos dónde está tu inmueble y cómo es.", "We consider plots of land and buildings for refurbishment on the Costa del Sol. Tell us about your property and its location.")}</p>
+    <a class="btn solid" href="{P}contacto/?interes=Suelo">{t("Habla con la familia", "Talk to the family")}</a>
+  </div>
+</section>
 '''
-pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r4-014"))
+pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
 
 exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
 exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
 
 # CONTACTO
 P = "../"
-TOPICS = [("Villa 4", "Villa 4"), ("Villa 5", "Villa 5"), ("Villa 8", "Villa 8"), ("Campanario", "Campanario Golf Villas"), ("Inversion", "Inversión", "Investment"), ("Otro", "Otro", "Other")]
+TOPICS = [
+    ("Otro", "Consulta general", "General enquiry"),
+    ("Campanario", "Campanario Golf Villas"),
+    *((f"Villa {n}", f"Villa {n}") for n in VILLAS),
+    ("Museo", "Edificio Museo"),
+    ("Suelo", "Solar o edificio", "Plot or building"),
+    ("Inversion", "Inversión", "Investment"),
+]
 options = "".join(
     f'<option value="{value}" data-topic-es="{labels[0]}" data-topic-en="{labels[-1]}">{labels[0]}</option>'
     for value, *labels in TOPICS
 )
 body = f'''
-<section class="band" style="padding-top:150px"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Hablemos","Let's talk")}</h1>
-  <p class="lead" style="margin-top:22px">{t("Te respondemos nosotros, la familia. Visitas a las villas, dossier completo, precio a consultar o información sobre el grupo.","The family answers you directly. Villa viewings, the full brochure, price on request or information about the group.")}</p>
-  <div class="cways" style="margin-top:34px">
+<section class="contact wrap">
+  <div>
+    <h1>{t("Hablemos", "Let’s talk")}</h1>
+    <p class="lead">{t("Te respondemos nosotros, la familia. Puedes pedir el dossier, concertar una visita o preguntarnos por un proyecto. Precio a consultar.",
+       "You’ll hear directly from the family. Ask for a brochure, arrange a viewing or tell us which project interests you. Price on request.")}</p>
+    <div class="cways">
     <a href="https://wa.me/{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6a8.4 8.4 0 0 1-12.3 7.4L4 20l1.1-3.5A8.4 8.4 0 1 1 20 11.6Z"/><path d="M9 8.6c.2 2.9 2.6 5.3 5.4 5.6l1-1.2-1.6-.9-.8.7a4 4 0 0 1-2.2-2.2l.7-.8-.9-1.6Z"/></svg></i><span><small>WhatsApp</small><b>{PHONE}</b></span><em>{t("Escribir","Message")}</em></a>
     <a href="tel:+{WA}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg></i><span><small>{t("Teléfono","Phone")}</small><b>{PHONE}</b></span><em>{t("Llamar","Call")}</em></a>
     <a href="mailto:{MAIL}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><span><small>Email</small><b>{MAIL}</b></span><em>{t("Escribir","Write")}</em></a>
-  </div></div>
-  <form class="form rv" id="form" data-wa="{WA}" data-recipient="{MAIL}">
-    <div class="two"><label>{t("Nombre","Name")}<input id="f-name" required pattern=".*\\S.*" autocomplete="name"></label><label>{t("Teléfono o email","Phone or email")}<input id="f-contact" required pattern=".*\\S.*" autocomplete="email"></label></div>
-    <label>{t("Me interesa","I'm interested in")}<select id="f-topic">{options}</select></label>
-    <label>{t("Mensaje","Message")}<textarea id="f-msg"></textarea></label>
-    <div class="sendrow"><button class="btn solid" type="submit" data-via="mail">{t("Enviar por email","Send by email")}</button><button class="btn btn-wa" type="submit" data-via="wa">{t("Enviar por WhatsApp","Send via WhatsApp")}</button></div>
-    <p class="mute" role="status" aria-live="polite" style="font-size:14px;margin:0"><span id="f-note">{t("El email se envía desde aquí. En WhatsApp podrás revisar el mensaje antes de enviarlo.","Email is sent directly. In WhatsApp you can review your message before sending it.")}</span><span id="f-ok" class="okmsg" hidden>{t("✓ Enviado correctamente. Te respondemos muy pronto.","✓ Sent successfully. We will reply very soon.")}</span><span id="f-err" hidden>{t(f"No se ha podido enviar ahora mismo. Escríbenos al {PHONE} o a {MAIL}.", f"It could not be sent right now. Message us on {PHONE} or {MAIL}.")}</span><span id="f-wait" hidden>{t("Enviando…","Sending…")}</span><span id="f-fallback" hidden>{t(f"Si no se ha abierto, escríbenos al {PHONE} o a {MAIL}.", f"If nothing opened, message us on {PHONE} or {MAIL}.")}</span></p>
+    </div>
+    <p class="home-office">Marbella · Málaga</p>
+  </div>
+  <form class="form" id="form" data-wa="{WA}" data-recipient="{MAIL}" aria-labelledby="f-title">
+    <h2 id="f-title">{t("Tu consulta", "Your enquiry")}{LOGO}</h2>
+    <fieldset disabled>
+      <div class="two">
+        <div>
+          <label for="f-name">{t("Nombre", "Name")}</label>
+          <input id="f-name" required autocomplete="name">
+          <small id="f-name-error" hidden>{t("Escribe tu nombre.", "Enter your name.")}</small>
+        </div>
+        <div>
+          <label for="f-contact">{t("Teléfono o email", "Phone or email")}</label>
+          <input id="f-contact" required autocomplete="email" autocapitalize="none" spellcheck="false">
+          <small id="f-contact-error" hidden>{t("Indica un teléfono o un email válido.", "Enter a valid phone number or email address.")}</small>
+        </div>
+      </div>
+      <div>
+        <label for="f-topic">{t("Me interesa", "I’m interested in")}</label>
+        <select id="f-topic">{options}</select>
+      </div>
+      <div>
+        <label for="f-msg">{t("Mensaje (opcional)", "Message (optional)")}</label>
+        <textarea id="f-msg" rows="3"></textarea>
+      </div>
+      <div class="sendrow">
+        <button class="btn solid" type="submit" data-via="mail">{t("Enviar por email", "Send by email")}</button>
+        <button class="btn btn-wa" type="submit" data-via="wa">{t("Enviar por WhatsApp", "Send via WhatsApp")}</button>
+      </div>
+    </fieldset>
+    <p class="mute" role="status" aria-atomic="true">
+      <span id="f-offline">{t("Activa JavaScript para enviar el formulario. También puedes llamarnos o escribirnos por WhatsApp.", "Enable JavaScript to send the form. You can also call us or send a WhatsApp message.")}</span>
+      <span id="f-note" hidden>{t("El email se envía desde aquí a través de FormSubmit. En WhatsApp podrás revisar el mensaje antes de enviarlo.", "Email is sent directly via FormSubmit. On WhatsApp you can review your message before sending it.")}</span>
+      <span id="f-ok" hidden>{t("✓ Enviado correctamente. Gracias por escribirnos.", "✓ Sent successfully. Thank you for getting in touch.")}</span>
+      <span id="f-err" hidden>{t("No pudimos confirmar el envío. Conservamos tu mensaje aquí para que puedas volver a intentarlo o enviarlo por WhatsApp.", "We couldn’t confirm delivery. Your message is still here so you can try again or send it via WhatsApp.")}</span>
+      <span id="f-wait" hidden>{t("Enviando…", "Sending…")}</span>
+      <span id="f-fallback" hidden>{t(f"Revisa y envía el mensaje en WhatsApp. Si no se ha abierto, escríbenos al {PHONE}.", f"Review and send the message in WhatsApp. If it didn’t open, message us on {PHONE}.")}</span>
+    </p>
   </form>
-</div></section>
+</section>
 '''
 pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
 
 # SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
-FAQ = [
- ("¿Cómo invierte Grupo SOMAR?", "How does Grupo SOMAR invest?",
-  "SOMAR invierte capital familiar en promoción residencial, rehabilitación de edificios y activos en renta en la Costa del Sol. En proyectos concretos colabora con otras familias y socios estratégicos.",
-  "SOMAR invests family capital in residential development, refurbishment and income-producing properties on the Costa del Sol. On selected projects it works with other families and strategic partners."),
- ("¿Qué experiencia tiene la familia detrás de SOMAR?", "What experience does the family behind SOMAR have?",
-  "Tres generaciones de arquitectura y promoción en Málaga: el estudio de Eduardo Ramos Guerbós (1965), Ramos y Ramos Arquitectos (1992) y Grupo Evemarina (2001), fundado por Borja Ramos, que desarrolló Doña Julia Golf Resort en Casares (650 ha y campo de golf abierto en 2005) y proyectos con César Pelli (Las Palmas) y Rafael Moneo (Málaga). Hoy Grupo SOMAR trabaja a otra escala, con pocos proyectos y capital propio.",
-  "Three generations of architecture and development in Málaga: the studio of Eduardo Ramos Guerbós (1965), Ramos y Ramos Arquitectos (1992) and Grupo Evemarina (2001), founded by Borja Ramos, which developed Doña Julia Golf Resort in Casares (650 ha and a golf course open since 2005) and projects with César Pelli (Las Palmas) and Rafael Moneo (Málaga). Today Grupo SOMAR works at a different scale, with few projects and its own capital."),
- ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
-  "Es una empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). Promueve viviendas residenciales pensadas para crear valor a largo plazo e invierte en activos que gestiona con socios profesionales.",
-  "A Spanish family company that develops, invests in and manages homes on the Costa del Sol (Málaga). It develops residential homes designed to create long-term value and invests in assets managed with professional partners."),
- ("¿Qué proyectos tiene SOMAR?", "What projects does SOMAR have?",
-  "Campanario Golf Villas, una promoción propia de 8 villas en El Campanario Golf (Estepona), de las que quedan 3 a la venta; y el Edificio Museo, un edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels.",
-  "Campanario Golf Villas, its own development of 8 villas at El Campanario Golf (Estepona), with 3 still for sale; and the Museo building, an owned building with 14 tourist apartments in Málaga's old town, operated by Soho Boutique Hotels."),
- ("¿Dónde están las Campanario Golf Villas?", "Where are the Campanario Golf Villas?",
-  "En la urbanización de El Campanario Golf, Estepona, en la Nueva Milla de Oro, el tramo de costa entre San Pedro Alcántara (Marbella) y Estepona, dentro del llamado Triángulo del Golf (campos de El Campanario, El Paraíso y La Atalaya). Están a unos 9 minutos de San Pedro, 15 de Puerto Banús, 17 de Estepona y 50 del aeropuerto de Málaga.",
-  "At El Campanario Golf, Estepona, on the New Golden Mile between San Pedro Alcántara (Marbella) and Estepona, in the Golf Triangle (El Campanario, El Paraíso and La Atalaya courses). About 9 minutes from San Pedro, 15 from Puerto Banús, 17 from Estepona and 50 from Málaga airport."),
- ("¿Qué villas quedan disponibles y cómo son?", "Which villas are still available and what are they like?",
-  "Quedan las villas 4, 5 y 8. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente. Villa 4: parcela de 680,93 m², 529,56 m² construidos en total, 4 baños y sótano de 157,82 m². Villa 5: parcela de 567,32 m², 525,97 m² construidos, 3 baños y aseo, sótano de 174,96 m² con garaje para dos coches. Villa 8: parcela de 419,37 m², 362,70 m² construidos, 3 baños y aseo, sótano de 92,05 m².",
-  "Villas 4, 5 and 8 remain. All have 4 bedrooms, a private pool, a garden facing the golf course and a multi-purpose basement. Villa 4: 680.93 m² plot, 529.56 m² total built, 4 bathrooms, 157.82 m² basement. Villa 5: 567.32 m² plot, 525.97 m² built, 3 bathrooms plus WC, 174.96 m² basement with a two-car garage. Villa 8: 419.37 m² plot, 362.70 m² built, 3 bathrooms plus WC, 92.05 m² basement."),
- ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
-  "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
-  "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
- ("¿Se pueden personalizar?", "Can they be customised?",
-  "Sí. Se pueden añadir bodega acristalada a medida, gimnasio equipado, sauna, interiorismo llave en mano, sistema de seguridad y gestión de la propiedad y del alquiler vacacional.",
-  "Yes. Options include a custom glass wine cellar, equipped gym, sauna, turnkey interior design, a security system, and property and holiday-rental management."),
- ("¿Cuánto cuestan y en qué estado están?", "How much are they and what stage are they at?",
-  "El precio se facilita a consulta, junto con el dossier completo con planos y calidades. Las villas están en la fase final de obra.",
-  "Prices are given on request, together with the full dossier with plans and specifications. The villas are in the final stage of construction."),
- ("¿Cómo puedo visitarlas o pedir información?", "How can I visit or get information?",
-  "Directamente con la familia: WhatsApp o teléfono +34 617 44 30 29, email info@gruposomarproperties.com, o el formulario de la web.",
-  "Directly with the family: WhatsApp or phone +34 617 44 30 29, email info@gruposomarproperties.com, or the website form."),
- ("¿Qué es el Edificio Museo?", "What is the Museo building?",
-  "Un edificio propiedad de SOMAR en la calle Marquesa de Moya, en el centro histórico de Málaga, a 2 minutos del Museo Picasso, 3 de la Alcazaba y 5 de la Catedral. Tiene 14 apartamentos (lofts de 35 m², apartamentos de 1 dormitorio de 60 m² y dúplex de 2 dormitorios de 55 m² con terraza a la Alcazaba) que explota Soho Boutique Hotels como alojamiento turístico.",
-  "A building owned by SOMAR on Calle Marquesa de Moya in Málaga's old town, 2 minutes from the Picasso Museum, 3 from the Alcazaba and 5 from the Cathedral. It has 14 apartments (35 m² lofts, 60 m² one-bedroom apartments and 55 m² two-bedroom duplexes with a terrace facing the Alcazaba), operated by Soho Boutique Hotels as tourist accommodation."),
- ("¿Qué proyectos estudia SOMAR?", "What projects does SOMAR consider?",
-  "Estudia suelo y edificios para rehabilitar en la Costa del Sol.",
-  "SOMAR considers sites and buildings for refurbishment on the Costa del Sol."),
+def available_homes(lang):
+    """La ficha, las preguntas, su JSON-LD y llms.txt usan las mismas superficies."""
+    es = lang == "es"
+    numbers = [str(n) for n in VILLAS]
+    names = ", ".join(numbers[:-1]) + (" y " if es else " and ") + numbers[-1]
+    lines = [f"Quedan las villas {names}. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente." if es else
+             f"Villas {names} are available. Each has 4 bedrooms, a private pool, a garden overlooking the golf course and a multi-purpose basement."]
+    for n, v in VILLAS.items():
+        plot, total, basement = (v[key] for key in ("plot", "tot", "base"))
+        if es:
+            baths = "3 baños y aseo" if v["bathn"] == "3½" else f'{v["bathn"]} baños'
+            garage = " con garaje para dos coches" if n == 5 else ""
+            lines.append(f"La Villa {n} tiene una parcela de {plot} m², {total} m² construidos en total, {baths} y un sótano de {basement} m²{garage}.")
+        else:
+            baths = "3 bathrooms plus a WC" if v["bathn"] == "3½" else f'{v["bathn"]} bathrooms'
+            garage = " with a two-car garage" if n == 5 else ""
+            plot, total, basement = (value.replace(",", ".") for value in (plot, total, basement))
+            lines.append(f"Villa {n} has a {plot} m² plot, {total} m² of total built area, {baths} and a {basement} m² basement{garage}.")
+    return "\n\n".join(lines)
+
+FAQ_VILLAS = [
+    ("¿Dónde están las Campanario Golf Villas?", "Where are the Campanario Golf Villas?",
+     "En la urbanización de El Campanario Golf, Estepona, en la Nueva Milla de Oro, el tramo de costa entre San Pedro Alcántara (Marbella) y Estepona, dentro del llamado Triángulo del Golf (campos de El Campanario, El Paraíso y La Atalaya). Están a unos 9 minutos de San Pedro, 15 de Puerto Banús, 17 de Estepona y 50 del aeropuerto de Málaga.",
+     "At El Campanario Golf, Estepona, on the New Golden Mile between San Pedro Alcántara (Marbella) and Estepona, in the Golf Triangle (El Campanario, El Paraíso and La Atalaya courses). About 9 minutes from San Pedro, 15 from Puerto Banús, 17 from Estepona and 50 from Málaga airport."),
+    ("¿Qué villas quedan disponibles y cómo son?", "Which villas are still available and what are they like?",
+     available_homes("es"), available_homes("en")),
+    ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
+     "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
+     "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
+    ("¿Se pueden personalizar las villas?", "Can the villas be customised?",
+     "Sí. Se pueden añadir bodega acristalada a medida, gimnasio equipado, sauna, interiorismo llave en mano, sistema de seguridad y gestión de la propiedad y del alquiler vacacional.",
+     "Yes. Options include a custom glass wine cellar, equipped gym, sauna, turnkey interior design, a security system, and property and holiday-rental management."),
+    ("¿Cuánto cuestan las villas y en qué fase están?", "How much do the villas cost and what stage are they at?",
+     "Precio a consultar. La familia facilita el dossier completo con los planos y la memoria de calidades. Las villas están en la fase final de obra.",
+     "Price on request. The family can provide the full brochure, including floor plans and specifications. The villas are in the final stage of construction."),
+    ("¿Cómo puedo visitarlas o pedir información?", "How can I arrange a viewing or request information?",
+     f"Puedes hablar directamente con la familia por WhatsApp o teléfono en el {PHONE}, por email en {MAIL} o a través del formulario de la web.",
+     f"Contact the family directly by WhatsApp or phone on {PHONE}, email {MAIL} or use the form on this website."),
 ]
+
+FAQ_MUSEO = [
+    ("¿Qué es el Edificio Museo?", "What is Edificio Museo?",
+     "Un edificio propiedad de SOMAR en la calle Marquesa de Moya, en el centro histórico de Málaga, a 2 minutos del Museo Picasso, 3 de la Alcazaba y 5 de la Catedral. Tiene 14 apartamentos (lofts de 35 m², apartamentos de 1 dormitorio de 60 m² y dúplex de 2 dormitorios de 55 m² con terraza a la Alcazaba) que explota Soho Boutique Hotels como alojamiento turístico.",
+     "A building owned by SOMAR on Calle Marquesa de Moya in Málaga's old town, 2 minutes from the Picasso Museum, 3 from the Alcazaba and 5 from the Cathedral. It has 14 apartments (35 m² lofts, 60 m² one-bedroom apartments and 55 m² two-bedroom duplexes with a terrace facing the Alcazaba), operated by Soho Boutique Hotels as tourist accommodation."),
+]
+
+FAQ_GROUP = [
+    ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
+     "Es una empresa familiar española con sede en Marbella. Promueve, invierte y gestiona vivienda en la Costa del Sol. Desarrolla viviendas para crear valor a largo plazo e invierte en inmuebles que gestiona con socios profesionales.",
+     "It is a Spanish family company based in Marbella. It develops, invests in and manages homes on the Costa del Sol. It builds homes for long-term value and works with professional partners to manage its investments."),
+    ("¿Cuáles son sus proyectos actuales?", "What are its current projects?",
+     "Campanario Golf Villas es una promoción propia de 8 villas en El Campanario Golf, Estepona. Quedan 3 a la venta. SOMAR también es propietaria del Edificio Museo, con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels.",
+     "Campanario Golf Villas is SOMAR’s own development of 8 villas at El Campanario Golf in Estepona. Three are still for sale. SOMAR also owns Edificio Museo, a building with 14 holiday apartments in Málaga’s old town, operated by Soho Boutique Hotels."),
+    ("¿Qué experiencia tiene la familia?", "What is the family’s background?",
+     "La familia lleva tres generaciones en la arquitectura y la promoción inmobiliaria en Málaga. Eduardo Ramos Guerbós abrió su estudio en 1965. Le siguieron Ramos y Ramos Arquitectos en 1992 y Grupo Evemarina en 2001. Fundado por Borja Ramos, Grupo Evemarina desarrolló Doña Julia Golf Resort en Casares (650 ha, con campo de golf abierto en 2005) y proyectos con César Pelli en Las Palmas y Rafael Moneo en Málaga. Hoy Grupo SOMAR trabaja en pocos proyectos con capital propio.",
+     "Three generations of the family have worked in architecture and property development in Málaga. Eduardo Ramos Guerbós opened his practice in 1965, followed by Ramos y Ramos Arquitectos in 1992 and Grupo Evemarina in 2001. Founded by Borja Ramos, Grupo Evemarina developed Doña Julia Golf Resort in Casares (650 ha, with a golf course opened in 2005) and undertook projects with César Pelli in Las Palmas and Rafael Moneo in Málaga. Today Grupo SOMAR focuses on a small number of projects funded with its own capital."),
+    ("¿Cómo invierte Grupo SOMAR?", "How does Grupo SOMAR invest?",
+     "SOMAR invierte capital familiar en promoción residencial, rehabilitación de edificios y activos en renta en la Costa del Sol. En proyectos concretos colabora con otras familias y socios estratégicos.",
+     "SOMAR invests family capital in residential development, refurbishment and income-producing properties on the Costa del Sol. On selected projects it works with other families and strategic partners."),
+    ("¿Qué proyectos estudia SOMAR?", "What projects does SOMAR consider?",
+     "Estudia suelo y edificios para rehabilitar en la Costa del Sol.",
+     "SOMAR considers sites and buildings for refurbishment on the Costa del Sol."),
+]
+
 P = "../"
-facts = [("Grupo SOMAR Properties", t("Nombre", "Name")), (t("Empresa familiar", "Family company"), t("Tipo", "Type")),
-         ("Costa del Sol", t("Zona", "Area")), (t("Promover · invertir · gestionar", "Develop · invest · manage"), t("Actividad", "Activity")),
-         (t("2 proyectos", "2 projects"), t("Cartera actual", "Current portfolio")), (t("Desde 1965", "Since 1965"), t("Trayectoria familiar", "Family track record")), (PHONE, "WhatsApp")]
-faq_html = "".join(f'<details class="rv"><summary><h3>{t(qe, qn)}</h3></summary><p class="lead">{t(ae, an)}</p></details>' for qe, qn, ae, an in FAQ)
+FAQ_SECTIONS = [
+    ("villas", "Campanario Golf Villas", FAQ_VILLAS, CAMP + "#masterplan", t("Comparar las villas", "Compare the villas")),
+    ("museo", "Edificio Museo", FAQ_MUSEO, "proyectos/edificio-museo/", t("Conocer el edificio", "Explore the building")),
+    ("grupo", "Grupo SOMAR", FAQ_GROUP, "nosotros/", t("Conocer a la familia", "Meet the family")),
+]
+FAQ = [item for _, _, entries, _, _ in FAQ_SECTIONS for item in entries]
+facts = [
+    (t("Nombre", "Name"), "Grupo SOMAR Properties"),
+    (t("Tipo", "Type"), t("Empresa familiar", "Family business")),
+    (t("Sede", "Head office"), "Marbella · Málaga"),
+    (t("Zona", "Area"), "Costa del Sol"),
+    (t("Actividad", "Activity"), t("Promover, invertir y gestionar", "Development, investment and management")),
+    (t("Cartera actual", "Current portfolio"), t("2 proyectos", "2 projects")),
+    (t("Trayectoria familiar", "Family history"), t("Desde 1965", "Since 1965")),
+    ("WhatsApp", f'<a href="https://wa.me/{WA}">{PHONE}</a>'),
+]
+
+def faq_section(anchor, title, entries, path, action):
+    questions = "".join(
+        f'<details><summary>{t(qe, qn)}</summary><p class="lead">{t(ae, an)}</p></details>'
+        for qe, qn, ae, an in entries
+    )
+    return (f'<section><h3 id="{anchor}" tabindex="-1">{title}</h3>{questions}'
+            f'<a class="text-link" href="{P}{path}">{action}</a></section>')
+
 body = f"""
-<section class="band" style="padding-top:150px"><div class="wrap">
-  <div class="head rv"><div><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("SOMAR en datos", "SOMAR in facts")}</h1></div>
-  <p class="lead">{t("Todo lo esencial sobre Grupo SOMAR y sus proyectos, en una sola página.", "Everything essential about Grupo SOMAR and its projects, on one page.")}</p></div>
-  <div class="data rv">{"".join(f'<div><b style="font-size:clamp(18px,1.6vw,22px);white-space:normal">{a}</b><span>{b}</span></div>' for a, b in facts)}</div>
-</div></section>
-<section class="band" style="padding-top:0"><div class="wrap faq">
-  <h2 class="label rv" style="margin-bottom:20px">{t("Preguntas frecuentes", "Frequently asked questions")}</h2>
-  {faq_html}
-  <div class="row rv" style="margin-top:36px"><a class="btn solid" href="{P}contacto/">{t("Hablar con la familia", "Talk to the family")}</a></div>
-</div></section>
+<section class="facts dark">
+  <div class="wrap split">
+    <div>
+      <h1>{t("SOMAR en datos", "SOMAR at a glance")}</h1>
+      <p class="lead">{t("La empresa, los proyectos y las respuestas a las preguntas que nos hacéis antes de una visita.", "The company, our projects and the questions we’re often asked before a viewing.")}</p>
+      <a class="btn solid" href="#faq">{t("Ver preguntas frecuentes", "Browse questions")}</a>
+    </div>
+    <dl>{"".join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in facts)}</dl>
+  </div>
+</section>
+<section class="wrap faq" id="faq">
+  <div>
+    <h2>{t("Preguntas frecuentes", "Frequently asked questions")}</h2>
+    <nav {localized_attr("aria-label", ("Preguntas por tema", "Questions by topic"))}>
+      {"".join(f'<a href="#{anchor}">{title}</a>' for anchor, title, *_ in FAQ_SECTIONS)}
+    </nav>
+  </div>
+  <div>
+    {"".join(faq_section(*section) for section in FAQ_SECTIONS)}
+    <div class="row">
+      <a class="btn solid" href="https://wa.me/{WA}">WhatsApp</a>
+      <a class="btn" href="{P}contacto/">{t("Escribir a la familia", "Write to the family")}</a>
+    </div>
+  </div>
+</section>
 """
 pages.append(page("datos/index.html", "SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
      "Datos clave y preguntas frecuentes sobre Grupo SOMAR Properties: Campanario Golf Villas en Estepona (villas 4, 5 y 8 disponibles) y el Edificio Museo en Málaga.", body))
