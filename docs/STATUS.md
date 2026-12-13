@@ -1,13 +1,87 @@
-# STATUS.md — Estado y decisiones
+# Estado de la revisión de Grupo SOMAR Properties
 
 ## Estado
-- 13-dic-2026: preparado el repositorio para trabajo largo con GPT-6.3 Astra (AGENTS.md, docs/, _build/check.py). Hito actual: 1 (auditoría).
+
+**Hito 1 de 8 completado.** Auditoría sobre `d076a43`. El generador y las 19 páginas quedan intactos. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
-Ver `AGENTS.md` → «Decisiones cerradas». No se repiten aquí para no tener dos fuentes.
+
+Rige [AGENTS.md](../AGENTS.md). Se aplica el umbral más exigente de los dos documentos para las páginas públicas. Rendimiento ≥ 90, accesibilidad y buenas prácticas ≥ 95, SEO 100, LCP inferior a 2,5 s. La 404 debe conservar `noindex`.
 
 ## Preguntas para la familia
-- (vacío)
 
-## Problemas conocidos
-- El envío por email del formulario necesita que se active una vez el formulario de FormSubmit desde el correo de info@.
+- ¿Se ha confirmado el enlace de activación de FormSubmit en el buzón de info@? Solo el titular puede confirmar la recepción. Las pruebas del formulario usan respuestas simuladas para evitar consultas de prueba a la familia.
+- ¿Existe un modelo arquitectónico aprobado para publicación? Mientras tanto se usará una maqueta interpretativa de los planos y renders del repositorio, identificada como tal. Se mantienen los estados publicados sin deducir reservas.
+- ¿Qué referencia municipal queréis enlazar para la medida urbanística citada en Edificio Museo? Hasta disponer de la fuente, evitar conclusiones de rentabilidad o revalorización sin respaldo.
+
+## Método
+
+Se sirve la raíz en el puerto 8765 con `python3 -m http.server`. Capturas del primer encuadre y de la página completa, tras recorrerla, en 390 × 844, 768 × 1024 y 1440 × 900. ES y EN se comprueban por separado. Los identificadores de evidencia siguen el patrón página-ancho-idioma. La variante completa lleva el sufijo `-full`.
+
+Lighthouse 12.8.2 móvil en Chromium 156, simulación 4G predeterminada, servidor local con gzip para HTML, CSS y JS. Las cifras son de laboratorio. La cadencia se mide con `requestAnimationFrame` durante 1,8 s de desplazamiento continuo en Chromium, con ventanas de 390 y 1440 px. Las ventanas estrechas emulan el tamaño y el tacto, sin certificar hardware físico.
+
+## Hito 1 · Auditoría inicial
+
+Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, con 114 encuadres y 114 vistas completas. Sin errores de página ni recursos rotos. Prioridad P0 para confianza y funcionamiento, P1 para acceso y lectura, P2 para refinamiento visual.
+
+| Prioridad | Página y evidencia | Problema y propuesta |
+|:--|:--|:--|
+| P0 | Contacto · simulación de HTTP 200 con HTML | El formulario muestra éxito y vacía los campos sin confirmación del proveedor. Exigir un JSON de éxito explícito y conservar los datos si falla. |
+| P0 | Villas 4, 5 y 8 · 3 objetos de vivienda | El municipio del inmueble en JSON-LD coincide con la sede en vez de con el proyecto. Separar organización de inmueble y comprobar ambos. |
+| P0 | Inicio, Inversión, Trayectoria, Hoyo, Mazas y Ciudad de la Salud · 6 HTML y llms.txt | Se publican fechas excluidas por la decisión 4. Omitir esas fechas en fichas, mapa, textos, metadatos y resumen, sin sustituirlas por otras. |
+| P0 | Edificio Museo · museo-1440-es-full | El cierre pide explícitamente coinversión y el bloque de mercado no lleva fuente al pie. Centrar la consulta en el edificio y la gestión acreditada. |
+| P0 | Contacto · contacto-390-es-full | Los dos envíos comienzan en x=43, a alturas 1094 y 1158. Mantener email a la izquierda y WhatsApp a la derecha en una fila adaptable. |
+| P1 | Inicio · inicio-390-es | El botón flotante invade el segundo enlace de cabecera en un rectángulo de 41 × 17 px. Reservar espacio en el primer encuadre. |
+| P1 | Menú de inicio · 390 px, ocho pulsaciones de Tab | El foco sale del menú y Escape deja el panel abierto. Cerrar al salir, devolver el foco al disparador con Escape y vigilar la altura disponible. |
+| P1 | Inicio e Inversión · 390 px, accesibilidad 96 y 97 | Dos marcadores de Málaga distan 7 px y sus áreas miden 26 px. Separar áreas de interacción y dar acceso por nombre. |
+| P1 | Inicio · filtro de trayectoria | Quedan dos enlaces atenuados en la tabulación y la ficha sigue en Campanario. Actualizar ficha y foco con los resultados. |
+| P1 | Inversión · inversion-390-en-full | El mapa pide usar el ratón y mantiene el rótulo del mar en español. Ofrecer selección táctil y traducción completa. |
+| P1 | Proyectos · proyectos-390-es | La imagen principal de 328 px llega con carga diferida y recurso de 800 px. Darle prioridad y ajustar los tamaños. |
+| P1 | Campanario · campanario-390-es-full y EN | La comparativa ocupa 393 y 371 px dentro de 350. Usar cabeceras compactas, cifras tabulares y unidades compartidas. |
+| P1 | Campanario · campanario-390-es-full | Dos parcelas distan 32 px entre centros de 34 px. Separar controles, mostrar estado antes de navegar y enlazar comparativa y lista. |
+| P1 | Villas 4, 5 y 8 · LCP 3,15 / 2,70 / 2,86 s | La portada compite con el mosaico. Reducir encuadres verticales y servir miniaturas ajustadas al ancho real. |
+| P1 | Villa 5 · visor a 390 px | El plano ampliado mide solo 226 × 109 px. Sacar las flechas de los lados, permitir cambiar de planta y ampliar el dibujo. |
+| P1 | Villa 8 · villa-8-390-en-full | El visor de ocho estancias sustituye la foto antes de decodificar la siguiente. Mantener la anterior hasta que esté lista y admitir gestos. |
+| P1 | Doña Julia y Cartagena · LCP 3,38 y 3,00 s | Las fotografías de archivo compiten con las galerías. Precargar solo el encuadre principal y reducir miniaturas. |
+| P1 | Datos · Lighthouse 98 en accesibilidad | Se salta del título principal a preguntas de nivel 3. Introducir un título de sección real. |
+| P1 | Inversión · 390 px | Las cuatro pestañas miden 686 px en ES y 669 en EN. Mostrar todas sin obligar a descubrir un carril invisible. |
+| P1 | Contacto · contacto-390-en | El selector mezcla ambos idiomas y el flotante se superpone al campo. Localizar las opciones y despejar el formulario. |
+| P2 | Portada · inicio-1440-es | La misma foto abre Inicio y Campanario. Dar identidad a la portada con luz sobre la maqueta y conservar el carrusel automático. |
+| P2 | Proyectos · proyectos-1440-es-full | El último proyecto queda solo, junto a media fila vacía. Resolver el cierre en una franja editorial con dibujo propio. |
+| P2 | Campanario · campanario-1440-en-full | Seis prestaciones ocupan cuatro columnas y dejan dos huecos. Formar dos filas de tres. |
+| P2 | Trayectoria · trayectoria-390-es-full | El recorrido alcanza 11.255 px y los nueve hitos tienen el mismo peso. Relacionar año y relato sin bloquear el desplazamiento. |
+| P2 | Trayectoria · trayectoria-768-en-full | Las doce imágenes de archivo solo recuperan el color al pasar el ratón. Activarlas también en lectura táctil y foco. |
+| P2 | Nosotros e Inversión · 1440 px | Ambas páginas abren con la misma foto y encuadre. Diferenciar el relato familiar y el patrimonial con material existente. |
+| P2 | Datos · datos-1440-en-full | Siete datos compiten en una única fila y el contacto queda sin enlace. Agrupar información y activar el contacto. |
+| P2 | 404 · 404-390-es y 404-1440-en | Una sola salida en un espacio vacío de 70 vh. Proponer inicio y proyectos con una imagen existente y conservar la exclusión de buscadores. |
+
+### Mediciones de partida
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 100 | 96 | 100 | 100 | 1,88 | 0,000 |
+| proyectos | 100 | 100 | 100 | 100 | 1,74 | 0,017 |
+| campanario | 99 | 100 | 100 | 100 | 2,03 | 0,030 |
+| villa-4 | 94 | 100 | 100 | 100 | 3,15 | 0,000 |
+| villa-5 | 96 | 100 | 100 | 100 | 2,70 | 0,000 |
+| villa-8 | 96 | 100 | 100 | 100 | 2,86 | 0,000 |
+| museo | 99 | 100 | 100 | 100 | 1,81 | 0,000 |
+| nosotros | 100 | 100 | 100 | 100 | 1,89 | 0,000 |
+| julia | 91 | 100 | 100 | 100 | 3,38 | 0,002 |
+| hoyo | 99 | 100 | 100 | 100 | 1,95 | 0,000 |
+| palmas | 100 | 100 | 100 | 100 | 1,88 | 0,002 |
+| cartagena | 95 | 100 | 100 | 100 | 3,00 | 0,016 |
+| mazas | 99 | 100 | 100 | 100 | 2,25 | 0,000 |
+| salud | 100 | 100 | 100 | 100 | 1,36 | 0,005 |
+| trayectoria | 100 | 100 | 100 | 100 | 1,36 | 0,012 |
+| inversion | 99 | 97 | 100 | 100 | 1,95 | 0,000 |
+| contacto | 100 | 100 | 100 | 100 | 1,36 | 0,018 |
+| datos | 100 | 98 | 100 | 100 | 1,36 | 0,005 |
+| 404 | 100 | 100 | 100 | 63 | 1,36 | 0,000 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 58,3 | 60 |
+| campanario | 60 | 60 |
+| villa-5 | 59,5 | 56,7 |
+| trayectoria | 60 | 58,9 |
