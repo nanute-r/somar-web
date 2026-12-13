@@ -91,7 +91,7 @@ def aname(n):
     if "Ciudad de la Salud" in n: return f'<a href="ciudad-de-la-salud/">{n} →</a>'
     return f'<a href="{ALINK[n]}/">{n} →</a>' if n in ALINK else n
 arch_html = "".join(f'<li><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d, im in ARCH if not im)
-agrid_html = "".join(f'<figure class="acard">{gal_btn(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
+agrid_html = "".join(f'<figure class="acard">{gallery_link(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
 body = f'''

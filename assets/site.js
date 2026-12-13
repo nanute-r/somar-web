@@ -285,53 +285,6 @@ if(chips){
  fromHash();
 }
 
-/* visor de fotos */
-const lb=$('#lb'),galleryButtons=$$('[data-gal]');
-if(galleryButtons.length){
- const closeButton=$('#lb-x'),nextButton=$('#lb-nx'),previousButton=$('#lb-p');
- let group=[],index=0,trigger,bodyOverflow;
- const show=()=>{
-  const button=group[index],thumb=$('img',button);
-  const picture=document.createElement('picture'),source=document.createElement('source'),img=document.createElement('img');
-  source.type='image/webp';source.srcset=button.dataset.full;
-  picture.append(source,img);
-  $('#lb-photo').replaceChildren(picture);
-  img.alt=button.getAttribute('aria-label');
-  img.src=thumb.src;
-  $('#lb-n').textContent=`${index+1} / ${group.length}`;
- };
- const go=delta=>{index=(index+delta+group.length)%group.length;show()};
- galleryButtons.forEach(button=>button.addEventListener('click',()=>{
-  if(lb.open)return;
-  trigger=button;
-  group=galleryButtons.filter(item=>item.dataset.gal===button.dataset.gal);
-  index=group.indexOf(button);
-  bodyOverflow=document.body.style.overflow;
-  document.body.style.overflow='hidden';
-  show();
-  lb.showModal();
-  closeButton.focus();
- }));
- lb.addEventListener('close',()=>{
-  document.body.style.overflow=bodyOverflow;
-  trigger.focus({preventScroll:true});
- });
- closeButton.addEventListener('click',()=>lb.close());
- previousButton.addEventListener('click',()=>go(-1));
- nextButton.addEventListener('click',()=>go(1));
- lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('stage'))lb.close()});
- lb.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){e.preventDefault();lb.close();return}
-  if(e.key==='Home'||e.key==='End'){e.preventDefault();index=e.key==='Home'?0:group.length-1;show();return}
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-   e.preventDefault();
-   go(e.key==='ArrowRight'?1:-1);
-  }
-  if(e.key==='Tab'&&e.shiftKey&&document.activeElement===closeButton){e.preventDefault();nextButton.focus()}
-  if(e.key==='Tab'&&!e.shiftKey&&document.activeElement===nextButton){e.preventDefault();closeButton.focus()}
- });
-}
-
 /* Contacto. El texto se conserva hasta que FormSubmit confirme la recepción. */
 const form=$('#form');
 if(form){

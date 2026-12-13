@@ -103,7 +103,7 @@ def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
     return (f'<picture>{"".join(sources)}'
             f'<img src="{{P}}img/{stem}.jpg" {attrs} width="{w}" height="{h}" {load}{css}></picture>')
 
-def gal_btn(stem, alt, gal, cls=""):
+def gallery_link(stem, alt, gal, cls=""):
     if gal == "arch":
         sizes = "(max-width:700px) 43vw, (max-width:1000px) 29vw, min(21vw, 280px)"
     elif gal == "camp":
@@ -116,8 +116,13 @@ def gal_btn(stem, alt, gal, cls=""):
         sizes = "(max-width:700px) 90vw, min(44vw, 590px)"
     else:
         sizes = "(max-width:700px) 44vw, min(22vw, 290px)"
-    return (f'<button type="button" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp" '
-            f'{localized_attr("aria-label", alt)}>{pic(stem, "", sizes)}</button>')
+    preview = ""
+    if gal.startswith("v"):
+        file = resized(stem, 178, "room", 75).split()[0]
+        preview = f' data-preview="{file}"'
+    return (f'<a href="{{P}}img/{stem}.jpg" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp"{preview} '
+            f'{localized_attr("aria-label", alt)}>{pic(stem, alt, sizes)}</a>')
+
 
 ARROW = '<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
@@ -189,6 +194,30 @@ def structured_data(route, title, desc, image):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, _, r, _ in FAQ]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
 
+def gallery_dialog():
+    version = hashlib.md5(open("assets/gallery.js", "rb").read()).hexdigest()[:8]
+    return f'''<dialog class="lb" id="lb" {localized_attr("aria-label", ("Galería", "Gallery"))}>
+  <div class="lb-tools">
+    <span id="lb-n"></span>
+    <button type="button" id="lb-x" {localized_attr("aria-label", ("Cerrar", "Close"))} autofocus>×</button>
+    <button type="button" id="lb-fit" aria-controls="lb-photo" hidden>
+      <span>{t("Ver entera", "Full image")}</span><span hidden>{t("Encuadrar", "Fill frame")}</span>
+    </button>
+    <button type="button" id="lb-zoom" aria-controls="lb-photo">
+      <span>{t("Ampliar", "Zoom in")}</span><span hidden>{t("Ver todo", "Fit to screen")}</span>
+    </button>
+  </div>
+  <div class="stage" role="group" aria-labelledby="lb-title"><div id="lb-photo"></div></div>
+  <div class="lb-nav">
+    <button type="button" id="lb-p">{t("Anterior", "Previous")}</button>
+    <div role="status" aria-atomic="true"><span class="sr"></span><span id="lb-title"></span></div>
+    <button type="button" id="lb-nx">{t("Siguiente", "Next")}</button>
+  </div>
+  <div class="film" role="group" {localized_attr("aria-label", ("Estancias", "Rooms"))} hidden></div>
+</dialog>
+<script src="{{P}}assets/gallery.js?v={version}" defer></script>'''
+
+
 def page(path, title, desc, body, og="r5-014"):
     depth = path.count("/")
     P = "../" * depth
@@ -255,10 +284,7 @@ def page(path, title, desc, body, og="r5-014"):
   </div>
 </footer>
 {floating_contact}
-<dialog class="lb" id="lb" {localized_attr("aria-label", ("Galería", "Gallery"))}>
-  <div class="top"><span id="lb-n" aria-live="polite" aria-atomic="true"></span><button type="button" id="lb-x" {localized_attr("aria-label", ("Cerrar", "Close"))} autofocus>×</button></div>
-  <div class="stage"><button type="button" id="lb-p" {localized_attr("aria-label", ("Anterior", "Previous"))}>‹</button><div id="lb-photo"></div><button type="button" id="lb-nx" {localized_attr("aria-label", ("Siguiente", "Next"))}>›</button></div>
-</dialog>
+{gallery_dialog() if "data-gal=" in body else ""}
 <script src="{P}assets/site.js?v={VER}" defer></script>
 </body>
 </html>
@@ -415,7 +441,7 @@ def villa_card(n, v, base):
 exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
 
 inside = [("r4-006", ROOM_ALT[3]), ("r5-008", ROOM_ALT[4]), ("r8-006", ROOM_ALT[3]), ("r5-012", ROOM_ALT[6]), ("r4-010", ROOM_ALT[5]), ("r8-008", ROOM_ALT[4]), ("c4-000", ("Bodega acristalada", "Glass wine cellar"))]
-rail = "".join(f'<figure><div class="ph">{gal_btn(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
+rail = "".join(f'<figure><div class="ph">{gallery_link(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
 SPECS = [
  ('<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M9 14h6"/>', t("Arquitectura contemporánea", "Contemporary architecture"), t("Piedra natural, grandes ventanales y volúmenes limpios que se abren al jardín.", "Natural stone, large windows and clean volumes opening to the garden.")),
  ('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', t("Placas solares", "Solar panels"), t("Integradas en la arquitectura para reducir el consumo.", "Integrated into the architecture to cut consumption.")),
@@ -465,9 +491,9 @@ pages.append(page(CAMP + "index.html", "Campanario Golf Villas · Villas en vent
 ids = list(VILLAS)
 for n, v in VILLAS.items():
     P = "../../../"
-    gal = "".join(gal_btn(f"r{n}-{r}", tuple(f"Villa {n} · {label}" for label in ROOM_ALT[i]), f"v{n}", cls)
+    gal = "".join(gallery_link(f"r{n}-{r}", tuple(f"Villa {n} · {label}" for label in ROOM_ALT[i]), f"v{n}", cls)
                   for i, (r, cls) in enumerate(zip(ROOMS, ["w2 h2", "", "", "w2", "", "", "w2", "w4 h2"])))
-    plans = "".join(f'<figure style="margin:0"><div class="ph" style="aspect-ratio:16/8.6;background:#233540">{gal_btn(f"plan{n}-{k}", (f"Villa {n} · plano de {labels[0].lower()}", f"Villa {n} · {labels[1]} plan"), f"p{n}")}</div><figcaption class="mute" style="font-size:12px;margin-top:10px;text-transform:uppercase">{t(*labels)}</figcaption></figure>' for k, labels in PLANS)
+    plans = "".join(f'<figure style="margin:0"><div class="ph" style="aspect-ratio:16/8.6;background:#233540">{gallery_link(f"plan{n}-{k}", (f"Villa {n} · plano de {labels[0].lower()}", f"Villa {n} · {labels[1]} plan"), f"p{n}")}</div><figcaption class="mute" style="font-size:12px;margin-top:10px;text-transform:uppercase">{t(*labels)}</figcaption></figure>' for k, labels in PLANS)
     data = "".join(f'<div><b>{v[k]} m²</b><span>{LBL[k]}</span></div>' for k in ("plot", "built", "ter", "cov", "park", "base", "pool", "tot"))
     i = ids.index(n); prv, nxt = ids[i - 1], ids[(i + 1) % len(ids)]
     body = f'''
@@ -529,7 +555,7 @@ body = f'''
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres formas de quedarse","Three ways to stay")}</h2></div></div>
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
-  <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gal_btn("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gal_btn("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gal_btn("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gal_btn("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
+  <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gallery_link("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gallery_link("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gallery_link("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gallery_link("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
 </div></section>
 {cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Otro")}
 '''
