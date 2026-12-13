@@ -94,6 +94,7 @@
   }
   function open(link,trigger){
    if(lb.open||!link)return;
+   if(opener)restore();
    opener=trigger;
    framed=true;
    group=links.filter(el=>el.dataset.gal===link.dataset.gal);
@@ -128,7 +129,14 @@
     if(e.key===' '){e.preventDefault();trigger.click()}
    });
   }
-  lb.addEventListener('close',()=>{
+  // El evento close llega en otro fotograma. Liberar la galería en el
+  // mismo gesto evita que ese evento robe el foco al siguiente plano.
+  function dismiss(){
+   lb.close();
+   restore();
+  }
+  function restore(){
+   if(lb.open||!opener)return;
    ++revision;
    drag=null;
    fit(false);
@@ -141,9 +149,13 @@
     document.getElementById(floor.getAttribute('aria-labelledby')).click();
     opener=group[index];
    }
-   opener.focus({preventScroll:true});
-  });
-  close.addEventListener('click',()=>lb.close());
+   const target=opener;
+   opener=null;
+   target.focus({preventScroll:true});
+  }
+  lb.addEventListener('close',restore);
+  lb.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+  close.addEventListener('click',dismiss);
   next.addEventListener('click',()=>show(index+1));
   prev.addEventListener('click',()=>show(index-1));
   zoom.addEventListener('click',()=>fit(!zoomed));
@@ -156,7 +168,7 @@
    if(reduced.matches)screen.getAnimations({subtree:true}).forEach(animation=>animation.finish());
   });
   lb.addEventListener('keydown',e=>{
-   if(e.key==='Escape'){e.preventDefault();lb.close();return}
+   if(e.key==='Escape'){e.preventDefault();dismiss();return}
    if(e.key==='Tab'){
     const controls=[...lb.querySelectorAll('button:not([hidden]),.stage.zoomed')].filter(el=>el.tabIndex>=0&&el.offsetWidth);
     if(e.shiftKey&&e.target===controls[0]){e.preventDefault();controls.at(-1).focus()}

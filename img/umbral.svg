@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 600" width="720" height="600" fill="none">
+ <defs>
+  <pattern id="stone" width="5" height="5" patternUnits="userSpaceOnUse">
+   <path d="M-1 4 4-1M1 6 6 1" stroke="#0e1317" stroke-opacity=".14" stroke-width=".7"/>
+  </pattern>
+  <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse">
+   <path d="M0 2h4" stroke="#806133" stroke-opacity=".38" stroke-width=".65"/>
+  </pattern>
+ </defs>
+ <!-- Umbral visto desde el porche. La abertura central deja ver el jardín. -->
+ <path fill="#efeeeb" d="M55 8 144 63V500L55 570Z"/>
+ <path fill="url(#stone)" d="M55 8 144 63V500L55 570Z"/>
+ <path fill="url(#shade)" d="M55 8H665L576 63H144Z"/>
+ <path fill="#f0efeb" d="M144 500H576L665 570H55Z"/>
+ <path fill="#d9bf90" fill-opacity=".36" d="M576 63 626 32V535L576 500Z"/>
+ <path fill="#d9bf90" fill-opacity=".45" d="M144 500 576 500 626 538H245Z"/>
+ <path fill="#0e1317" fill-opacity=".09" d="M144 500 245 538 205 570H55Z"/>
+ <g stroke="#0e1317" stroke-width=".8" stroke-linecap="square">
+  <path opacity=".4" d="M9 8H708M1 63H673M57 495H710M0 500H716M20 570H700M55 0V581M665 2V594M144 11V589M576 5V562"/>
+  <path d="M55 8H665V570H55ZM55 8 144 63M576 63 665 8M144 500 55 570M576 500 665 570"/>
+  <path d="M106 39V530M109 41V528M144 63H576V500H144Z"/>
+  <path d="M569 70H151V494H569ZM144 63 151 70M576 63 569 70M151 494 144 500M569 494 576 500"/>
+  <path opacity=".52" d="M55 570 24 594M665 570 701 598M107 39H614M108 528H613M54 114 145 143M54 221 145 229M54 331 145 317M54 439 145 404M54 553 145 488"/>
+  <path opacity=".6" d="M613 40V529M626 32V540M629 30V542M644 21V553M615 39V530M631 53 644 44M631 508 644 517M631 511 644 520M218 500 160 583M288 500 254 599M360 500V576M432 500 459 580M502 500 575 598"/>
+  <path d="M55 570 144 500H576" stroke-width="2"/>
+ </g>
+ <g stroke="#806133" stroke-width="1.2">
+  <path d="M34 44H688M34 59H688M137 0V519M583 1V514M43 537H704" opacity=".42"/>
+  <path d="M151 497H576M110 46V527M611 47V530M152 68H571"/>
+ </g>
+ <path d="M31 3V17M25 10h12M682 553V565M676 559H688M38 490V510M29 500H47" stroke="#0e1317" opacity=".6"/>
+</svg>

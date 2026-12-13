@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nosotros · Grupo SOMAR Properties</title>
+<title data-en="About us · Grupo SOMAR Properties">Nosotros · Grupo SOMAR Properties</title>
 <meta name="description" content="Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.">
 <link rel="canonical" href="https://www.gruposomarproperties.com/nosotros/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Grupo SOMAR Properties"><meta property="og:locale" content="es_ES">
@@ -17,8 +17,19 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-width: 580px)" imagesrcset="../img/r5-000-lead.webp 640w" imagesizes="(max-width: 900px) 100vw, min(65vw, 1000px)"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-width: 580px)" imagesrcset="../img/r5-000-800.webp 800w, ../img/r5-000.webp 1600w" imagesizes="(max-width: 900px) 100vw, min(65vw, 1000px)">
-<link rel="stylesheet" href="../assets/site.css?v=332a068f">
-<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
+<link rel="stylesheet" href="../assets/site.css?v=c21a0dd2">
+<script>
+{
+ const root=document.documentElement;
+ let lang=(navigator.language||'es').startsWith('es')?'es':'en';
+ try{
+  const saved=localStorage.getItem('somar-lang');
+  if(saved==='es'||saved==='en')lang=saved;
+ }catch{}
+ root.dataset.lang=root.lang=lang;
+ root.classList.add('js');
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
@@ -73,14 +84,73 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <div><a class="logo" href="../"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>SOMAR</a><p><span lang="es">Promotora e inversora familiar en la Costa del Sol.</span><span lang="en">Family developer and investor on the Costa del Sol.</span></p></div>
-    <div><h2><span lang="es">Proyectos</span><span lang="en">Projects</span></h2><a href="../proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="../proyectos/edificio-museo/"><span lang="es">Edificio Museo</span><span lang="en">Museo building</span></a><a href="../proyectos/"><span lang="es">Todos</span><span lang="en">All</span></a></div>
+    <div><a class="logo" href="../"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>SOMAR</a><p><span lang="es">Promotora e inversora familiar en la Costa del Sol.</span><span lang="en">Family-owned property developer and investor on the Costa del Sol.</span></p></div>
+    <div><h2><span lang="es">Proyectos</span><span lang="en">Projects</span></h2><a href="../proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="../proyectos/edificio-museo/">Edificio Museo</a><a href="../proyectos/"><span lang="es">Todos</span><span lang="en">All</span></a></div>
     <div><h2><span lang="es">Empresa</span><span lang="en">Company</span></h2><a href="../nosotros/"><span lang="es">Nosotros</span><span lang="en">About</span></a><a href="../trayectoria/"><span lang="es">Trayectoria</span><span lang="en">Track record</span></a><a href="../inversores/"><span lang="es">Inversión</span><span lang="en">Investment</span></a><a href="../datos/"><span lang="es">SOMAR en datos</span><span lang="en">Key facts</span></a><a href="../contacto/"><span lang="es">Contacto</span><span lang="en">Contact</span></a></div>
     <div><h2><span lang="es">Contacto</span><span lang="en">Contact</span></h2><a href="https://wa.me/34617443029" class="nw">+34 617 44 30 29</a><a href="mailto:info@gruposomarproperties.com" class="nw">info@gruposomarproperties.com</a><span>Marbella · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
 
-<script src="../assets/site.js?v=332a068f" defer></script>
+<script>/* Navegación esencial. El generador la incluye al pie de cada página. */
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+const localizedAttributes=['alt','aria-label'].flatMap(attr=>
+ $$('[data-'+attr+'-en]').map(el=>({el,attr,es:el.getAttribute('data-'+attr+'-es'),en:el.getAttribute('data-'+attr+'-en')}))
+);
+
+/* idioma */
+const pageTitle={es:document.title,en:$('title').dataset.en};
+const localizedOptions=$$('option[data-topic-es]');
+const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
+// El HTML ya incluye todos los atributos en español.
+let appliedLanguage='es';
+const setLang=l=>{
+ if(l===appliedLanguage||!['es','en'].includes(l))return;
+ appliedLanguage=l;
+ root.dataset.lang=l;root.lang=l;
+ document.title=pageTitle[l]||pageTitle.es;
+ localizedOptions.forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
+ $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
+ localizedAttributes.forEach(({el,attr,es,en})=>el.setAttribute(attr,l==='en'?en:es));
+};
+setLang(root.dataset.lang);
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return;
+ try{setLang(localStorage.getItem('somar-lang'))}catch{}
+});
+$$('.lang button').forEach(b=>b.addEventListener('click',()=>{
+ try{localStorage.setItem('somar-lang',b.dataset.l)}catch(e){}
+ setLang(b.dataset.l);
+}));
+if($('base'))$('.skip').href=location.pathname+location.search+'#main';
+
+/* menú móvil */
+const nav=$('.nav'),menu=$('.menu');
+const smallNav=matchMedia('(max-width:920px)');
+function toggleMenu(open){
+ nav.classList.toggle('open',open);
+ menu.setAttribute('aria-expanded',open);
+ if(open)$('nav a',nav).focus();
+}
+menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&nav.classList.contains('open')){
+  e.preventDefault();
+  toggleMenu(false);
+  menu.focus();
+ }
+});
+document.addEventListener('focusin',e=>{
+ if(nav.classList.contains('open')&&!nav.contains(e.target))toggleMenu(false);
+});
+document.addEventListener('click',e=>{
+ if(nav.classList.contains('open')&&(!nav.contains(e.target)||e.target.closest('a')))toggleMenu(false);
+});
+smallNav.addEventListener('change',()=>toggleMenu(false));
+}</script>
+<script src="../assets/site.js?v=c21a0dd2" defer></script>
 </body>
 </html>

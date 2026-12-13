@@ -28,8 +28,8 @@ def map_pins(P):
     """Grupo, ubicación, títulos, estado, descripción, destino, foto y llamada en píxeles."""
     return [
      ("now", -5.04, 36.485, ("Campanario Golf Villas", "Campanario Golf Villas"), t("En venta · Estepona", "For sale · Estepona"),
-      t("8 villas de 4 dormitorios frente al golf. Quedan 3.", "8 four-bedroom villas on the golf course. 3 left."), f"{P}{CAMP}", "r8-002", 0, -28),
-     ("now", -4.414, 36.724, ("Edificio Museo", "Museo building"), t("En gestión · Málaga centro", "Managed · Central Málaga"),
+      t("8 villas de 4 dormitorios frente al golf. Quedan 3 disponibles.", "Eight four-bedroom villas beside the golf course. Three are available."), f"{P}{CAMP}", "r8-002", 0, -28),
+     ("now", -4.414, 36.724, ("Edificio Museo", "Edificio Museo"), t("En gestión · Málaga centro", "Managed · Central Málaga"),
       t("14 apartamentos junto al Museo Picasso.", "14 apartments next to the Picasso Museum."), f"{P}proyectos/edificio-museo/", "museo-fachada", 0, 0),
      ("past", -5.228, 36.388, ("Doña Julia Golf Resort", "Doña Julia Golf Resort"), t("2002 · Casares", "2002 · Casares"),
       t("650 ha, golf de 18 hoyos y ≈ 7.000 viviendas planificadas.", "650 ha, an 18-hole course and ≈ 7,000 planned homes."), f"{P}trayectoria/dona-julia-golf-resort/", "h-dj-lago", 34, 0),

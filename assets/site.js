@@ -1,51 +1,41 @@
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const root=document.documentElement;
-const localizedAttributes=['alt','aria-label'].flatMap(attr=>
- $$('[data-'+attr+'-en]').map(el=>({el,attr,es:el.getAttribute('data-'+attr+'-es'),en:el.getAttribute('data-'+attr+'-en')}))
-);
-
-/* idioma */
-const localizedOptions=$$('option[data-topic-es]');
-const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
-const setLang=l=>{
- root.dataset.lang=l;root.lang=l;
- localizedOptions.forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
- $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
- localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
- localizedAttributes.forEach(({el,attr,es,en})=>el.setAttribute(attr,l==='en'?en:es));
-};
-setLang(root.dataset.lang==='en'?'en':'es');
-$$('.lang button').forEach(b=>b.addEventListener('click',()=>{
- try{localStorage.setItem('somar-lang',b.dataset.l)}catch(e){}
- setLang(b.dataset.l);
-}));
-if($('base'))$('.skip').href=location.pathname+location.search+'#main';
-
-/* menú móvil */
-const nav=$('.nav'),menu=$('.menu');
-const smallNav=matchMedia('(max-width:920px)');
-function toggleMenu(open){
- nav.classList.toggle('open',open);
- menu.setAttribute('aria-expanded',open);
- if(open)$('nav a',nav).focus();
-}
-menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&nav.classList.contains('open')){
-  e.preventDefault();
-  toggleMenu(false);
-  menu.focus();
- }
-});
-document.addEventListener('focusin',e=>{
- if(nav.classList.contains('open')&&!nav.contains(e.target))toggleMenu(false);
-});
-document.addEventListener('click',e=>{
- if(nav.classList.contains('open')&&(!nav.contains(e.target)||e.target.closest('a')))toggleMenu(false);
-});
-smallNav.addEventListener('change',()=>toggleMenu(false));
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* Reservar la esquina a la lectura y a los controles cuando no hay margen.
+   El contacto sigue accesible con Tab. La barra de las villas tiene su propio espacio. */
+const floating=$('.wa');
+if(floating&&'IntersectionObserver' in window){
+ const bar=floating.classList.contains('villa-contact');
+ floating.classList.add('floating');
+ let corner;
+ function watchCorner(){
+  corner?.disconnect();
+  corner=null;
+  floating.classList.remove('resting');
+  if(innerWidth>=1240||(bar&&innerWidth<=900))return;
+  const {top,left}=floating.getBoundingClientRect();
+  const hits=new Set();
+  corner=new IntersectionObserver((changes,observer)=>{
+   if(observer!==corner)return;
+   for(const {target,isIntersecting} of changes){
+    if(isIntersecting)hits.add(target);
+    else hits.delete(target);
+   }
+   floating.classList.toggle('resting',hits.size>0);
+  },{rootMargin:`-${Math.max(0,top-4)}px 0px 0px -${Math.max(0,left-4)}px`});
+  const content=[
+   'h1,h2,h3,p,dl,summary,button,input,select,figcaption,.row a,.text-link',
+   '.card .go,.card .tag,.crumbs,.stats>div>span,.data,.kpis,.cmap,.survey',
+   '.chron-top,.partners,.ficha,.arch,.cos,.hmeta,.pager,.distances'
+  ].join(',');
+  $$(`main :is(${content}),.foot a,.foot p`).forEach(el=>corner.observe(el));
+ }
+ watchCorner();
+ window.addEventListener('resize',watchCorner,{passive:true});
+}
+
 
 /* Dos vistas de la misma fachada. Una sola posición para ratón, tacto y teclado. */
 const comparison=$('.drawing');
@@ -111,14 +101,68 @@ const sunrise=$('.sun-story');
 if(sunrise)enhanceModel(sunrise,'./scene/day.js');
 
 
+/* Solo el ratón precisa el aro de la foto y el pequeño desplazamiento del botón.
+   El cursor del sistema y las zonas pulsables siguen siendo los nativos. */
+const finePointer=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)');
+let detachPointer;
+function desktopFeedback(){
+ detachPointer?.();
+ if(!finePointer.matches)return;
+ const ring=document.createElement('span');
+ ring.className='photo-ring';
+ ring.setAttribute('aria-hidden','true');
+ const events=new AbortController(),options={signal:events.signal,passive:true};
+ let active,bounds,x,y,frame=0;
+ function clear(){
+  if(!active)return;
+  cancelAnimationFrame(frame);
+  frame=0;
+  active?.style.removeProperty('--pull');
+  active=bounds=null;
+  ring.classList.remove('active');
+ }
+ function draw(){
+  frame=0;
+  if(bounds){
+   const u=(x-bounds.left)/bounds.width-.5,v=(y-bounds.top)/bounds.height-.5;
+   active.style.setProperty('--pull',(u*8).toFixed(2)+'px '+(v*5).toFixed(2)+'px');
+  }else{
+   ring.style.transform='translate3d('+x+'px,'+y+'px,0)';
+   ring.classList.add('active');
+  }
+ }
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||e.buttons){clear();return}
+  const target=e.target.closest('main a.btn, main [data-gal], a.card:not(.ghost) .ph, a.hcard .ph, a [data-share]');
+  if(!target){if(active)clear();return}
+  if(target!==active){
+   clear();
+   active=target;
+   if(target.matches('a.btn'))bounds=target.getBoundingClientRect();
+   else if(!ring.isConnected)document.body.append(ring);
+  }
+  x=e.clientX;y=e.clientY;
+  if(!frame)frame=requestAnimationFrame(draw);
+ },options);
+ for(const event of ['blur','pagehide','keydown','pointerdown','resize'])window.addEventListener(event,clear,options);
+ document.addEventListener('pointerleave',clear,options);
+ document.addEventListener('scroll',clear,{...options,capture:true});
+ detachPointer=()=>{clear();events.abort();ring.remove()};
+}
+finePointer.addEventListener('change',desktopFeedback);
+desktopFeedback();
+
 /* Cada titular conserva su texto, espacios y nodos de idioma. */
 const title=$('main h1');
 if(title&&!reducedMotion.matches){
  const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
  const nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
+ let order=0,language;
  for(const node of nodes){
-  let order=0;
+  // La cursiva continúa la frase. Cada traducción comienza en la primera palabra.
+  const group=node.parentElement.closest('[lang]');
+  if(group!==language){language=group;order=0}
   const parts=node.textContent.split(/(\s+)/).map(word=>{
    if(!word.trim())return word;
    const span=document.createElement('span');
@@ -303,6 +347,7 @@ if(chips){
  }));
  window.addEventListener('hashchange',fromHash);
  fromHash();
+ chips.removeAttribute('inert');
 }
 
 /* Contacto. El texto se conserva hasta que FormSubmit confirme la recepción. */
@@ -381,22 +426,51 @@ if(form){
  show('f-note');
 }
 
-/* cifras que cuentan al aparecer */
+/* Los valores publicados no se recalculan ni se sustituyen durante el recuento.
+   El rodillo transitorio queda fuera del nombre accesible y conserva la anchura. */
 const counters=$$('[data-count]');
-if(counters.length){
- const fmt=(n,d,g,locale)=>n.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:!g});
- const run=el=>{
-  const to=parseFloat(el.dataset.count),d=+(el.dataset.dec||0),pre=el.dataset.pre||'',suf=el.dataset.suf||'',g=!!el.dataset.nosep;
-  const locale=el.closest('[lang]').lang==='en'?'en-GB':'es-ES';
-  if(reducedMotion.matches){el.textContent=pre+fmt(to,d,g,locale)+suf;return}
-  const t0=performance.now(),dur=1400;
-  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(to*e,d,g,locale)+suf;if(k<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
- };
- if('IntersectionObserver' in window){
-  const co=new IntersectionObserver(es=>es.forEach(({isIntersecting,target})=>{if(isIntersecting){run(target);co.unobserve(target)}}),{threshold:.4});
-  counters.forEach(el=>co.observe(el));
- }else counters.forEach(run);
+if(counters.length&&'IntersectionObserver' in window&&Element.prototype.animate){
+ const running=new Map();
+ function count(el){
+  const {count,dec=0,pre='',suf=''}=el.dataset;
+  const total=Number(count),steps=Math.min(7,Math.ceil(total));
+  const format=new Intl.NumberFormat(el.closest('[lang]').lang==='en'?'en-GB':'es-ES',{
+   minimumFractionDigits:+dec,maximumFractionDigits:+dec
+  });
+  const wheel=document.createElement('span'),strip=document.createElement('span');
+  wheel.className='wheel';
+  strip.setAttribute('aria-hidden','true');
+  strip.dataset.values=Array.from({length:steps},(_,i)=>pre+format.format(total*i/steps)+suf).join('\n');
+  wheel.append(strip,...el.childNodes);
+  el.append(wheel);
+  const motion=wheel.animate([{transform:'translateY('+steps*100+'%)'},{transform:'none'}],{
+   duration:360+steps*40,easing:'cubic-bezier(.24,.78,.32,1)'
+  });
+  running.set(el,motion);
+  function finish(){
+   strip.remove();
+   wheel.replaceWith(...wheel.childNodes);
+   running.delete(el);
+   observer.unobserve(el);
+  }
+  motion.finished.then(finish,finish);
+ }
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting,intersectionRatio} of entries){
+   const motion=running.get(target);
+   if(motion){
+    if(!isIntersecting)motion.finish();
+   }else if(isIntersecting&&intersectionRatio>=.4&&!document.hidden&&!reducedMotion.matches){
+    count(target);
+   }
+  }
+ },{threshold:[0,.4]});
+ function stopCounters(){
+  if(reducedMotion.matches||document.hidden)running.forEach(motion=>motion.finish());
+ }
+ counters.forEach(el=>observer.observe(el));
+ reducedMotion.addEventListener('change',stopCounters);
+ document.addEventListener('visibilitychange',stopCounters);
 }
 
 /* pestañas */

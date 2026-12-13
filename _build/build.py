@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera la web estática de Grupo SOMAR. Uso: python3 _build/build.py (desde la raíz del repo).
 Edita aquí textos y datos; no edites a mano los index.html generados."""
-import os, html, json, hashlib
+import os, html, json, hashlib, re
 from functools import lru_cache
 from PIL import Image
 
@@ -9,6 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 SITE = "https://www.gruposomarproperties.com"
 VER = hashlib.md5(open("assets/site.css","rb").read()+open("assets/site.js","rb").read()).hexdigest()[:8]
+# El menú y los idiomas siguen disponibles aunque no se descargue site.js.
+with open("assets/navigation.js", encoding="utf-8") as source:
+    NAVIGATION_JS = source.read().strip()
 WA = "34617443029"
 PHONE = "+34 617 44 30 29"
 MAIL = "info@gruposomarproperties.com"
@@ -85,10 +88,12 @@ def image_sources(stem, sizes, hero, eager):
 # Las etiquetas de precarga y <picture> salen de las mismas variantes.
 preloads = []
 
-def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
+def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False, wait_for_base=False):
     w, h = ensure_webp(stem)
     attrs = localized_attr("alt", alt)
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    if wait_for_base:
+        load += ' loading="lazy"'
     sources = []
     previous = ""
     for media, srcset, slot in image_sources(stem, sizes, hero, eager):
@@ -139,10 +144,8 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
             f'{localized_attr("aria-label", label)}>{pic(stem, alt, sizes)}{cue}</a>')
 
 
-ARROW = '<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
 WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 11.8a9.5 9.5 0 0 1-14.1 8.3L2 21.6l1.5-5.2a9.5 9.5 0 1 1 18-4.6Z"/><path fill="currentColor" stroke="none" d="M8.6 6.8q.6-.1.9.6l1 2.1q.2.5-.3 1.1l-.6.7q1.3 2.4 3.6 3.2l1-1.2q.3-.4.8-.2l2.1 1q.6.2.4 1c-.3 1.7-2.2 2.2-3.5 1.8-3.5-1-6.6-4.1-7.2-7q-.3-1.5.8-2.7.4-.4 1-.4Z"/></svg>'
-HOUSE = '<svg viewBox="0 0 120 90" fill="none" stroke="#d9bf90" stroke-width="1.2" aria-hidden="true"><path d="M8 84h104M20 84V44l40-32 40 32v40"/><path d="M48 84V60h24v24"/><path d="M20 44h80" stroke-dasharray="3 5" opacity=".6"/><circle cx="60" cy="38" r="5"/></svg>'
 
 NAV = [("proyectos/", t("Proyectos", "Projects")), ("trayectoria/", t("Trayectoria", "Track record")),
        ("inversores/", t("Inversión", "Investment")), ("nosotros/", t("Nosotros", "About"))]
@@ -234,6 +237,8 @@ def gallery_dialog():
 
 
 def page(path, title, desc, body, og="r5-014", contact_bar=""):
+    # Un título de pestaña no admite los <span> de t(). El buscador recibe el título del idioma inicial.
+    title, title_en = (title, title) if isinstance(title, str) else title
     depth = path.count("/")
     P = "../" * depth
     route = path.removesuffix("index.html")
@@ -244,12 +249,24 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     floating_contact = contact_bar or (f'<a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>'
                         if route != "contacto/" else "")
     contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
-    missing_page_base = (
-        '<base href="/"><script>if(location.hostname==="nanute-r.github.io")'
-        'document.querySelector("base").href="/somar-web/"</script>'
-        if path == "404.html" else ""
-    )
+    sheet = f'<link rel="stylesheet" href="{P}assets/site.css?v={VER}">'
+    resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
+                 + "".join(preloads) + "\n" + sheet)
+    site_script = f'<script src="{P}assets/site.js?v={VER}" defer></script>'
+    missing_page_base = ""
     if path == "404.html":
+        # La 404 puede responder a cualquier profundidad. El lector de precarga
+        # de Chrome se adelanta al ajuste de <base> y pediría archivos fuera del
+        # repositorio. Resolver la ruta antes de activar enlaces e imágenes.
+        missing_page_base = (
+            '<base href="/"><script>if(location.hostname==="nanute-r.github.io")'
+            'document.querySelector("base").href="/somar-web/"</script>'
+        )
+        resources = resources.replace('rel="stylesheet"', 'rel="stylesheet" blocking="render"')
+        resources = (f'<template>{resources}</template>'
+                     '<script>{const t=document.currentScript.previousElementSibling;t.replaceWith(t.content)}</script>'
+                     f'<noscript>{sheet}</noscript>')
+        site_script = f'<script type="module">import "./assets/site.js?v={VER}"</script>'
         search_meta = '<meta name="robots" content="noindex">'
     else:
         w, h = ensure_webp(og)
@@ -267,15 +284,24 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 <meta charset="utf-8">
 {missing_page_base}
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title>
+<title data-en="{html.escape(title_en, quote=True)}">{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
 {search_meta}
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e1317">
-<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
-{"".join(preloads)}
-<link rel="stylesheet" href="{P}assets/site.css?v={VER}">
-<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}}catch(e){{}}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
+{resources}
+<script>
+{{
+ const root=document.documentElement;
+ let lang=(navigator.language||'es').startsWith('es')?'es':'en';
+ try{{
+  const saved=localStorage.getItem('somar-lang');
+  if(saved==='es'||saved==='en')lang=saved;
+ }}catch{{}}
+ root.dataset.lang=root.lang=lang;
+ root.classList.add('js');
+}}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">{t("Saltar al contenido", "Skip to content")}</a>
@@ -292,15 +318,16 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 </main>
 <footer class="foot">
   <div class="wrap">
-    <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family developer and investor on the Costa del Sol.")}</p></div>
-    <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
+    <div><a class="logo" href="{P or './'}">{LOGO}SOMAR</a><p>{t("Promotora e inversora familiar en la Costa del Sol.", "Family-owned property developer and investor on the Costa del Sol.")}</p></div>
+    <div><h2>{t("Proyectos", "Projects")}</h2><a href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Edificio Museo")}</a><a href="{P}proyectos/">{t("Todos", "All")}</a></div>
     <div><h2>{t("Empresa", "Company")}</h2><a href="{P}nosotros/">{t("Nosotros", "About")}</a><a href="{P}trayectoria/">{t("Trayectoria", "Track record")}</a><a href="{P}inversores/">{t("Inversión", "Investment")}</a><a href="{P}datos/">{t("SOMAR en datos", "Key facts")}</a><a href="{P}contacto/">{t("Contacto", "Contact")}</a></div>
     <div><h2>{t("Contacto", "Contact")}</h2><a href="https://wa.me/{WA}" class="nw">{PHONE}</a><a href="mailto:{MAIL}" class="nw">{MAIL}</a><span>Marbella · Málaga</span></div>
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
 {gallery_dialog() if "data-gal=" in body else ""}
-<script src="{P}assets/site.js?v={VER}" defer></script>
+<script>{NAVIGATION_JS}</script>
+{site_script}
 </body>
 </html>
 '''
@@ -313,15 +340,16 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 # ---------- datos ----------
 VILLAS = {
  4: dict(hero="r4-000", plot="680,93", built="347,64", ter="121,35", cov="47,40", park="94,30", tot="529,56", bath=t("4", "4"), bathn="4", pool="18,73", base="157,82",
-   short=t("La parcela más amplia y cuatro baños completos.", "The largest plot, with 4 full bathrooms.")),
+   short=t("La parcela más amplia y cuatro baños completos.", "The largest plot and four full bathrooms.")),
  5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96",
-   short=t("La mayor superficie construida y garaje para dos coches.", "The largest built area and a two-car garage.")),
+   short=t('Sótano con luz natural <span class="nw">y garaje para dos coches.</span>',
+           'A basement with natural light <span class="nw">and a two-car garage.</span>')),
  8: dict(hero="r8-000", plot="419,37", built="254,40", ter="79,65", cov="24,06", park="39,62", tot="362,70", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="13,62", base="92,05",
-   short=t("Compacta, luminosa y con ventanales de suelo a techo.", "Compact, bright, with floor-to-ceiling glazing.")),
+   short=t("Compacta, luminosa y con ventanales de suelo a techo.", "Bright and compact, with floor-to-ceiling windows.")),
 }
 ROOMS = ["000", "002", "004", "006", "008", "010", "012", "014"]
-ROOM_ALT = [("Fachada con piscina", "Facade with pool"), ("Jardín y piscina", "Garden and pool"), ("Acceso y aparcamiento", "Entrance and parking"),
-            ("Salón-comedor y cocina", "Living, dining and kitchen"), ("Dormitorio principal", "Master bedroom"), ("Baño en piedra natural", "Natural stone bathroom"),
+ROOM_ALT = [("Fachada con piscina", "Façade and pool"), ("Jardín y piscina", "Garden and pool"), ("Acceso y aparcamiento", "Entrance and parking"),
+            ("Salón-comedor y cocina", "Living room, dining area and kitchen"), ("Dormitorio principal", "Main bedroom"), ("Baño en piedra natural", "Natural stone bathroom"),
             ("Ocio y gimnasio en el sótano", "Basement lounge and gym"), ("Villa al atardecer", "Villa at dusk")]
 PLANS = [("14", ("Planta baja", "Ground floor")), ("15", ("Planta primera", "First floor")), ("16", ("Sótano", "Basement"))]
 LBL = dict(plot=t("Parcela", "Plot"), built=t("Construido", "Built"), ter=t("Terrazas", "Terraces"), cov=t("Terraza cubierta", "Covered terrace"),
@@ -331,9 +359,9 @@ CAMP = "proyectos/campanario-golf-villas/"
 def stats(items):
     return '<div class="stats">' + "".join(f"<div><b>{b}</b><span>{s}</span></div>" for b, s in items) + "</div>"
 
-def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 85vw, min(43vw, 560px)", slides=()):
+def card(href, img, tag, title, text, action, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 90vw, min(48vw, 640px)", slides=()):
     if ghost:
-        ph = f'<div class="ph">{HOUSE}</div>'
+        ph = '<div class="ph"><img src="{P}img/cuaderno.svg" loading="lazy" width="720" height="380" alt=""></div>'
     elif slides:
         rest = "".join(pic(photo, "", sizes) for photo in slides)
         ph = f'<div class="ph slides" aria-hidden="true">{pic(img, "", sizes, cls="on")}<template>{rest}</template></div>'
@@ -342,18 +370,18 @@ def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False
     heading = "h2" if cat else "h3"
     return (f'<a class="card rv{" wide" if wide else ""}{" ghost" if ghost else ""}" href="{href}"{f" data-cat={cat}" if cat else ""}>'
             f'<span class="tag{" off" if off else ""}"><i></i>{tag}</span>{ph}'
-            f'<div class="bd"><{heading}>{title}</{heading}><p>{text}</p><span class="go">{ARROW}</span></div></a>')
+            f'<div class="bd"><{heading}>{title}</{heading}><p>{text}</p><span class="go">{action}</span></div></a>')
 
 def cta(P, img="r8-014", title=None, text=None, interes="", whatsapp=""):
     whatsapp = whatsapp or f'href="https://wa.me/{WA}"'
-    title = title or t("Ven a ver las villas", "Come and see the villas")
-    text = text or t("Te enseñamos las casas, te enviamos el dossier completo y te damos precio sin compromiso.",
-                     "We will show you the homes, send the full dossier and give you a price with no obligation.")
+    title = title or t("Ven a ver las villas", "Visit the villas")
+    text = text or t("Pide el dossier con planos y calidades o acuerda una visita con la familia. Precio a consultar.",
+                     "Ask us for the brochure with floor plans and specifications, or arrange a viewing with the family. Price on request.")
     q = f"?interes={interes}" if interes else ""
     return (f'<section class="band"><div class="wrap"><div class="cta rv"><div class="bgimg">{pic(img, "", "100vw")}</div>'
             f'<h2>{title}</h2><p class="lead" style="color:rgba(255,255,255,.8);margin-top:16px">{text}</p>'
             f'<div class="row on-img"><a class="btn acc" {whatsapp}>WhatsApp</a>'
-            f'<a class="btn" href="{P}contacto/{q}">{t("Escríbenos", "Write to us")}</a></div></div></div></section>')
+            f'<a class="btn" href="{P}contacto/{q}">{t("Escríbenos", "Contact us")}</a></div></div></div></section>')
 
 exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
 
@@ -370,10 +398,10 @@ body = f'''
       <canvas aria-hidden="true"></canvas>
     </div>
     <div class="wrap welcome">
-      <h1>{t("Arquitectura mediterránea, <em>pensada en familia</em>", "Mediterranean architecture, <em>built as a family</em>")}</h1>
+      <h1>{t("Arquitectura mediterránea, <em>pensada en familia</em>", "Mediterranean architecture, <em>a family tradition</em>")}</h1>
       <div>
-        <p class="lead">{t("Promovemos, invertimos y gestionamos vivienda en la Costa del Sol, con la vista puesta en el largo plazo.", "We develop, invest in and manage homes on the Costa del Sol, with a long-term view.")}</p>
-        <div class="row"><a class="btn solid" href="{CAMP}">{t("Villas disponibles", "Available villas")}</a><a class="text-link" href="proyectos/">{t("Ver proyectos", "See projects")}</a></div>
+        <p class="lead">{t("Promovemos, invertimos y gestionamos vivienda en la Costa del Sol, con la vista puesta en el largo plazo.", "We develop, invest in and manage homes on the Costa del Sol with the long term in mind.")}</p>
+        <div class="row"><a class="btn solid" href="{CAMP}">{t("Villas disponibles", "Available villas")}</a><a class="text-link" href="proyectos/">{t("Ver proyectos", "View projects")}</a></div>
       </div>
     </div>
     <div class="wrap daylight">
@@ -388,43 +416,44 @@ body = f'''
   </div>
 </section>
 <section class="band homes"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Lo que construimos y lo que cuidamos", "What we build and what we look after")}</h2></div>
-  <p class="lead">{t("Una promoción en venta frente al golf y un edificio en propiedad en el corazón de Málaga. Y lo siguiente, ya en estudio.", "A development for sale on the golf course and a building we own in the heart of Málaga. And the next one, already in study.")}</p></div>
+  <div class="head rv"><div><h2>{t("Lo que construimos y lo que cuidamos", "Homes we build and manage")}</h2></div>
+  <p class="lead">{t("Ocho villas frente al golf en Estepona y un edificio en propiedad en el centro de Málaga. Ya estudiamos el próximo proyecto.", "Eight villas overlooking the golf course in Estepona and a building we own in central Málaga. We’re already considering our next project.")}</p></div>
   <div class="cards">
-    {card(CAMP, "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "8 four-bedroom villas with private pools, facing El Campanario golf course, Estepona."), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
-    {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("14 apartamentos boutique en el centro histórico de Málaga, explotados por Soho Boutique Hotels.", "14 boutique apartments in Málaga's old town, operated by Soho Boutique Hotels."))}
+    {card(CAMP, "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "Eight four-bedroom villas with private pools overlooking El Campanario Golf in Estepona."), t("Ver las villas", "View the villas"), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
+    {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Edificio Museo"), t("14 apartamentos boutique en el centro histórico de Málaga, gestionados por Soho Boutique Hotels.", "Soho Boutique Hotels operates these 14 boutique apartments in Málaga’s old town."), t("Ver el edificio", "Explore the building"))}
   </div>
   <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")}</a></div>
 </div></section>
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Sesenta años sobre el mismo mapa", "Sixty years on the same map")}</h2></div>
-  <p class="lead">{t("Lo que construimos hoy y lo que la familia ha levantado desde 1965, de Sotogrande a Málaga. Selecciona un proyecto en el mapa.", "What we build today and what the family has built since 1965, from Sotogrande to Málaga. Select a project on the map.")}</p></div>
+  <p class="lead">{t("Desde 1965, la familia ha trabajado a lo largo de la costa, de Sotogrande a Málaga. Elige un proyecto para conocer su historia.", "Our family has worked along the coast from Sotogrande to Málaga since 1965. Select a project to discover its story.")}</p></div>
   {costa_map(P)}
   <div class="kpis on-dark">
-    <div class="rv"><b data-count="1965" data-dec="0" data-pre="" data-suf="" data-nosep="1">1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
-    <div class="rv"><b>3</b><span>{t("Generaciones de arquitectos y promotores", "Generations of architects and developers")}</span></div>
-    <div class="rv"><b>2</b><span>{t("Activos hoy en cartera, con capital propio", "Assets in portfolio today, with our own capital")}</span></div>
+    <div class="rv"><b>1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
+    <div class="rv"><b><span data-count="3">3</span></b><span>{t("Generaciones de arquitectos y promotores", "Generations of architects and developers")}</span></div>
+    <div class="rv"><b><span data-count="2">2</span></b><span>{t("Proyectos actuales con capital propio", "Current projects funded with family capital")}</span></div>
     <div class="rv"><b>Pelli, Moneo</b><span>{t("Arquitectos con los que ha trabajado la familia", "Architects the family has worked with")}</span></div>
   </div>
-  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
+  <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "Explore our history")}</a></div>
 </div></section>
-<section class="band dark"><div class="wrap split">
-  <div class="rv"><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds to stay")}</h2></div>
-  <div class="rv"><p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Promovemos viviendas que crean valor duradero e invertimos en activos que gestionamos con socios profesionales, buscando preservar el capital y obtener rentabilidades sensatas a lo largo de todo el ciclo inmobiliario.", "Grupo SOMAR is our family's company. We develop homes that create lasting value and invest in assets we manage with professional partners, aiming to preserve capital and earn sound returns across the whole property cycle.")}</p>
+<section class="band dark home-family"><div class="wrap split">
+  <div class="rv"><h2 style="margin-top:16px">{t("Una familia que construye para quedarse", "A family that builds for generations")}</h2></div>
+  <div class="rv"><p class="lead">{t("En Grupo SOMAR promovemos viviendas pensadas para durar. Invertimos nuestro propio capital y gestionamos los inmuebles con socios profesionales. Buscamos preservar el patrimonio familiar y obtener una rentabilidad sensata a lo largo del ciclo inmobiliario.", "At Grupo SOMAR we build homes to last. We invest our own capital and manage our properties with specialist partners. Our aim is to protect the family’s capital and earn a reasonable return over the property cycle.")}</p>
   <div class="data" style="margin-top:28px"><div><b>{t("Promover", "Develop")}</b><span>{t("Vivienda nueva", "New homes")}</span></div><div><b>{t("Invertir", "Invest")}</b><span>{t("Patrimonio propio", "Own capital")}</span></div><div><b>{t("Gestionar", "Manage")}</b><span>{t("Con socios", "With partners")}</span></div></div>
   <div class="row" style="margin-top:28px"><a class="btn solid" href="nosotros/">{t("Conócenos", "About us")}</a></div></div>
 </div></section>
 {cta(P)}
 '''
-pages.append(page("index.html", "Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
+pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
+     "Grupo SOMAR Properties · Family property developer on the Costa del Sol"),
      "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
 
 # PROYECTOS
 body = f'''
-<section class="band" style="padding-top:150px"><div class="wrap">
-  <div class="head rv"><div><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Proyectos", "Projects")}</h1></div>
-  <p class="lead">{t("Promociones en venta, activos que gestionamos, lo que viene y la trayectoria de la familia.", "Developments for sale, assets we manage, what comes next and the family's track record.")}</p></div>
-  <div class="chips rv" id="chips" style="margin-bottom:28px">
+<section class="wrap catalogue">
+  <div class="head rv"><h1>{t("Proyectos", "Projects")}</h1>
+  <p class="lead">{t("Conoce las viviendas en venta, el edificio que gestionamos, la trayectoria de la familia y el próximo proyecto.", "Explore our homes for sale, the building we manage, our family history and plans for our next project.")}</p></div>
+  <div class="chips" id="chips" role="group" {localized_attr("aria-label", ("Filtrar proyectos", "Filter projects"))} inert>
     <button type="button" data-c="all" aria-pressed="true">{t("Todos", "All")}<em>4</em></button>
     <button type="button" data-c="venta" aria-pressed="false">{t("En venta", "For sale")}<em>1</em></button>
     <button type="button" data-c="gestion" aria-pressed="false">{t("En gestión", "Managed")}<em>1</em></button>
@@ -432,33 +461,40 @@ body = f'''
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
-    {card("campanario-golf-villas/", "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), cat="venta", wide=True, sizes="min(87vw, 1170px)")}
-    {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga old town · 14 apartments."), cat="gestion")}
-    {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Del estudio de arquitectura de 1965 a proyectos con César Pelli y Rafael Moneo.", "From the 1965 architecture studio to projects with César Pelli and Rafael Moneo."), cat="anterior", off=True)}
-    {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), cat="futuro", off=True, ghost=True)}
+    {card("campanario-golf-villas/", "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), t("Ver las villas", "View the villas"), cat="venta", wide=True, sizes="(max-width:760px) 90vw, min(90vw, 1188px)")}
+    {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Edificio Museo"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga’s old town · 14 apartments."), t("Ver el edificio", "Explore the building"), cat="gestion")}
+    {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Desde el primer estudio de arquitectura en 1965 hasta los proyectos con César Pelli y Rafael Moneo.", "From our first architecture practice in 1965 to projects with César Pelli and Rafael Moneo."), t("Ver trayectoria", "Explore our history"), cat="anterior", off=True)}
+    {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We consider land for development and buildings for refurbishment on the Costa del Sol."), t("Proponer un inmueble", "Tell us about your property"), cat="futuro", off=True, ghost=True)}
   </div>
-</div></section>
+</section>
 {cta("../")}
 '''
-pages.append(page("proyectos/index.html", "Proyectos · Grupo SOMAR Properties", "Proyectos de Grupo SOMAR: villas en venta en El Campanario Golf, edificio de apartamentos en Málaga y próximos proyectos.", body))
+pages.append(page("proyectos/index.html", ("Proyectos · Grupo SOMAR Properties",
+     "Projects · Grupo SOMAR Properties"), "Proyectos de Grupo SOMAR: villas en venta en El Campanario Golf, edificio de apartamentos en Málaga y próximos proyectos.", body))
 
 # CAMPANARIO GOLF VILLAS
 P = "../../"
+def area(value, with_unit=True):
+    """Misma precisión que el dato del plano, también en la tabla sin unidades."""
+    unit = " m²" if with_unit else ""
+    return t(value + unit, value.replace(",", ".") + unit)
+
+
 def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
-                f'{v["short"]}<span class="mini"><span>{v["plot"]} m² {t("parcela","plot")}</span><span>{v["tot"]} m² {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
-                sizes="(max-width:960px) 85vw, min(29vw, 360px)").replace('class="card rv"', 'class="card villa rv"')
+                f'{v["short"]}<span class="mini"><span>{area(v["plot"])} {t("parcela","plot")}</span><span>{area(v["tot"])} {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
+                t("Ver la villa", "View villa"), sizes="(max-width:960px) 90vw, min(29vw, 376px)").replace('class="card rv"', 'class="card villa rv"')
 exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
 
 inside = [("r4-006", ROOM_ALT[3]), ("r5-008", ROOM_ALT[4]), ("r8-006", ROOM_ALT[3]), ("r5-012", ROOM_ALT[6]), ("r4-010", ROOM_ALT[5]), ("r8-008", ROOM_ALT[4]), ("c4-000", ("Bodega acristalada", "Glass wine cellar"))]
 rail = "".join(f'<figure><div class="ph">{gallery_link(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
 SPECS = [
- ('<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M9 14h6"/>', t("Arquitectura contemporánea", "Contemporary architecture"), t("Piedra natural, grandes ventanales y volúmenes limpios que se abren al jardín.", "Natural stone, large windows and clean volumes opening to the garden.")),
- ('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', t("Placas solares", "Solar panels"), t("Integradas en la arquitectura para reducir el consumo.", "Integrated into the architecture to cut consumption.")),
- ('<path d="M4 12h16M4 7h10M4 17h13"/><circle cx="18" cy="7" r="2"/>', t("Aerotermia", "Aerothermal climate"), t("Climatización eficiente todo el año.", "Efficient heating and cooling all year.")),
+ ('<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M9 14h6"/>', t("Arquitectura contemporánea", "Contemporary architecture"), t("Piedra natural, grandes ventanales y volúmenes limpios que se abren al jardín.", "Natural stone and large windows open the living spaces to the garden.")),
+ ('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', t("Placas solares", "Solar panels"), t("Integradas en la arquitectura para reducir el consumo.", "Integrated solar panels help reduce energy use.")),
+ ('<path d="M4 12h16M4 7h10M4 17h13"/><circle cx="18" cy="7" r="2"/>', t("Aerotermia", "Air source heat pumps"), t("Climatización eficiente todo el año.", "Efficient heating and cooling throughout the year.")),
  ('<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 17h4"/>', t("Casa inteligente", "Smart home"), t("Control de clima, luz y seguridad desde el móvil.", "Control climate, lighting and security from your phone.")),
- ('<path d="M3 21h18M5 21V8h14v13"/><path d="M5 12h14M5 16h14"/>', t("Acabados de primera", "Premium finishes"), t("Porcelánico de gran formato 90×90, tarima en planta alta y baños en piedra.", "Large-format 90×90 porcelain, wood-look floors upstairs and stone bathrooms.")),
- ('<path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10Z"/>', t("Piscina privada", "Private pool"), t("Cada villa con su piscina y jardín frente al golf.", "Each villa with its own pool and garden facing the golf course.")),
+ ('<path d="M3 21h18M5 21V8h14v13"/><path d="M5 12h14M5 16h14"/>', t("Acabados de primera", "Premium finishes"), t("Porcelánico de gran formato 90×90, tarima en planta alta y baños en piedra.", "Large-format 90×90 porcelain tiles, plank flooring upstairs and stone finishes in the bathrooms.")),
+ ('<path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10Z"/>', t("Piscina privada", "Private pool"), t("Cada villa tiene su propia piscina y un jardín frente al golf.", "Each villa has its own pool and a garden overlooking the golf course.")),
 ]
 specs = "".join(f'<div class="rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">{i}</svg><h3>{h}</h3><p>{p}</p></div>' for i, h, p in SPECS)
 body = f'''
@@ -468,20 +504,20 @@ body = f'''
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
     <h1>Campanario Golf Villas</h1>
-    <p class="lead">{t("Ocho villas contemporáneas de cuatro dormitorios que se abren a las calles del campo de golf El Campanario, en la Nueva Milla de Oro. Quedan las tres últimas.", "Eight contemporary four-bedroom villas opening onto the fairways of El Campanario golf course, on the New Golden Mile. The last three remain.")}</p>
-    <div class="row on-img"><a class="btn solid" href="#masterplan">{t("Comparar las 3 villas", "Compare the 3 villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
+    <p class="lead">{t("Ocho villas de cuatro dormitorios frente a El Campanario Golf, en la Nueva Milla de Oro de Estepona. Quedan las villas 4, 5 y 8.", "Eight contemporary four-bedroom villas overlook El Campanario Golf on Estepona’s New Golden Mile. Villas 4, 5 and 8 are available.")}</p>
+    <div class="row on-img"><a class="btn solid" href="#masterplan">{t("Comparar villas", "Compare villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Consultar precio", "Ask about price")}</a></div>
     {stats([("3 / 8", t("Disponibles", "Available")), ("4", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
   </div>
 </section>
 <section class="band"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("Naturaleza y arquitectura, en equilibrio", "Nature and architecture, in balance")}</h2>
-  <p class="lead" style="margin-top:22px">{t("Exteriores rotundos e interiores cuidados al detalle. Cada villa tiene una distribución propia: salones diáfanos, cocinas de diseño equipadas, dormitorios en suite y mucho almacenaje. Las más grandes suman estancias que funcionan como despacho o dormitorio extra.", "Striking exteriors and carefully crafted interiors. Each villa has its own layout: open-plan living, fitted designer kitchens, en-suite bedrooms and plenty of storage. The larger ones add rooms that work as an office or extra bedroom.")}</p>
+  <p class="lead" style="margin-top:22px">{t("Cada villa tiene su propia distribución. Todas tienen salón diáfano, cocina de diseño equipada, dormitorios en suite y amplio espacio de almacenaje. En las villas más amplias, otra estancia puede ser despacho o dormitorio de invitados.", "Each villa has its own layout, with an open-plan living room facing the garden, a fitted designer kitchen, en suite bedrooms and ample storage. In the larger villas, an extra room can serve as a study or guest bedroom.")}</p>
   <div class="data" style="margin-top:28px">{journey_times()}</div></div>
   <div class="ph rv" style="aspect-ratio:4/5">{pic("r4-002", ("Villa con piscina y palmeras", "Villa with a pool and palm trees"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 {masterplan()}
 <section class="band" id="villas"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Las tres últimas villas", "The last three villas")}</h2></div><p class="lead">{t("Precio a consultar. Te enviamos el dossier completo con planos y calidades.", "Price on request. We will send the full dossier with plans and specifications.")}</p></div>
+  <div class="head rv"><div><h2>{t("Las tres últimas villas", "The last three villas")}</h2></div><p class="lead">{t("Precio a consultar. Pide el dossier completo con planos y memoria de calidades.", "Price on request. Ask us for the full brochure with floor plans and specifications.")}</p></div>
   <div class="villas">{"".join(villa_card(n, v, "") for n, v in VILLAS.items())}</div>
 </div></section>
 <section class="band dark" data-rail><div class="wrap">
@@ -489,19 +525,20 @@ body = f'''
   <div class="rail rv">{rail}</div>
 </div></section>
 <section class="band"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Hecha para durar y gastar poco", "Built to last, and to use little")}</h2></div><p class="lead">{t("Además, puedes añadir bodega a medida, gimnasio equipado, sauna, interiorismo llave en mano, seguridad y gestión de alquiler vacacional.", "You can also add a custom wine cellar, equipped gym, sauna, turnkey interior design, security and holiday-rental management.")}</p></div>
+  <div class="head rv"><div><h2>{t("Confort y eficiencia", "Comfort and efficiency")}</h2></div><p class="lead">{t("Puedes añadir una bodega a medida, gimnasio equipado, sauna, interiorismo llave en mano, seguridad y gestión del alquiler vacacional.", "Options include a bespoke wine cellar, a fully equipped gym, a sauna, turnkey interior design, security and holiday rental management.")}</p></div>
   <div class="specs">{specs}</div>
 </div></section>
 {cta(P, interes="Campanario")}
 '''
-pages.append(page(CAMP + "index.html", "Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
+pages.append(page(CAMP + "index.html", ("Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
+     "Campanario Golf Villas · Villas for sale in Estepona · Grupo SOMAR"),
      "Últimas 3 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
 
 # VILLA (una página por villa)
 ids = list(VILLAS)
 for n, v in VILLAS.items():
     P = "../../../"
-    data = "".join(f'<div><b>{v[k]} m²</b><span>{LBL[k]}</span></div>' for k in ("plot", "built", "ter", "cov", "park", "base", "pool", "tot"))
+    data = "".join(f'<div><b>{area(v[k])}</b><span>{LBL[k]}</span></div>' for k in ("plot", "built", "ter", "cov", "park", "base", "pool", "tot"))
     i = ids.index(n); prv, nxt = ids[i - 1], ids[(i + 1) % len(ids)]
     body = f'''
 <section class="hero short villa-hero">
@@ -513,9 +550,9 @@ for n, v in VILLAS.items():
     <div class="row on-img">
       <a class="btn solid" data-tour href="#recorrido">{t("Recorrer la villa", "Tour the villa")}</a>
       <a class="btn" href="#planos">{t("Ver planos", "Floor plans")}</a>
-      <a class="visit-link" {villa_whatsapp(n)}>{t("Pedir visita por WhatsApp", "Book a viewing on WhatsApp")}</a>
+      <a class="visit-link" {villa_whatsapp(n)}>{t("Pedir visita por WhatsApp", "Arrange a viewing via WhatsApp")}</a>
     </div>
-    {stats([(f'{v["plot"]} m²', t("Parcela","Plot")), (f'{v["tot"]} m²', t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
+    {stats([(area(v["plot"]), t("Parcela","Plot")), (area(v["tot"]), t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
 {tour(n)}
@@ -550,16 +587,16 @@ body = f'''
   <div class="bg">{pic("museo-fachada", ("Fachada blanca del edificio con balcones de forja en el centro de Málaga", "White façade with wrought-iron balconies in central Málaga"), eager=True, hero=True)}</div>
 
   <div class="in">
-    <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>{t("Edificio Museo","Museo building")}</span></nav>
-    <h1>{t("Edificio Museo","Museo building")}</h1>
-    <p class="lead">{t("Un edificio de nuestra propiedad en calle Marquesa de Moya, en el centro histórico de Málaga, a dos minutos del Museo Picasso.", "A building we own on Calle Marquesa de Moya, in Málaga's old town, two minutes from the Picasso Museum.")}</p>
+    <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>{t("Edificio Museo","Edificio Museo")}</span></nav>
+    <h1>{t("Edificio Museo","Edificio Museo")}</h1>
+    <p class="lead">{t("En la calle Marquesa de Moya, a dos minutos del Museo Picasso, la familia es propietaria de un edificio de 14 apartamentos en el centro histórico de Málaga.", "Our family owns this building of 14 apartments on Calle Marquesa de Moya in Málaga’s old town, two minutes from the Picasso Museum.")}</p>
     <div class="row on-img"><a class="btn solid" href="https://www.sohohoteles.com/destinos/apartamentos-soho-boutique-museo-1-llave/">{t("Reservar una estancia","Book a stay")}</a></div>
     {stats([("14", t("Apartamentos","Apartments")), ("2′", "Museo Picasso"), ("3′", "Alcazaba"), ("5′", t("Catedral","Cathedral"))])}
   </div>
 </section>
 <section class="band"><div class="wrap split">
-  <div class="rv"><h2 style="margin-top:16px">{t("Un edificio de la familia","A building owned by the family")}</h2>
-  <p class="lead" style="margin-top:22px">{t("Lo explota Soho Boutique Hotels como apartamentos turísticos, con gestión profesional y activa. Para nosotros es la pieza de inversión a largo plazo: un inmueble en el centro histórico de Málaga.", "It is operated by Soho Boutique Hotels as tourist apartments, with professional and active management. For us it is the long-term investment piece: a property in the historic centre of Málaga.")}</p>
+  <div class="rv"><h2 style="margin-top:16px">{t("Patrimonio familiar","A family property")}</h2>
+  <p class="lead" style="margin-top:22px">{t("El Edificio Museo forma parte del patrimonio de la familia a largo plazo. Soho Boutique Hotels gestiona sus 14 apartamentos turísticos en el centro histórico de Málaga.", "We hold Edificio Museo as a long-term investment for our family. Soho Boutique Hotels operates its 14 holiday apartments in Málaga’s old town.")}</p>
   <div class="data" style="margin-top:28px">{"".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b, _ in TYPES)}</div></div>
   <div class="ph rv" style="aspect-ratio:1">{pic("museo-entrada", ("Entrada del edificio con la placa de Soho Boutique", "Building entrance with the Soho Boutique sign"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
@@ -569,12 +606,13 @@ body = f'''
 </div></div></section>
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres formas de quedarse","Three ways to stay")}</h2></div></div>
-  <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
+  <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, Wi-Fi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
   <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gallery_link("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gallery_link("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gallery_link("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gallery_link("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
 </div></section>
 {cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Museo")}
 '''
-pages.append(page("proyectos/edificio-museo/index.html", "Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
+pages.append(page("proyectos/edificio-museo/index.html", ("Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
+     "Edificio Museo · 14 apartments in central Málaga · Grupo SOMAR"),
      "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada"))
 
 # NOSOTROS
@@ -632,7 +670,8 @@ body = f'''
   </div>
 </section>
 '''
-pages.append(page("nosotros/index.html", "Nosotros · Grupo SOMAR Properties", "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
+pages.append(page("nosotros/index.html", ("Nosotros · Grupo SOMAR Properties",
+     "About us · Grupo SOMAR Properties"), "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
 
 exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
 exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
@@ -703,7 +742,8 @@ body = f'''
   </form>
 </section>
 '''
-pages.append(page("contacto/index.html", "Contacto · Grupo SOMAR Properties", "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
+pages.append(page("contacto/index.html", ("Contacto · Grupo SOMAR Properties",
+     "Contact · Grupo SOMAR Properties"), "Contacta con Grupo SOMAR por WhatsApp, teléfono o email: visitas, dossier y precios de las villas de El Campanario Golf.", body))
 
 # SOMAR EN DATOS (página de hechos y preguntas frecuentes, legible para personas y para IA)
 def available_homes(lang):
@@ -734,7 +774,7 @@ FAQ_VILLAS = [
      available_homes("es"), available_homes("en")),
     ("¿Qué calidades tienen las villas?", "What are the villas' specifications?",
      "Arquitectura contemporánea con piedra natural y grandes ventanales, placas solares integradas, climatización por aerotermia, casa inteligente, porcelánico de gran formato 90×90 en planta baja y sótano, tarima en planta alta, baños en piedra y suite principal con vestidor y terraza.",
-     "Contemporary architecture with natural stone and large windows, integrated solar panels, aerothermal climate control, smart home, 90×90 large-format porcelain on the ground floor and basement, wood-look floors upstairs, stone bathrooms and a master suite with dressing room and terrace."),
+     "The villas have natural stone finishes, large windows, integrated solar panels, air source heat pumps and smart home controls. Finishes include large-format 90×90 porcelain tiles on the ground floor and in the basement, plank flooring upstairs and stone bathrooms. The main suite has a dressing room and a terrace."),
     ("¿Se pueden personalizar las villas?", "Can the villas be customised?",
      "Sí. Se pueden añadir bodega acristalada a medida, gimnasio equipado, sauna, interiorismo llave en mano, sistema de seguridad y gestión de la propiedad y del alquiler vacacional.",
      "Yes. Options include a custom glass wine cellar, equipped gym, sauna, turnkey interior design, a security system, and property and holiday-rental management."),
@@ -788,9 +828,14 @@ facts = [
     ("WhatsApp", f'<a href="https://wa.me/{WA}">{PHONE}</a>'),
 ]
 
+def answer(text):
+    """Evitar que m² o ha queden al principio del renglón sin su cifra."""
+    return re.sub(r"\b\d+(?:[.,]\d+)? (?:m²|ha)\b", r'<span class="nw">\g<0></span>', html.escape(text))
+
+
 def faq_section(anchor, title, entries, path, action):
     questions = "".join(
-        f'<details><summary>{t(qe, qn)}</summary><p class="lead">{t(ae, an)}</p></details>'
+        f'<details><summary>{t(qe, qn)}</summary><p class="lead">{t(answer(ae), answer(an))}</p></details>'
         for qe, qn, ae, an in entries
     )
     return (f'<section><h3 id="{anchor}" tabindex="-1">{title}</h3>{questions}'
@@ -823,7 +868,8 @@ body = f"""
   </div>
 </section>
 """
-pages.append(page("datos/index.html", "SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
+pages.append(page("datos/index.html", ("SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
+     "SOMAR at a glance · Frequently asked questions · Grupo SOMAR Properties"),
      "Datos clave y preguntas frecuentes sobre Grupo SOMAR Properties: Campanario Golf Villas en Estepona (villas 4, 5 y 8 disponibles) y el Edificio Museo en Málaga.", body))
 
 # llms.txt (resumen en Markdown para asistentes de IA; mismo contenido que la web)
@@ -845,9 +891,27 @@ with open("llms.txt", "w") as f:
         f.write(f"### {qe}\n{ae}\n\n")
 
 # 404
-body = f'''<section class="band" style="padding-top:170px;min-height:70vh"><div class="wrap"><h1 style="font-size:clamp(44px,6.4vw,96px);margin-top:16px">{t("Esta página no existe","This page does not exist")}</h1>
-<div class="row" style="margin-top:30px"><a class="btn solid" href="./">{t("Ir al inicio","Go home")}</a></div></div></section>'''
-page("404.html", "Página no encontrada · Grupo SOMAR", "Página no encontrada.", body)
+body = f'''
+<section class="wrap missing">
+  <div>
+    <h1>{t("Página no encontrada", "Page not found")}</h1>
+    <p class="lead">{t("Error 404. Comprueba la dirección o vuelve a explorar los proyectos de la familia.", "Error 404. Check the address or explore our family’s projects.")}</p>
+    <div class="row">
+      <a class="btn solid" href="./">{t("Volver al inicio", "Go to home page")}</a>
+      <a class="text-link" href="proyectos/">{t("Ver proyectos", "View projects")}</a>
+    </div>
+  </div>
+  <a class="threshold" href="{CAMP}">
+    <div class="portal">
+      <div class="ph">{pic("r8-002", ("El jardín y la piscina de la Villa 8", "Villa 8 garden and pool"), "(max-width:760px) 62vw, min(34vw, 450px)", eager=True, wait_for_base=True)}</div>
+      <img src="img/umbral.svg" loading="lazy" alt="" width="720" height="600">
+    </div>
+    <span class="text-link">Campanario Golf Villas</span>
+  </a>
+</section>
+'''
+page("404.html", ("Página no encontrada · Grupo SOMAR",
+     "Page not found · Grupo SOMAR"), "Página no encontrada.", body)
 
 # sitemap
 with open("sitemap.xml", "w") as f:

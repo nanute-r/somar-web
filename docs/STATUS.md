@@ -2,17 +2,44 @@
 
 ## Estado
 
-**Hito 7 de 8 completado.** Siguiente paso, hito 8. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 8 de 8 completado.** Las ocho ramas están listas para revisión. La primera se creó sobre `main` y las siguientes se encadenaron para que cada PR muestre solo su hito. No se ha modificado la rama de publicación.
 
-## Decisiones tomadas con el cliente
+## Recorrido de revisión
+
+[Ver la luz sobre la maqueta de la Villa 5](../img/revision/dia-en-campanario.webp). Esta secuencia de 4,56 segundos reúne 51 capturas del control de luz a 1440 px y solo se carga al abrir el enlace. En la web, la escena y las sombras se calculan en tiempo real.
+
+[De la parcela a la consulta en la Villa 5](../img/revision/consulta-villa-5.webp). Las dos filas muestran el plano, el salón, la planta baja y el formulario en español e inglés a 390 px.
+
+Las [viviendas, la portada y el contacto](../img/revision/capturas-proyectos.webp) y la [trayectoria, la inversión y las páginas de consulta](../img/revision/capturas-trayectoria.webp) se muestran a 390, 768 y 1440 px. Cada lámina coloca el español y el inglés uno al lado del otro. Las imágenes de esta sección recogen la versión final. Las de cada hito documentan ese punto del trabajo.
+
+| Dónde probarlo | Qué hacer |
+|:--|:--|
+| Inicio | Recorrer el día sobre la maqueta de la Villa 5 al desplazarse o mover el control de luz. El carrusel sigue en la fotografía de Campanario. |
+| Proyectos | Cambiar de filtro, abrir una tarjeta y volver. La fotografía acompaña el cambio de página cuando el navegador admite la transición. |
+| Campanario | Seleccionar una de las ocho parcelas. La lista y la tabla siguen la selección. Las fichas disponibles son las de las villas 4, 5 y 8. |
+| Ficha de villa | Recorrer las estancias, cambiar de planta y ampliar los planos. En móvil se puede consultar por WhatsApp desde la barra inferior. |
+| Trayectoria | Elegir un año y seguir leyendo hasta el archivo. En móvil la historia avanza en vertical. Las fotografías recuperan el color durante la lectura. |
+| Inicio e Inversión | Filtrar el mapa y elegir un proyecto, abrir su ficha y volver al mismo punto de la costa. |
+| Nosotros y Contacto | Comparar el dibujo con la infografía. Abrir la consulta de suelo y comprobar el motivo seleccionado. |
+
+El puntero, los botones, la entrada de palabras y los recuentos responden a la configuración de movimiento del equipo. Se pueden consultar las viviendas y sus planos sin WebGL. La web sigue siendo estática y utiliza JavaScript, CSS y WebGL propios, sin nuevas dependencias de publicación.
+
+### Orden de revisión
+
+[Auditoría #4](https://github.com/nanute-r/somar-web/pull/4) · [Base técnica #5](https://github.com/nanute-r/somar-web/pull/5) · [Transiciones #6](https://github.com/nanute-r/somar-web/pull/6) · [Portada 3D #7](https://github.com/nanute-r/somar-web/pull/7) · [Campanario y villas #8](https://github.com/nanute-r/somar-web/pull/8) · [Trayectoria y mapa #9](https://github.com/nanute-r/somar-web/pull/9) · [Páginas corporativas #10](https://github.com/nanute-r/somar-web/pull/10) · [Pulido y comprobaciones](https://github.com/nanute-r/somar-web/tree/mejora/hito-8)
+
+Para integrar las ramas, empezar por la PR #4 y conservar los commits mediante una fusión. Tras cada fusión, cambiar la base de la siguiente PR a `main`, revisar que solo muestre su hito y repetir el proceso. Mantener la rama de origen hasta que la siguiente PR apunte a `main`. Evitar `squash` y `rebase` para que GitHub reconozca el historial compartido.
+
+## Criterios y decisiones del proyecto
 
 Rige [AGENTS.md](../AGENTS.md). Se aplica el umbral más exigente de los dos documentos para las páginas públicas. Rendimiento ≥ 90, accesibilidad y buenas prácticas ≥ 95, SEO 100, LCP inferior a 2,5 s. La 404 debe conservar `noindex`.
 
 ## Preguntas para la familia
 
-- ¿Se ha confirmado el enlace de activación de FormSubmit en el buzón de info@? Solo el titular puede confirmar la recepción. Las pruebas del formulario usan respuestas simuladas para evitar consultas de prueba a la familia.
-- ¿Existe un modelo arquitectónico aprobado para publicación? Mientras tanto se usará una maqueta interpretativa de los planos y renders del repositorio, identificada como tal. Se mantienen los estados publicados sin deducir reservas.
-- ¿Qué referencia municipal queréis enlazar para la medida urbanística citada en Edificio Museo? Hasta disponer de la fuente, evitar conclusiones de rentabilidad o revalorización sin respaldo.
+- ¿Está activado FormSubmit y llegan las solicitudes a info@gruposomarproperties.com? Solo el titular puede confirmar la recepción. Las pruebas del formulario usan respuestas simuladas para evitar consultas de prueba a la familia.
+- ¿Existe un modelo arquitectónico aprobado para publicación? Mientras tanto se usa una maqueta interpretativa de los planos y renders del repositorio, identificada como tal. Se mantienen los estados publicados sin deducir reservas.
+- Si se desea recuperar la referencia urbanística de la antigua ficha de Edificio Museo, ¿qué documento municipal podemos citar? La ficha actual se centra en la ubicación, los apartamentos y la gestión de Soho Boutique Hotels. Se ha omitido la afirmación sobre una posible revalorización.
+- ¿Cómo distingue el dossier comercial «Construido» de «Total construido»? La Villa 5 encabeza la primera fila y la Villa 4 la segunda. Se han conservado las dos medidas y se ha evitado un superlativo ambiguo en la tarjeta y la ficha.
 
 ## Método
 
@@ -246,3 +273,132 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | inversion | 60 | 59,5 |
 | contacto | 59,4 | 60 |
 | datos | 60 | 60 |
+
+## Hito 8 · Revisión final
+
+### Detalles de lectura e interacción
+
+- La entrada del titular mantiene el orden de las palabras al pasar a cursiva. El puntero nativo se acompaña de un aro discreto sobre fotografías enlazadas. Solo los botones de escritorio que apuntan a una página se desplazan unos píxeles. No se altera la zona de pulsación en pantallas táctiles.
+- Los recuentos usan la cifra que ya figura en la página. La animación temporal queda fuera del nombre accesible. El año de fundación permanece fijo. Se probaron el movimiento reducido, los colores forzados y el cambio de preferencia con la página abierta. Se comprobó el atajo para saltar al contenido en 38 visitas con alto contraste, con foco visible en 114 controles de teclado.
+- El catálogo conserva sus filtros y el orden aprobado. «Próximo proyecto» se cierra con un dibujo original. En caso de enlace roto se puede volver a Inicio, abrir Proyectos o acceder a Campanario desde una perspectiva de la fachada. [Catálogo y 404](../img/revision/enlaces.webp).
+- Se revisaron los textos en español e inglés, los botones y las descripciones de imágenes. Se probaron 268 combinaciones de ancho e idioma en las cabeceras y 280 en el catálogo. Las 24 superficies originales mantienen el valor y la precisión, con coma decimal en español y punto en inglés. En la Villa 5 se identifica el sótano con luz natural y el garaje para dos coches. Así se distinguen los atributos de la vivienda de las dos superficies construidas.
+- El acceso flotante a WhatsApp se aparta si va a cubrir texto o controles y se puede alcanzar con el teclado. En 4.248 posiciones de 320 a 1440 px, el botón se apartó 280 veces. Sin JavaScript el enlace aparece antes del pie. La barra de las villas se mantiene fija en móvil.
+- El selector de idioma y el menú se generan a partir de `assets/navigation.js`, integrado en el HTML para que funcionen incluso si falla la descarga del resto de scripts. Con JavaScript desactivado se mantienen las fichas, los enlaces a los planos y el contacto directo. La página evita ofrecer un envío AJAX que en ese caso sería imposible.
+- El visor devuelve el foco al cerrar, en el mismo gesto. Antes, un evento diferido podía devolverlo a la foto después de pasar a los planos. Se verificaron 72 secuencias rápidas en Chrome, 72 en Firefox y 24 en WebKitGTK, entre las tres viviendas y ambos idiomas.
+- El plano interactivo reserva la máxima calidad para el final de la selección. Al mover el puntero entre viviendas se evitan dibujos de alta resolución que quedarían inmediatamente obsoletos.
+
+### Balance de los 28 hallazgos iniciales
+
+| Prioridad | Resultado de la revisión | Hitos |
+|:--|:--|:--|
+| 5 de confianza y funcionamiento | Envío por email condicionado a una confirmación explícita, dos vías de contacto en una fila, municipios separados, cronología revisada y cierre de Edificio Museo centrado en la gestión. | 2, 6 y 7 |
+| 15 de acceso y lectura | Menú y mapa por teclado, filtros coherentes, botón de contacto sin solapes, fotos de portada prioritarias, tabla de villas adaptable, parcelas enlazadas, planos ampliables y galería por gestos. Se corrigieron también la jerarquía de Datos, las opciones de Inversión y el idioma del formulario. | 2, 5, 6, 7 y 8 |
+| 8 de diseño | Portada y catálogo diferenciados, seis prestaciones en dos filas en escritorio, cronología con imágenes, archivo en color al leer, cabeceras propias para Nosotros e Inversión, Datos agrupados y 404 con rutas de salida. | 4, 5, 6, 7 y 8 |
+
+La página de Trayectoria en español a 390 px pasa de 11.255 a 13.174 px al incluir imágenes para los nueve hitos. Se optó por conservar el tamaño de lectura y dar acceso directo al archivo desde la cabecera. El usuario controla el desplazamiento y puede saltarse el recorrido.
+
+### Comprobaciones
+
+- Se comprobaron 312 capturas de las 19 rutas en español e inglés. En 390, 768 y 1440 px se revisaron 114 encuadres, 114 páginas completas y seis vistas al atardecer. La pasada a 1280 px añadió otras 78 capturas. Los espacios detrás de las secciones fijas en una captura de página completa corresponden al recorrido del sol y a la cronología. Se revisaron también en movimiento.
+- En las 16 rutas que abren con una imagen se ensayaron 32 visitas con caché vacía, una por idioma en Chrome a 390 px y densidad 2×. Con 1,6 Mb/s de bajada y 150 ms de latencia, cada imagen principal se solicitó una sola vez y coincidió con la precarga. La de mayor tamaño pesó 65,9 kB. En Inicio y Campanario se midió que el código 3D se solicitaba después de recibir la imagen correspondiente. Este ensayo comprueba el orden de las peticiones y se suma a Lighthouse.
+- Se hicieron 18 recorridos completos desde Inicio hasta Contacto, uno por villa disponible, ancho e idioma. En cada caso se verificaron el teléfono, el texto de la petición de dossier, los tres enlaces para visitar la vivienda y la selección de la villa en el formulario. No se enviaron mensajes ni se hicieron peticiones a servicios externos.
+- Las 301 comprobaciones de idioma incluyeron 12 viajes reales de vuelta desde la caché de navegación y bloqueo de almacenamiento local. Se comprobaron los títulos de las pestañas, los nombres accesibles, las opciones y los enlaces de consulta. La 404 se probó desde una ruta profunda con respuesta HTTP 404, tanto en la raíz del dominio como bajo `/somar-web/`.
+- El verificador comprueba los títulos, las descripciones, las URL canónicas, Open Graph, el mapa del sitio, robots y los recursos de las imágenes. Se verificaron 15 alteraciones en memoria. En las pruebas locales de Schema.org se contrastaron 177 objetos y 560 propiedades con el vocabulario, las jerarquías de tipos y los valores admitidos. No se enviaron páginas sin publicar a validadores externos.
+- Chrome 159, Firefox ESR 153.8 y WebKitGTK 2.52.6 en Linux. Se probaron los tres anchos en ambos idiomas, incluidos 38 encuadres adicionales a 390 × 844 en una ventana de WebKit sin barras. Consola sin errores en los recorridos. Axe no detectó infracciones en 114 vistas ni en 138 comprobaciones adicionales del visor, los planos, la lista, el mapa, la cronología y las páginas corporativas. Se comprobó la navegación en 114 vistas con los scripts externos bloqueados. Otras 114 pruebas cubrieron la lectura de las 19 páginas, con JavaScript desactivado y con los archivos externos bloqueados, en los tres anchos. Quedan por contrastar Safari en un dispositivo Apple y el rendimiento en teléfonos y portátiles físicos.
+- Se partió de una copia sin HTML ni imágenes derivadas y se ejecutó el generador dos veces. Los 19 HTML, `sitemap.xml` y `llms.txt` coinciden byte por byte con la entrega. De los 295 WebP regenerados, 76 imágenes heredadas de `main` presentan otra compresión con la misma resolución y encuadre. Se conservaron los archivos aprobados. Los tamaños indicados en el HTML y los recursos de todas las páginas se verificaron también en una copia limpia.
+- El sitio se mantiene en HTML estático. Las capturas son material de revisión y no se solicitan al visitar la web. Para reconstruir se ejecuta `python3 _build/build.py && python3 _build/check.py` desde la raíz con Python y Pillow. Para revisar la rama completa en local se sirve la misma carpeta con `python3 -m http.server 8765`.
+
+### Comparativas
+
+Las imágenes superiores corresponden al estado inicial. Las inferiores son las del cierre del hito 8. A la izquierda se ven los 1440 px y a la derecha los 390 px.
+
+[Inicio](../img/revision/antes-despues-inicio.webp) · [Campanario Golf Villas](../img/revision/antes-despues-campanario.webp) · [Villa 5](../img/revision/antes-despues-villa-5.webp) · [Edificio Museo](../img/revision/antes-despues-museo.webp)
+
+### Pruebas de movimiento
+
+Se midieron los fotogramas entregados por el hilo de renderizado en Chrome 159 con Mesa llvmpipe. Cada valor de las dos primeras filas es la mediana de seis recorridos de 2,5 s, tres en cada sentido. Entre paréntesis figura el intervalo observado. El mapa y el visor se midieron con el reloj de animación del navegador.
+
+| Prueba en fps | 390 px | 768 px | 1440 px |
+|:--|--:|--:|--:|
+| Luz sobre la Villa 5 | 59,4 (56,1–59,8) | 52,0 (47,6–59,0) | 56,2 (45,6–59,4) |
+| Selección de parcelas | 60,1 (59,3–60,8) | 59,5 (59,3–60,7) | 59,3 (57,8–60,7) |
+| Cámara del mapa | 58,3 | 59,3 | 58,5 |
+| Recorrido por ocho imágenes | 58,6 | 60,0 | 59,3 |
+
+Prueba adicional con densidad 3×. Intervalo de ida y vuelta en dos recorridos de 3,8 s. La resolución interna se limita durante el movimiento. Al detenerse se dibuja la imagen de detalle y se para el renderizado.
+
+| Prueba a 3× en fps | 390 px | 768 px | 1440 px |
+|:--|--:|--:|--:|
+| Luz | 59,6–60,0 | 49,6–56,4 | 56,0–58,2 |
+| Parcelas | 54,6–55,1 | 53,4–54,3 | 49,0–54,4 |
+
+El ordenador de pruebas utiliza renderizado por software en Linux. Las anchuras y densidades simulan ventanas y pantallas. Estas cifras no certifican la tasa en un portátil físico o un teléfono real.
+
+### Ventanas de portátil
+
+Otras 24 pruebas con seis recorridos de 2,5 s por escena y tamaño. Cada celda recoge la mediana y, entre paréntesis, los extremos. El navegador y el renderizador por software son los mismos que en la prueba anterior.
+
+| Prueba en fps | 1280 × 800 | 1366 × 768 |
+|:--|--:|--:|
+| Luz | 58,3 (55,9–60,3) | 58,0 (56,2–58,9) |
+| Parcelas | 60,2 (54,5–60,6) | 59,9 (58,5–60,5) |
+
+La luz quedó cerca del objetivo de 60 fps en las ventanas de portátil, con variaciones entre recorridos. En escritorio de 1440 px el primer recorrido llegó a 45,6 fps. A 390 px se superaron los 30 fps en todos los recorridos medidos. Queda por confirmar la cadencia en equipos con GPU física.
+
+### Lighthouse móvil y desplazamiento
+
+**76 mediciones de Lighthouse móvil** en las 19 páginas, tres pasadas por ruta en inglés y una en español. Las 18 páginas indexables obtuvieron 98–100 en rendimiento para la mediana en inglés y 98–100 en el pase en español. En sus 72 mediciones se registraron 100 en accesibilidad, 100 en buenas prácticas y 100 en SEO. La 404 conserva `noindex` y se muestra aparte en las tablas con 66 en SEO.
+
+El mayor LCP de partida fue de 3,38 s. La mayor mediana final en inglés fue de 2,255 s. En las 72 pruebas de páginas indexables, los máximos observados fueron 1,66 s para la primera pintura con contenido, 2,26 s para el LCP y 0,00041 para el CLS.
+
+En Campanario, las tres pasadas en inglés dieron 92 / 99 / 99 en rendimiento, con tiempos totales de bloqueo de 295 / 48 / 0 ms, respectivamente. La primera pasó el umbral de 90 de `AGENTS.md` y quedó por debajo del objetivo adicional de 95. La última columna de la comparativa muestra las tres puntuaciones de cada página.
+
+Antes y después de los ocho hitos con el navegador en inglés. La primera cifra corresponde a la auditoría inicial. La segunda es la mediana de tres pasadas móviles por página. Si la puntuación coincide se muestra una sola vez. La 404 conserva `noindex`.
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS final | Tres pasadas EN |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Inicio | 100 → 98 | 96 → 100 | 100 | 100 | 1,88 → 2,25 | 0,000 | 98 / 98 / 98 |
+| Proyectos | 100 → 99 | 100 | 100 | 100 | 1,74 → 2,03 | 0,000 | 99 / 99 / 99 |
+| Campanario Golf Villas | 99 | 100 | 100 | 100 | 2,03 → 2,18 | <0,001 | 92 / 99 / 99 |
+| Villa 4 | 94 → 99 | 100 | 100 | 100 | 3,15 → 2,18 | <0,001 | 99 / 98 / 99 |
+| Villa 5 | 96 → 99 | 100 | 100 | 100 | 2,70 → 2,03 | <0,001 | 99 / 99 / 99 |
+| Villa 8 | 96 → 99 | 100 | 100 | 100 | 2,86 → 2,04 | <0,001 | 99 / 99 / 99 |
+| Edificio Museo | 99 | 100 | 100 | 100 | 1,81 → 1,96 | <0,001 | 99 / 100 / 99 |
+| Nosotros | 100 | 100 | 100 | 100 | 1,89 → 1,81 | <0,001 | 99 / 100 / 100 |
+| Doña Julia | 91 → 99 | 100 | 100 | 100 | 3,38 → 2,11 | <0,001 | 99 / 99 / 99 |
+| Hoyo de Esparteros | 99 → 100 | 100 | 100 | 100 | 1,95 → 1,81 | <0,001 | 100 / 100 / 100 |
+| Edificio Evemarina | 100 | 100 | 100 | 100 | 1,88 → 1,88 | <0,001 | 100 / 100 / 100 |
+| Cartagena Golf | 95 → 99 | 100 | 100 | 100 | 3,00 → 2,03 | <0,001 | 99 / 99 / 99 |
+| Cortijo de Mazas | 99 | 100 | 100 | 100 | 2,25 → 2,03 | <0,001 | 99 / 99 / 99 |
+| Ciudad de la Salud | 100 | 100 | 100 | 100 | 1,36 → 1,51 | <0,001 | 100 / 99 / 100 |
+| Trayectoria | 100 → 99 | 100 | 100 | 100 | 1,36 → 2,10 | <0,001 | 99 / 99 / 95 |
+| Inversión | 99 | 97 → 100 | 100 | 100 | 1,95 → 2,03 | <0,001 | 99 / 99 / 99 |
+| Contacto | 100 | 100 | 100 | 100 | 1,36 → 1,51 | 0,000 | 100 / 100 / 100 |
+| Datos | 100 | 98 → 100 | 100 | 100 | 1,36 → 1,51 | 0,000 | 100 / 100 / 100 |
+| 404 · noindex | 100 → 99 | 100 | 100 | 63 → 66 | 1,36 → 1,80 | 0,007 | 99 / 99 / 99 |
+
+### Versión en español y fluidez de ambas versiones
+
+Comprobación adicional de Lighthouse con el navegador en español. Los fotogramas por segundo de las últimas cuatro columnas corresponden al desplazamiento de la página. El rendimiento del modelo 3D se mide por separado.
+
+| Página | Rend. ES | Acces. ES | Prácticas ES | SEO ES | LCP ES (s) | FPS ES 390 | FPS ES 1440 | FPS EN 390 | FPS EN 1440 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Inicio | 98 | 100 | 100 | 100 | 2,25 | 57,8 | 54,5 | 57,2 | 58,4 |
+| Proyectos | 99 | 100 | 100 | 100 | 2,03 | 58,9 | 55,6 | 53,9 | 60 |
+| Campanario Golf Villas | 99 | 100 | 100 | 100 | 2,18 | 58,9 | 60 | 60 | 60 |
+| Villa 4 | 99 | 100 | 100 | 100 | 2,18 | 57,8 | 60 | 60 | 58,3 |
+| Villa 5 | 99 | 100 | 100 | 100 | 2,03 | 58,9 | 59,5 | 60 | 60 |
+| Villa 8 | 99 | 100 | 100 | 100 | 2,04 | 58,4 | 57,8 | 59,5 | 60 |
+| Edificio Museo | 99 | 100 | 100 | 100 | 1,96 | 57,8 | 58,9 | 60 | 58,9 |
+| Nosotros | 99 | 100 | 100 | 100 | 1,81 | 60 | 60 | 60 | 60 |
+| Doña Julia | 99 | 100 | 100 | 100 | 2,11 | 58,4 | 58,9 | 60 | 60 |
+| Hoyo de Esparteros | 100 | 100 | 100 | 100 | 1,88 | 59,5 | 58,9 | 60 | 59,5 |
+| Edificio Evemarina | 100 | 100 | 100 | 100 | 1,89 | 59,5 | 57,2 | 60 | 60 |
+| Cartagena Golf | 99 | 100 | 100 | 100 | 2,10 | 60 | 60 | 60 | 60 |
+| Cortijo de Mazas | 99 | 100 | 100 | 100 | 2,03 | 60 | 56,1 | 60 | 60 |
+| Ciudad de la Salud | 100 | 100 | 100 | 100 | 1,51 | 60 | 60 | 60 | 60 |
+| Trayectoria | 99 | 100 | 100 | 100 | 2,11 | 60 | 51,2 | 60 | 50,6 |
+| Inversión | 99 | 100 | 100 | 100 | 2,10 | 60 | 59,5 | 59,5 | 58,9 |
+| Contacto | 100 | 100 | 100 | 100 | 1,51 | 60 | 58,4 | 60 | 60 |
+| Datos | 100 | 100 | 100 | 100 | 1,50 | 60 | 56,7 | 60 | 59,5 |
+| 404 · noindex | 99 | 100 | 100 | 66 | 1,80 | 57,8 | 60 | 60 | 58,9 |
