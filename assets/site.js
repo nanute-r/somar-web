@@ -350,7 +350,15 @@ if(counters.length){
 /* pestañas */
 $$('[data-tabs]').forEach(box=>{
  const tabs=$$('[role=tab]',box),panels=$$('[role=tabpanel]',box);
- const show=i=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});panels.forEach((p,j)=>p.hidden=i!==j)};
+ const show=i=>{
+  tabs.forEach((tab,j)=>{
+   tab.setAttribute('aria-selected',i===j);
+   tab.tabIndex=i===j?0:-1;
+  });
+  panels.forEach((panel,j)=>panel.hidden=i!==j);
+ };
+ show(0);
+ $('[role=tablist]',box).hidden=false;
  tabs.forEach((t,i)=>{
   t.addEventListener('click',()=>show(i));
   t.addEventListener('keydown',e=>{const n={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];

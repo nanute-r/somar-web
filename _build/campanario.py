@@ -114,3 +114,123 @@ def masterplan():
     <a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20el%20dossier%20de%20Campanario%20Golf%20Villas" data-href-en="https://wa.me/{WA}?text=Hello%2C%20please%20send%20me%20the%20Campanario%20Golf%20Villas%20brochure">{t("Pedir dossier por WhatsApp", "Request brochure on WhatsApp")}</a>
   </div>
 </div></section>'''
+
+
+# Una descripción por nivel. Se conserva la distribución publicada de cada vivienda.
+FLOORS = {
+    4: [
+        t("El recibidor da paso al salón comedor, con cocina abierta y lavadero. El porche comunica el salón con la piscina privada. En esta planta hay también un dormitorio de invitados o despacho y un baño.",
+          "The hall leads to the living and dining room, with an open kitchen and a laundry room. A covered porch connects the living area to the private pool. There is also a guest bedroom or study and a bathroom."),
+        t("La suite principal tiene vestidor, baño propio y acceso a una amplia terraza con vistas. Otros dos dormitorios comparten un baño.",
+          "The main bedroom has a dressing room, an en suite bathroom and a large terrace with views. Two more bedrooms share a bathroom."),
+        t("El sótano recibe luz natural y dispone de un baño completo y una sala técnica. Hay espacio para un gimnasio, una sala de cine o una zona de ocio.",
+          "The basement has natural light, a full bathroom and a plant room. It has space for a gym, a cinema or a games room."),
+    ],
+    5: [
+        t("Los ventanales del salón comedor se abren al porche y a la piscina. Junto a la cocina abierta y equipada hay un lavadero. La planta se completa con un dormitorio de invitados o despacho y un baño.",
+          "Wide windows open from the living and dining room onto the porch and pool. A laundry room adjoins the fitted, open kitchen. There is also a guest bedroom or study and a bathroom."),
+        t("La suite principal se abre a una amplia terraza y cuenta con vestidor y baño propio. Otros dos dormitorios comparten un baño.",
+          "The main bedroom opens onto a generous terrace and has a dressing room and en suite bathroom. Two more bedrooms share a bathroom."),
+        t("Junto al garaje para dos coches hay una sala polivalente con luz natural, un aseo, un trastero y una sala técnica. La sala admite distintos usos, como gimnasio, cine o zona de bienestar.",
+          "Alongside the two-car garage is a room with natural light that could be used as a gym, cinema or wellness space. There is also a guest WC, a store and a plant room."),
+    ],
+    8: [
+        t("El recibidor conduce al salón comedor, abierto al porche y a la piscina privada. En esta planta se sitúan la cocina equipada con lavadero, un dormitorio de invitados o despacho y un aseo.",
+          "The entrance hall leads to the living and dining room, which opens onto the porch and private pool. This floor also has a fitted kitchen with a laundry room, a guest bedroom or study and a WC."),
+        t("La suite principal tiene vestidor, baño propio y terraza privada. Otros dos dormitorios comparten un baño.",
+          "The main bedroom has a dressing room, an en suite bathroom and its own terrace. Two more bedrooms share a bathroom."),
+        t("Una sala con luz natural permite habilitar un estudio, un cine, una zona de bienestar o una suite de invitados. La planta cuenta con baño completo, trastero y sala técnica.",
+          "A room with natural light could become a study, a cinema, a wellness space or a guest suite. This floor also has a full bathroom, a store and a plant room."),
+    ],
+}
+
+INTRO = {
+    4: (t("Entre el porche y la piscina", "Between the porch and the pool"),
+        t("La Villa 4 tiene la parcela más amplia de las tres disponibles. Desde el porche se ve la piscina y, en la planta superior, la suite se abre a una terraza.",
+          "Villa 4 has the largest plot of the three available homes. The porch looks out over the pool and the main bedroom upstairs opens onto a terrace.")),
+    5: (t("Un salón abierto al jardín", "A living room open to the garden"),
+        t("La cocina, el comedor y el salón comparten un solo espacio. Los ventanales enmarcan el porche y la piscina.",
+          "The kitchen, dining area and living room share one open space. Wide windows frame the porch and pool.")),
+    8: (t("Luz de suelo a techo", "Floor-to-ceiling light"),
+        t("En la Villa 8, los ventanales unen el salón y el porche. Arriba, la suite principal tiene su propia terraza.",
+          "In Villa 8, full-height windows connect the living room to the porch. Upstairs, the main bedroom has its own terrace.")),
+}
+
+# Centro y ancho de la huella, con un pequeño margen, en fracciones del plano original.
+FOCUS = {
+    4: [(.57, .32, .27), (.57, .32, .27), (.56, .31, .27)],
+    5: [(.35, .52, .34), (.35, .52, .34), (.36, .56, .36)],
+    8: [(.36, .49, .32), (.36, .52, .32), (.36, .51, .32)],
+}
+
+NEARBY = [(9, "San Pedro"), (15, "Puerto Banús"), (17, "Estepona"),
+          (50, t("Aeropuerto de Málaga", "Málaga Airport"))]
+
+
+def journey_times():
+    return "".join(f'<div><b>{minutes} min</b><span>{place}</span></div>' for minutes, place in NEARBY)
+
+
+def room_label(n, k):
+    if n == 5 and k == "002":
+        return "Acceso al garaje", "Garage entrance"
+    if n == 5 and k == "004":
+        return "Fachada de acceso", "Entrance façade"
+    if n == 8 and k == "012":
+        return "Sala de ocio en el sótano", "Basement lounge"
+    return ROOM_ALT[ROOMS.index(k)]
+
+
+def tour(n):
+    title, intro = INTRO[n]
+    photos = []
+    for k in ("006", "008", "010", "012", "004", "002", "000", "014"):
+        alt = tuple(f"Villa {n} · {label}" for label in room_label(n, k))
+        photos.append(gallery_link(f"r{n}-{k}", alt, f"v{n}", "tour-lead" if k == "006" else ""))
+    return f'''
+<section class="band" id="recorrido"><div class="wrap">
+  <div class="tour-intro">
+    <h2>{title}</h2>
+    <div><p class="lead">{intro}</p>
+      <a data-tour href="{{P}}img/r{n}-006.jpg">{t("Ver las ocho imágenes", "View all eight images")}</a>
+    </div>
+  </div>
+  <div class="tour">{"".join(photos)}</div>
+</div></section>'''
+
+
+def drawings(n, areas):
+    tabs, panels = [], []
+    for i, (key, labels) in enumerate(PLANS):
+        title = t(*labels)
+        alt = (f"Villa {n} · plano de {labels[0].lower()}", f"Villa {n} · {labels[1].lower()} plan")
+        drawing = gallery_link(f"plan{n}-{key}", alt, f"p{n}", focus=FOCUS[n][i])
+        tabs.append(f'<button type="button" role="tab" id="nivel-{key}" aria-controls="plano-{key}">{title}</button>')
+        panels.append(f'''
+    <div class="floor" role="tabpanel" aria-labelledby="nivel-{key}" id="plano-{key}">
+      {drawing}
+      <div><h3>{title}</h3><p>{FLOORS[n][i]}</p></div>
+    </div>''')
+    return f'''
+<section class="band dark" id="planos"><div class="wrap" data-tabs>
+  <div class="levels">
+    <h2>{t("Planos y superficies", "Floor plans and areas")}</h2>
+    <div role="tablist" {localized_attr("aria-label", ("Plantas", "Floors"))} hidden>{"".join(tabs)}</div>
+  </div>
+{"".join(panels)}
+  <div class="data">{areas}</div>
+</div></section>'''
+
+
+def villa_whatsapp(n):
+    return (f'href="https://wa.me/{WA}?text=Hola%2C%20quiero%20visitar%20la%20Villa%20{n}%20de%20Campanario%20Golf%20Villas" '
+            f'data-href-en="https://wa.me/{WA}?text=Hello%2C%20I%20would%20like%20to%20view%20Villa%20{n}%20at%20Campanario%20Golf%20Villas"')
+
+
+def villa_contact(n):
+    label = (f"Villa {n} Precio a consultar WhatsApp {PHONE}", f"Villa {n} Price on request WhatsApp {PHONE}")
+    return f'''
+<a class="wa villa-contact" {villa_whatsapp(n)} {localized_attr("aria-label", label)}>
+  <strong>Villa {n}</strong> <span>{t("Precio a consultar", "Price on request")}</span>
+  <span>{WA_ICON}<span>WhatsApp</span></span>
+</a>'''

@@ -24,7 +24,8 @@
    crop.firstElementChild.hidden=!framed;
    crop.lastElementChild.hidden=framed;
    stage.classList.toggle('framed',!crop.hidden&&framed);
-   const width=plan ? Math.max(w*1.45,Math.min(1600,ratio*h*1.16)) : Math.min(w,h*ratio)*(canFrame?2.75:2);
+   const [cx,cy,span]=plan?plan.split(' ').map(Number):[.5,.5];
+   const width=plan ? Math.max(w*1.45,Math.min(1600,w/span)) : Math.min(w,h*ratio)*(canFrame?2.75:2);
    const height=width/ratio;
    stage.classList.toggle('zoomed',enlarge);
    stage.tabIndex=enlarge?0:-1;
@@ -33,14 +34,13 @@
    screen.style.width=enlarge?Math.round(width)+'px':'';
    screen.style.height=enlarge?Math.round(height)+'px':'';
    if(enlarge){
-    const [cx,cy]=plan?plan.split(' ').map(Number):[.5,.5];
     stage.scrollLeft=width*(x??cx)-w/2;
     stage.scrollTop=height*(y??cy)-h/2;
    }else stage.scrollLeft=stage.scrollTop=0;
   }
   function show(i){
    index=(i+group.length)%group.length;
-   const link=group[index],text=link.getAttribute('aria-label');
+   const link=group[index],text=link.querySelector('img').alt;
    count.textContent=`${index+1} / ${group.length}`;
    get('[role=status] .sr').textContent=count.textContent+' · ';
    get('#lb-title').textContent=text;
@@ -135,6 +135,12 @@
    screen.replaceChildren();
    film.replaceChildren();
    document.body.style.overflow=previousOverflow;
+   // Al recorrer otros niveles, dejar el plano consultado también en la ficha.
+   const floor=group[index].closest('.floor');
+   if(floor){
+    document.getElementById(floor.getAttribute('aria-labelledby')).click();
+    opener=group[index];
+   }
    opener.focus({preventScroll:true});
   });
   close.addEventListener('click',()=>lb.close());
