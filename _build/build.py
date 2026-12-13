@@ -401,9 +401,9 @@ body = f'''
   <p class="lead">{t("Lo que construimos hoy y lo que la familia ha levantado desde 1965, de Sotogrande a Málaga. Selecciona un proyecto en el mapa.", "What we build today and what the family has built since 1965, from Sotogrande to Málaga. Select a project on the map.")}</p></div>
   {costa_map(P)}
   <div class="kpis on-dark">
-    <div class="rv"><b data-count="1965" data-dec="0" data-pre="" data-suf="" data-nosep="1">1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
-    <div class="rv"><b>3</b><span>{t("Generaciones de arquitectos y promotores", "Generations of architects and developers")}</span></div>
-    <div class="rv"><b>2</b><span>{t("Activos hoy en cartera, con capital propio", "Assets in portfolio today, with our own capital")}</span></div>
+    <div class="rv"><b>1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
+    <div class="rv"><b><span data-count="3">3</span></b><span>{t("Generaciones de arquitectos y promotores", "Generations of architects and developers")}</span></div>
+    <div class="rv"><b><span data-count="2">2</span></b><span>{t("Activos hoy en cartera, con capital propio", "Assets in portfolio today, with our own capital")}</span></div>
     <div class="rv"><b>Pelli, Moneo</b><span>{t("Arquitectos con los que ha trabajado la familia", "Architects the family has worked with")}</span></div>
   </div>
   <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
