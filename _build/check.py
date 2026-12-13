@@ -130,12 +130,22 @@ order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "..
 if -1 in order or order != sorted(order):
     fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Trayectoria, Próximo proyecto (decisión 12)")
 
-for d, _, files in os.walk(os.path.join(ROOT, "proyectos", "campanario-golf-villas")):
+# Tanto los símbolos como los códigos de moneda pueden ir antes o después.
+# El signo de euro al final de una frase no es un límite de palabra.
+camp = os.path.join(ROOT, "proyectos", "campanario-golf-villas")
+for d, _, files in os.walk(camp):
     for f in files:
-        if f.endswith(".html"):
-            t = visible_text(open(os.path.join(d, f), encoding="utf-8").read())
-            if re.search(r"\d[\d.,]*\s?(€|EUR)\b|€\s?\d", t):
-                fail(f"{rel(os.path.join(d, f))}: aparece un precio (decisión 2)")
+        if not f.endswith(".html"):
+            continue
+        path = os.path.join(d, f)
+        raw = open(path, encoding="utf-8").read()
+        text = visible_text(raw)
+        if re.search(r"\d\s*(?:€|EUR\b)|(?:€|\bEUR)\s*\d", html.unescape(raw) + " " + text, re.I):
+            fail(f"{rel(path)}: aparece un precio (decisión 2)")
+        if re.search(r'"(?:price|lowPrice|highPrice)"\s*:\s*"?\d', raw):
+            fail(f"{rel(path)}: aparece un precio en datos estructurados (decisión 2)")
+        if not all(label in text.lower() for label in ("precio a consultar", "price on request")):
+            fail(f"{rel(path)}: falta el precio a consultar en ES o EN (decisión 2)")
 
 contact = open(os.path.join(ROOT, "contacto", "index.html"), encoding="utf-8").read()
 if 'class="cways"' not in contact:
