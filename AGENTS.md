@@ -33,7 +33,8 @@ Inversión (tono discreto)
 
 Diseño
 13. Identidad: titulares en Cormorant Garamond, texto en Jost. Fondo blanco #fafaf9, grafito #0e1317, acento champán #b08d57 / #d9bf90. Nada de turquesa, Geist ni fuentes monoespaciadas. Nada de fondo crema #F4F1EA ni acento terracota.
-14. Sin etiquetas pequeñas en mayúsculas encima de cada título, sin numeración «01 / 02» decorativa (solo en la cronología y en el proceso), sin coordenadas ni «HUD», sin flechas dentro de los botones, sin animación de aparición en cada sección. Las animaciones solo cuando las provoca el usuario, más un único momento orquestado (el mapa y las cifras).
+14. Sin etiquetas pequeñas en mayúsculas encima de cada título, sin numeración «01 / 02» decorativa (solo en la cronología y en el proceso), sin coordenadas ni «HUD», sin flechas dentro de los botones.
+14b. Se permiten y se buscan 3D, WebGL y animación de nivel estudio (ver `docs/PROMPT.md` → «Momentos firma»), pero cada movimiento tiene que contar algo (la luz, el lugar, la arquitectura, el tiempo). Prohibido el efecto genérico de «aparecer deslizando» en cada bloque. El texto siempre se lee sin esperar a ninguna animación.
 15. Portada: el carrusel de fotos pasa solo; **no hay botón de pausa/play**.
 16. No hay botón «llms.txt» en ninguna página (el archivo `llms.txt` se mantiene para buscadores e IA).
 
@@ -46,6 +47,7 @@ Contacto
 - Trabaja en una rama y abre una pull request; no hagas push directo a `main`.
 - Commits pequeños y explicados. Antes de cada commit: `python3 _build/build.py && python3 _build/check.py`.
 - Revisa cada página cambiada con capturas a 390, 768 y 1440 px, en español y en inglés.
-- No añadas frameworks ni pasos de compilación de JavaScript. Si añades una librería, que sea pequeña, local (sin CDN) y justificada en la PR.
+- Sin frameworks de aplicación (React, Vue…) ni pasos de compilación obligatorios. Se permiten librerías de gráficos y animación (por ejemplo three.js o GSAP) **copiadas al repositorio** en `assets/vendor/` (sin CDN), cargadas solo en las páginas que las usan y después de que se vea la primera imagen.
+- Presupuesto: el texto y la imagen principal aparecen en < 2,5 s en móvil 4G; el 3D se carga después, va a 60 fps en un portátil normal, limita la resolución en pantallas de alta densidad, se pausa fuera de pantalla y tiene versión estática para móviles modestos y para `prefers-reduced-motion`.
 - Rendimiento y accesibilidad: Lighthouse móvil ≥ 90 en rendimiento y ≥ 95 en accesibilidad, buenas prácticas y SEO. Consola sin errores. Respeta `prefers-reduced-motion`.
 - Si una decisión cerrada te parece mejorable, no la cambies: anótala en `docs/STATUS.md` como propuesta.
