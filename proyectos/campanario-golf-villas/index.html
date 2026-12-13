@@ -17,8 +17,19 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 2/3)" imagesrcset="../../img/r8-002-mobile.webp 620w" imagesizes="100vw"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../img/r8-002-800.webp 800w, ../../img/r8-002.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="../../assets/site.css?v=64d9f6b6">
-<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
+<link rel="stylesheet" href="../../assets/site.css?v=732aab1b">
+<script>
+{
+ const root=document.documentElement;
+ let lang=(navigator.language||'es').startsWith('es')?'es':'en';
+ try{
+  const saved=localStorage.getItem('somar-lang');
+  if(saved==='es'||saved==='en')lang=saved;
+ }catch{}
+ root.dataset.lang=root.lang=lang;
+ root.classList.add('js');
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
@@ -124,6 +135,65 @@
   <div class="film" role="group" aria-label="Estancias" data-aria-label-es="Estancias" data-aria-label-en="Rooms" hidden></div>
 </dialog>
 <script src="../../assets/gallery.js?v=3fdd34be" defer></script>
-<script src="../../assets/site.js?v=64d9f6b6" defer></script>
+<script>/* Navegación esencial. El generador la incluye al pie de cada página. */
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+const localizedAttributes=['alt','aria-label'].flatMap(attr=>
+ $$('[data-'+attr+'-en]').map(el=>({el,attr,es:el.getAttribute('data-'+attr+'-es'),en:el.getAttribute('data-'+attr+'-en')}))
+);
+
+/* idioma */
+const pageTitle={es:document.title,en:$('title').dataset.en};
+const localizedOptions=$$('option[data-topic-es]');
+const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
+// El HTML ya incluye todos los atributos en español.
+let appliedLanguage='es';
+const setLang=l=>{
+ if(l===appliedLanguage||!['es','en'].includes(l))return;
+ appliedLanguage=l;
+ root.dataset.lang=l;root.lang=l;
+ document.title=pageTitle[l]||pageTitle.es;
+ localizedOptions.forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
+ $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
+ localizedAttributes.forEach(({el,attr,es,en})=>el.setAttribute(attr,l==='en'?en:es));
+};
+setLang(root.dataset.lang);
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return;
+ try{setLang(localStorage.getItem('somar-lang'))}catch{}
+});
+$$('.lang button').forEach(b=>b.addEventListener('click',()=>{
+ try{localStorage.setItem('somar-lang',b.dataset.l)}catch(e){}
+ setLang(b.dataset.l);
+}));
+if($('base'))$('.skip').href=location.pathname+location.search+'#main';
+
+/* menú móvil */
+const nav=$('.nav'),menu=$('.menu');
+const smallNav=matchMedia('(max-width:920px)');
+function toggleMenu(open){
+ nav.classList.toggle('open',open);
+ menu.setAttribute('aria-expanded',open);
+ if(open)$('nav a',nav).focus();
+}
+menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&nav.classList.contains('open')){
+  e.preventDefault();
+  toggleMenu(false);
+  menu.focus();
+ }
+});
+document.addEventListener('focusin',e=>{
+ if(nav.classList.contains('open')&&!nav.contains(e.target))toggleMenu(false);
+});
+document.addEventListener('click',e=>{
+ if(nav.classList.contains('open')&&(!nav.contains(e.target)||e.target.closest('a')))toggleMenu(false);
+});
+smallNav.addEventListener('change',()=>toggleMenu(false));
+}</script>
+<script src="../../assets/site.js?v=732aab1b" defer></script>
 </body>
 </html>

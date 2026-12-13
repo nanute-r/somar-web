@@ -9,6 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 SITE = "https://www.gruposomarproperties.com"
 VER = hashlib.md5(open("assets/site.css","rb").read()+open("assets/site.js","rb").read()).hexdigest()[:8]
+# El menú y los idiomas siguen disponibles aunque no se descargue site.js.
+with open("assets/navigation.js", encoding="utf-8") as source:
+    NAVIGATION_JS = source.read().strip()
 WA = "34617443029"
 PHONE = "+34 617 44 30 29"
 MAIL = "info@gruposomarproperties.com"
@@ -287,7 +290,18 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e1317">
 {resources}
-<script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}}catch(e){{}}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
+<script>
+{{
+ const root=document.documentElement;
+ let lang=(navigator.language||'es').startsWith('es')?'es':'en';
+ try{{
+  const saved=localStorage.getItem('somar-lang');
+  if(saved==='es'||saved==='en')lang=saved;
+ }}catch{{}}
+ root.dataset.lang=root.lang=lang;
+ root.classList.add('js');
+}}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">{t("Saltar al contenido", "Skip to content")}</a>
@@ -312,6 +326,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
   </div>
 </footer>
 {gallery_dialog() if "data-gal=" in body else ""}
+<script>{NAVIGATION_JS}</script>
 {site_script}
 </body>
 </html>
