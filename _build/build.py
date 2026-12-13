@@ -26,7 +26,7 @@ def localized_attr(name, text):
     return f'{name}="{es}"{localized}'
 
 @lru_cache(maxsize=None)
-def ensure_webp(stem, portrait=False):
+def ensure_webp(stem):
     src = f"img/{stem}.jpg"
     with Image.open(src) as original:
         w, h = original.size
@@ -38,55 +38,75 @@ def ensure_webp(stem, portrait=False):
             if not os.path.exists(out):
                 image = original if width == w else original.resize((width, round(h * width / w)), Image.Resampling.LANCZOS)
                 image.save(out, quality=86, method=6)
-        out = f"img/{stem}-portrait.webp"
-        if portrait and not os.path.exists(out):
-            width = min(w, round(h * 0.8))
-            left = (w - width) // 2
-            original.crop((left, 0, left + width, h)).save(out, quality=86, method=6)
     return w, h
 
 @lru_cache(maxsize=None)
-def portrait_srcset(stem):
-    full = f"img/{stem}-portrait.webp"
-    with Image.open(full) as portrait:
-        w, h = portrait.size
-    if w <= 800:
-        return f'srcset="{{P}}{full}"'
+def resized(stem, width, kind, quality=80, aspect=None):
+    """Recortes derivados del JPEG original, sin ampliar ni recomprimir un WebP."""
+    out = f"img/{stem}-{kind}.webp"
+    if not os.path.exists(out):
+        with Image.open(f"img/{stem}.jpg") as src:
+            w, h = src.size
+            if aspect:
+                crop = min(w, round(h * aspect))
+                x = (w - crop) // 2
+                src = src.crop((x, 0, x + crop, h))
+            if src.width > width:
+                src = src.resize((width, round(width * src.height / src.width)), Image.Resampling.LANCZOS)
+            src.save(out, quality=quality, method=6)
+    with Image.open(out) as im:
+        return f"{{P}}{out} {im.width}w"
 
-    small = f"img/{stem}-portrait-736.webp"
-    if not os.path.exists(small):
-        with Image.open(f"img/{stem}.jpg") as original:
-            left = (original.width - w) // 2
-            cropped = original.crop((left, 0, left + w, h))
-            cropped.resize((736, round(h * 736 / w)), Image.Resampling.LANCZOS).save(small, quality=86, method=6)
-    return f'srcset="{{P}}{small} 736w, {{P}}{full} {w}w" sizes="100vw"'
+
+def image_sources(stem, sizes, hero, eager):
+    w, _ = ensure_webp(stem)
+    if hero:
+        yield "(max-aspect-ratio: 2/3)", resized(stem, 620, "mobile", 76, .62), "100vw"
+    if eager and not hero:
+        yield "(max-width: 580px)", resized(stem, 640, "lead", 76), sizes
+    choices = []
+    if w > 500 and not eager and not hero:
+        choices.append(resized(stem, 432, "small"))
+    if w > 800:
+        choices.append(f"{{P}}img/{stem}-800.webp 800w")
+    choices.append(f"{{P}}img/{stem}.webp {min(w, 1600)}w")
+    yield "", ", ".join(choices), sizes
+
+
+# Las etiquetas de precarga y <picture> salen de las mismas variantes.
+preloads = []
 
 def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
-    w, h = ensure_webp(stem, portrait=hero)
+    w, h = ensure_webp(stem)
     attrs = localized_attr("alt", alt)
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    if hero and not eager:
-        load = 'fetchpriority="low" decoding="async"'
-    full = min(w, 1600)
-    srcset = f"{{P}}img/{stem}.webp {full}w"
-    if w > 800:
-        srcset = f"{{P}}img/{stem}-800.webp 800w, {srcset}"
-    portrait_source = (f'<source type="image/webp" media="(max-aspect-ratio: 2/3)" {portrait_srcset(stem)}>'
-                       if hero else "")
-    return (f'<picture>{portrait_source}<source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
-            f'<img src="{{P}}img/{stem}.jpg" {attrs} width="{w}" height="{h}" {load}{" class=%s" % cls if cls else ""}></picture>')
+    sources = []
+    previous = ""
+    for media, srcset, slot in image_sources(stem, sizes, hero, eager):
+        query = f' media="{media}"' if media else ""
+        sources.append(f'<source type="image/webp"{query} srcset="{srcset}" sizes="{slot}">')
+        if eager:
+            condition = query if not previous else f' media="not all and {previous}"'
+            preloads.append(f'<link rel="preload" as="image" type="image/webp" fetchpriority="high"{condition} '
+                            f'imagesrcset="{srcset}" imagesizes="{slot}">')
+        previous = media
+    css = f' class="{cls}"' if cls else ""
+    return (f'<picture>{"".join(sources)}'
+            f'<img src="{{P}}img/{stem}.jpg" {attrs} width="{w}" height="{h}" {load}{css}></picture>')
 
 def gal_btn(stem, alt, gal, cls=""):
-    if gal == "camp":
+    if gal == "arch":
+        sizes = "(max-width:700px) 43vw, (max-width:1000px) 29vw, min(21vw, 280px)"
+    elif gal == "camp":
         sizes = "min(80vw, 620px)"
     elif stem.startswith("plan"):
-        sizes = "(max-width:640px) 90vw, 33vw"
+        sizes = "(max-width:640px) 90vw, (max-width:980px) 45vw, min(30vw, 400px)"
     elif "w4" in cls:
-        sizes = "90vw"
+        sizes = "min(90vw, 1188px)"
     elif "w2" in cls:
-        sizes = "(max-width:700px) 90vw, 45vw"
+        sizes = "(max-width:700px) 90vw, min(44vw, 590px)"
     else:
-        sizes = "(max-width:700px) 45vw, 23vw"
+        sizes = "(max-width:700px) 44vw, min(22vw, 290px)"
     return (f'<button type="button" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp" '
             f'{localized_attr("aria-label", alt)}>{pic(stem, "", sizes)}</button>')
 
@@ -198,6 +218,7 @@ def page(path, title, desc, body, og="r5-014"):
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b1012">
 <link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
+{"".join(preloads)}
 <link rel="stylesheet" href="{P}assets/site.css?v={VER}">
 <script>var l=(navigator.language||'es').startsWith('es')?'es':'en';try{{var saved=localStorage.getItem('somar-lang');if(saved==='es'||saved==='en')l=saved}}catch(e){{}}document.documentElement.dataset.lang=l;document.documentElement.lang=l</script>
 </head>
@@ -231,6 +252,7 @@ def page(path, title, desc, body, og="r5-014"):
 </body>
 </html>
 '''
+    preloads.clear()
     doc = doc.replace("{P}", P)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w") as f: f.write(doc)
@@ -264,8 +286,8 @@ CAMP = "proyectos/campanario-golf-villas/"
 def stats(items):
     return '<div class="stats">' + "".join(f"<div><b>{b}</b><span>{s}</span></div>" for b, s in items) + "</div>"
 
-def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 100vw, 50vw"):
-    ph = f'<div class="ph">{HOUSE}</div>' if ghost else f'<div class="ph">{pic(img, "", sizes)}</div>'
+def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False, sizes="(max-width:760px) 85vw, min(43vw, 560px)"):
+    ph = f'<div class="ph">{HOUSE}</div>' if ghost else f'<div class="ph">{pic(img, "", sizes, eager=wide)}</div>'
     heading = "h2" if cat else "h3"
     return (f'<a class="card rv{" wide" if wide else ""}{" ghost" if ghost else ""}" href="{href}"{f" data-cat={cat}" if cat else ""}>'
             f'<span class="tag{" off" if off else ""}"><i></i>{tag}</span>{ph}'
@@ -344,7 +366,7 @@ body = f'''
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
-    {card("campanario-golf-villas/", "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), cat="venta", wide=True, sizes="100vw")}
+    {card("campanario-golf-villas/", "r8-002", t("Quedan 3 de 8", "3 of 8 left"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), cat="venta", wide=True, sizes="min(87vw, 1170px)")}
     {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Museo building"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga old town · 14 apartments."), cat="gestion")}
     {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Del estudio de arquitectura de 1965 a proyectos con César Pelli y Rafael Moneo.", "From the 1965 architecture studio to projects with César Pelli and Rafael Moneo."), cat="anterior", off=True)}
     {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We are studying land and buildings to refurbish on the Costa del Sol."), cat="futuro", off=True, ghost=True)}
@@ -359,7 +381,7 @@ P = "../../"
 def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
                 f'{v["short"]}<span class="mini"><span>{v["plot"]} m² {t("parcela","plot")}</span><span>{v["tot"]} m² {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
-                sizes="(max-width:960px) 100vw, 33vw").replace('class="card rv"', 'class="card villa rv"')
+                sizes="(max-width:960px) 85vw, min(29vw, 360px)").replace('class="card rv"', 'class="card villa rv"')
 def pin(n, x, y):
     coords = f'style="left:{x}%;top:{y}%"'
     if n in VILLAS:
