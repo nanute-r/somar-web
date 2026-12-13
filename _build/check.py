@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Puerta de calidad de la web de Grupo SOMAR.
+
+Uso:  python3 _build/build.py && python3 _build/check.py
+Comprueba las «Decisiones cerradas» de AGENTS.md y que los enlaces internos existen.
+Termina con «OK» o con la lista de fallos (código de salida 1).
+"""
+import html, os, re, sys
+from urllib.parse import urlparse, unquote
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIP = {"fonts", "img", ".git", "_build", "docs", "node_modules"}
+fails = []
+
+def fail(msg):
+    fails.append(msg)
+
+pages = []
+for d, dirs, files in os.walk(ROOT):
+    dirs[:] = [x for x in dirs if x not in SKIP and not x.startswith(".")]
+    for f in files:
+        if f.endswith(".html"):
+            pages.append(os.path.join(d, f))
+if not pages:
+    print("No hay páginas generadas: ejecuta antes python3 _build/build.py"); sys.exit(1)
+
+def rel(p):
+    return os.path.relpath(p, ROOT)
+
+def visible_text(src):
+    src = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", src)
+    src = re.sub(r"(?s)<[^>]+>", " ", src)
+    return html.unescape(re.sub(r"\s+", " ", src))
+
+# Frases que no pueden aparecer en ningún sitio (texto visible, atributos, JSON-LD, llms.txt)
+BANNED = [
+    (r"\batta\b", "nombre ATTA (decisión 1)"),
+    (r"\bcrisis\b", "mención a la crisis (decisión 4)"),
+    (r"\bconcurso\b", "mención a concurso (decisión 4)"),
+    (r"\bconrad\b", "mención al Conrad (decisión 4)"),
+    (r"\bhyatt\b", "mención a Hyatt (decisión 4)"),
+    (r"abandonad", "mención a abandono (decisión 4)"),
+    (r"\+?10\.000\s*(viviendas|homes)", "cifra antigua de viviendas (decisión 5)"),
+    (r"164\s*M€|€164M", "cifra antigua de facturación (decisión 5)"),
+    (r"200\s*(empleados|employees)", "cifra antigua de empleados (decisión 5)"),
+    (r"Guerbos\b", "Guerbós sin tilde (decisión 7)"),
+    (r"planes urbanísticos en toda la Costa del Sol", "texto antiguo del hito 1965 (decisión 7)"),
+    (r"cada villa hay seis", "«cada villa» en vez de «cada hogar» (decisión 8)"),
+    (r"Invierte junto a la familia|Invest alongside the family", "llamada a inversores demasiado obvia (decisión 11)"),
+    (r"Solicitar presentación|Request a presentation", "llamada a inversores demasiado obvia (decisión 11)"),
+]
+
+for p in pages:
+    raw = open(p, encoding="utf-8").read()
+    text = visible_text(raw)
+    blob = text + " " + html.unescape(raw)
+    for pat, why in BANNED:
+        m = re.search(pat, blob, re.I if pat != r"Guerbos\b" else 0)
+        if m:
+            fail(f"{rel(p)}: {why} → «{m.group(0)}»")
+    if "slide-toggle" in raw:
+        fail(f"{rel(p)}: hay botón de pausa/play en el carrusel (decisión 15)")
+    if re.search(r'<a[^>]+href="[^"]*llms\.txt"[^>]*class="[^"]*btn|class="[^"]*btn[^"]*"[^>]+href="[^"]*llms\.txt"', raw):
+        fail(f"{rel(p)}: hay un botón a llms.txt (decisión 16)")
+    if re.search(r"Geist|monospace", raw):
+        fail(f"{rel(p)}: aparece Geist o una fuente monoespaciada (decisión 13)")
+    # Enlaces internos (fuera de los scripts)
+    for attr in re.findall(r'(?:href|src)="([^"#]+)', re.sub(r"(?is)<script\b.*?</script>", " ", raw)):
+        u = urlparse(attr)
+        if u.scheme in ("http", "https"):
+            if u.netloc.endswith("gruposomarproperties.com"):
+                attr = u.path
+            else:
+                continue
+        if u.scheme in ("mailto", "tel", "data", "javascript") or attr.startswith("//"):
+            continue
+        path = unquote(attr.split("?")[0])
+        target = os.path.join(ROOT, path.lstrip("/")) if path.startswith("/") else os.path.normpath(os.path.join(os.path.dirname(p), path))
+        if os.path.isdir(target):
+            target = os.path.join(target, "index.html")
+        if not os.path.exists(target):
+            fail(f"{rel(p)}: enlace roto → {attr}")
+
+for extra in ["llms.txt", "sitemap.xml", "robots.txt"]:
+    fp = os.path.join(ROOT, extra)
+    if not os.path.exists(fp):
+        fail(f"falta {extra}")
+        continue
+    s = open(fp, encoding="utf-8").read()
+    for pat, why in BANNED:
+        if re.search(pat, s, re.I if pat != r"Guerbos\b" else 0):
+            fail(f"{extra}: {why}")
+
+# Decisiones de estructura
+if os.path.exists(os.path.join(ROOT, "trayectoria", "park-hyatt-casares")):
+    fail("existe trayectoria/park-hyatt-casares (decisión 4)")
+
+home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+if 'class="invest' in home:
+    fail("index.html: tarjeta de inversión en la portada (decisión 11)")
+if not re.search(r'href="inversores/"[^>]*>\s*(<span lang="es">)?Inversión', home):
+    fail("index.html: el menú debe decir «Inversión» (decisión 11)")
+foot = home[home.find("<footer"):]
+if "Marbella" not in foot or re.search(r"Estepona\s*[·,]\s*Málaga", foot):
+    fail("index.html: la sede del pie debe ser Marbella (decisión 3)")
+for p in pages:
+    if re.search(r'"addressLocality":\s*"Estepona"', open(p, encoding="utf-8").read()):
+        fail(f"{rel(p)}: la dirección de la empresa debe ser Marbella (decisión 3)")
+
+proj = open(os.path.join(ROOT, "proyectos", "index.html"), encoding="utf-8").read()
+def card_pos(h):
+    m = re.search(r'<a class="card[^"]*" href="' + re.escape(h) + '"', proj)
+    return m.start() if m else -1
+order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "../trayectoria/", "../nosotros/#oportunidades")]
+if -1 in order or order != sorted(order):
+    fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Trayectoria, Próximo proyecto (decisión 12)")
+
+for d, _, files in os.walk(os.path.join(ROOT, "proyectos", "campanario-golf-villas")):
+    for f in files:
+        if f.endswith(".html"):
+            t = visible_text(open(os.path.join(d, f), encoding="utf-8").read())
+            if re.search(r"\d[\d.,]*\s?(€|EUR)\b|€\s?\d", t):
+                fail(f"{rel(os.path.join(d, f))}: aparece un precio (decisión 2)")
+
+contact = open(os.path.join(ROOT, "contacto", "index.html"), encoding="utf-8").read()
+if 'class="cways"' not in contact:
+    fail("contacto: falta la lista .cways (decisión 17)")
+mail_btn, wa_btn = contact.find('data-via="mail"'), contact.find('data-via="wa"')
+if mail_btn == -1 or wa_btn == -1 or mail_btn > wa_btn:
+    fail("contacto: «Enviar por email» debe ir antes (izquierda) que WhatsApp (decisión 18)")
+
+js = open(os.path.join(ROOT, "assets", "site.js"), encoding="utf-8").read()
+if "formsubmit.co/ajax/" not in js:
+    fail("site.js: el formulario debe enviar por FormSubmit AJAX (decisión 18)")
+if re.search(r"location\.href\s*=\s*['\"]mailto:", js):
+    fail("site.js: el formulario no debe abrir mailto (decisión 18)")
+
+css = open(os.path.join(ROOT, "assets", "site.css"), encoding="utf-8").read()
+for bad, why in [("#46e0d4", "turquesa antiguo"), ("#00a99d", "turquesa antiguo"), ("Geist", "fuente Geist")]:
+    if bad.lower() in css.lower():
+        fail(f"site.css: {why} (decisión 13)")
+
+if fails:
+    print(f"FALLOS ({len(fails)}):")
+    for f in fails:
+        print(" -", f)
+    sys.exit(1)
+print(f"OK · {len(pages)} páginas revisadas")
