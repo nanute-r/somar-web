@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hito 2 de 8 completado.** Siguiente paso, hito 3. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
+**Hito 3 de 8 completado.** Siguiente paso, hito 4. Cada PR parte de la anterior para que se pueda revisar un único hito a la vez. La primera parte de `main`. Integrar en orden, conservando los commits comunes.
 
 ## Decisiones tomadas con el cliente
 
@@ -111,3 +111,24 @@ Puerta de calidad superada. Se revisaron 19 rutas × 3 anchuras × 2 idiomas, co
 | campanario | 58,9 | 57,2 |
 | villa-5 | 59,5 | 60 |
 | trayectoria | 57,8 | 57,2 |
+
+## Hito 3 · Movimiento y continuidad
+
+- Se unifican ritmo, curvas, pulsación y foco. Solo el titular principal entra palabra a palabra. El texto y sus espacios están presentes desde el HTML y se puede leer el primer fotograma. Ningún bloque depende de entrar en pantalla.
+- La fotografía de la tarjeta acompaña la navegación a la ficha y el retorno. Campanario usa el mismo render en ambos extremos. Se aplaza el cambio de recorte hasta el final de la ampliación para evitar dos contornos. La navegación y el contacto permanecen estables.
+- Se eligió View Transitions nativo para mantener los enlaces, el historial y el desplazamiento del navegador. Sin soporte se navega de forma convencional. Con movimiento reducido se omiten el despiece del titular, las animaciones y la transición de página.
+- Verificación con 114 combinaciones de página, anchura e idioma. Doce recorridos de ida y vuelta en Chrome, seis cambios de ficha en WebKitGTK y navegación en Firefox. Revisión del fotograma intermedio y de la limpieza de estilos. WebKitGTK comprueba el motor, queda pendiente probar Safari en hardware Apple.
+
+| Página | Rend. | Acces. | Prácticas | SEO | LCP (s) | CLS |
+|:--|--:|--:|--:|--:|--:|--:|
+| inicio | 100 | 100 | 100 | 100 | 1,65 | 0,000 |
+| campanario | 98 | 100 | 100 | 100 | 2,26 | 0,033 |
+| villa-5 | 99 | 100 | 100 | 100 | 1,88 | 0,000 |
+| trayectoria | 99 | 100 | 100 | 100 | 1,43 | 0,012 |
+
+| Desplazamiento | 390 px | 1440 px |
+|:--|--:|--:|
+| inicio | 59,4 | 55,6 |
+| campanario | 59,5 | 58,3 |
+| villa-5 | 60 | 57,2 |
+| trayectoria | 58,4 | 60 |
