@@ -5,7 +5,7 @@ Uso:  python3 _build/build.py && python3 _build/check.py
 Comprueba las «Decisiones cerradas» de AGENTS.md y que los enlaces internos existen.
 Termina con «OK» o con la lista de fallos (código de salida 1).
 """
-import html, os, re, sys
+import html, json, os, re, sys
 from urllib.parse import urlparse, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +34,7 @@ def visible_text(src):
 
 # Frases que no pueden aparecer en ningún sitio (texto visible, atributos, JSON-LD, llms.txt)
 BANNED = [
+    (r"\b200[89]\b", "fecha excluida (decisión 4)"),
     (r"\batta\b", "nombre ATTA (decisión 1)"),
     (r"\bcrisis\b", "mención a la crisis (decisión 4)"),
     (r"\bconcurso\b", "mención a concurso (decisión 4)"),
@@ -103,9 +104,23 @@ if not re.search(r'href="inversores/"[^>]*>\s*(<span lang="es">)?Inversión', ho
 foot = home[home.find("<footer"):]
 if "Marbella" not in foot or re.search(r"Estepona\s*[·,]\s*Málaga", foot):
     fail("index.html: la sede del pie debe ser Marbella (decisión 3)")
+# Distinguir la sede de la organización de la dirección del inmueble.
 for p in pages:
-    if re.search(r'"addressLocality":\s*"Estepona"', open(p, encoding="utf-8").read()):
-        fail(f"{rel(p)}: la dirección de la empresa debe ser Marbella (decisión 3)")
+    if rel(p) == "404.html":
+        continue
+    raw = open(p, encoding="utf-8").read()
+    try:
+        data = re.search(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
+        graph = json.loads(data[1])["@graph"] if data else []
+        company = next(n for n in graph if n.get("@type") == "Organization")
+        if company["address"]["addressLocality"] != "Marbella":
+            fail(f"{rel(p)}: la sede debe ser Marbella (decisión 3)")
+        if re.search(r"/villa-\d+/", rel(p)):
+            villa = next(n["mainEntity"] for n in graph if n.get("@type") == "WebPage")
+            if villa["@type"] != "SingleFamilyResidence" or villa["address"]["addressLocality"] != "Estepona":
+                fail(f"{rel(p)}: la villa debe estar en Estepona (decisiones 1 y 3)")
+    except (ValueError, StopIteration, KeyError, TypeError):
+        fail(f"{rel(p)}: datos estructurados incompletos o no válidos")
 
 proj = open(os.path.join(ROOT, "proyectos", "index.html"), encoding="utf-8").read()
 def card_pos(h):

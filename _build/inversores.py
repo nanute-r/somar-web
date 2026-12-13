@@ -32,29 +32,29 @@ STEPS = [
  (t("Salida o renta", "Exit or income"), t("Venta de las unidades o gestión del activo, con informe final a los socios.", "Sale of the units or management of the asset, with a final report to partners.")),
 ]
 WAYS = [
- (t("Coinversión por proyecto", "Project co-investment"), t("Entra en una operación concreta junto a la familia.", "Join a specific deal alongside the family.")),
+ (t("Coinversión por proyecto", "Project co-investment"), t("En proyectos concretos, la familia comparte la inversión con otros socios.", "On selected projects the family invests alongside other partners.")),
  (t("Aportación de suelo o edificio", "Contribute land or a building"), t("Si tienes un activo, lo desarrollamos contigo.", "If you own an asset, we develop it with you.")),
- (t("Socio estratégico", "Strategic partner"), t("Family offices, operadores y fondos con los que crecer a medio plazo.", "Family offices, operators and funds to grow with over time.")),
+ (t("Socio estratégico", "Strategic partner"), t("Colaboración con family offices, operadores y fondos.", "Collaboration with family offices, operators and funds.")),
 ]
 
 tabs = "".join(f'<button type="button" role="tab" id="st-{i}" aria-controls="sp-{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{n}</button>' for i, (n, *_r) in enumerate(STRATS))
 panels = "".join(
  f'<div role="tabpanel" id="sp-{i}" aria-labelledby="st-{i}"{" hidden" if i else ""} class="spanel"><div><h3>{n}</h3><p class="lead">{d}</p>'
- f'<ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul><a class="btn" href="{href}"><span>{t("Ejemplo", "Example")}: {ex}</span> {ARROW}</a></div>'
+ f'<ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul><a class="btn" href="{href}"><span>{t("Ejemplo", "Example")}: {ex}</span></a></div>'
  f'<div class="ph">{pic(img, "", "(max-width:860px) 100vw, 45vw")}</div></div>'
  for i, (n, d, pts, ex, href, img) in enumerate(STRATS))
 why = "".join(f'<div class="rv"><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(WHY))
-steps = "".join(f'<li class="rv"><span class="mono">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(STEPS))
+steps = "".join(f'<li class="rv"><span class="detail">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(STEPS))
 ways = "".join(f'<a class="way rv" href="{P}contacto/?interes=Inversion"><h3>{a}</h3><p>{b}</p><span class="go">{ARROW}</span></a>' for a, b in WAYS)
 
 body = f'''
 <section class="hero short">
   <div class="bg">{pic("r4-014", ("Villa al atardecer con el salón iluminado", "Villa at dusk with the living room lit"), eager=True, hero=True)}</div>
-  <div class="hud"><span><span class="dot"></span>{t("Inversión", "Investment")}</span><span>Costa del Sol · 36.5° N</span></div>
+
   <div class="in"><nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Inversión","Investment")}</span></nav>
   <h1>{t("Inversión con visión de largo plazo", "Investing with a long-term view")}</h1>
   <p class="lead">{t("Invertimos nuestro propio patrimonio en vivienda y activos singulares de la Costa del Sol y, en proyectos concretos, lo hacemos junto a otras familias y socios.", "We invest our own capital in homes and distinctive assets on the Costa del Sol and, on specific projects, we do so alongside other families and partners.")}</p>
-  <div class="row on-img"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablar con la familia", "Talk to the family")} {ARROW}</a><a class="btn" href="{P}trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
+  <div class="row on-img"><a class="btn solid" href="{P}contacto/?interes=Inversion">{t("Hablar con la familia", "Talk to the family")}</a><a class="btn" href="{P}trayectoria/">{t("Ver trayectoria", "See track record")}</a></div>
   </div>
 </section>
 
@@ -70,9 +70,9 @@ body = f'''
   <p class="note rv">{t("Fuentes: Aena, balance 2025 del Aeropuerto de Málaga-Costa del Sol; Colegio de Registradores, datos 2025 publicados por idealista; Savills, Obra Nueva Costa del Sol 2025/26; Knight Frank, The Wealth Report 2026 (índice PIRI 100).", "Sources: Aena, 2025 results for Málaga-Costa del Sol Airport; Spanish Land Registry, 2025 data published by idealista; Savills, Costa del Sol New Build 2025/26; Knight Frank, The Wealth Report 2026 (PIRI 100 index).")}</p>
 </div></section>
 
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Conocemos cada kilómetro de esta costa", "We know every kilometre of this coast")}</h2></div>
-  <p class="lead">{t("Pasa el ratón por los puntos: lo que construimos hoy y lo que la familia ha desarrollado en las últimas décadas.", "Hover over the points: what we build today and what the family has developed over the last decades.")}</p></div>
+  <p class="lead">{t("Selecciona un proyecto para descubrir lo que construimos hoy y lo que la familia ha desarrollado en las últimas décadas.", "Explore current projects and the family’s work over the past decades.")}</p></div>
   {costa_map(P)}
 </div></section>
 

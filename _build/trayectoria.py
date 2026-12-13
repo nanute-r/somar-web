@@ -36,7 +36,7 @@ FEAT = [
   t("650 ha frente al mar con campo de 18 hoyos de Antonio García Garrido, abierto en 2005, y promociones propias como Viñas del Golf, Marina y El Patio de Doña Julia.",
     "650 ha by the sea with an 18-hole course by Antonio García Garrido, open since 2005, and in-house developments such as Viñas del Golf, Marina and El Patio de Doña Julia."),
   ("Resort Doña Julia, Casares", "Doña Julia resort, Casares")),
- ("h-moneo", t("2008 · Hotel y oficinas", "2008 · Hotel and offices"), "Hoyo de Esparteros", t("Centro de Málaga", "Central Málaga"),
+ ("h-moneo", t("Hotel y oficinas", "Hotel and offices"), "Hoyo de Esparteros", t("Centro de Málaga", "Central Málaga"),
   t("Hotel de 4 a 5 estrellas, oficinas y 220 plazas de aparcamiento, con anteproyecto de Rafael Moneo (Premio Pritzker) y convenio con el Ayuntamiento.",
     "A 4–5 star hotel, offices and 220 parking spaces, with a preliminary design by Rafael Moneo (Pritzker Prize) and an agreement with the city council."),
   ("Infografía del hotel de Hoyo de Esparteros", "Rendering of the Hoyo de Esparteros hotel")),
@@ -48,7 +48,7 @@ FEAT = [
   t("Plan de ordenación urbanística de un desarrollo de golf en el Caribe colombiano y su Town Center, de Ramos y Ramos Arquitectos.",
     "Master plan for a golf development on Colombia's Caribbean coast and its Town Center, by Ramos y Ramos Arquitectos."),
   ("Plan de Cartagena Golf sobre la foto aérea", "Cartagena Golf master plan over the aerial photo")),
- ("h-mazas", t("2008 · Viviendas", "2008 · Homes"), "Cortijo de Mazas", t("Málaga", "Málaga"),
+ ("h-mazas", t("Viviendas", "Homes"), "Cortijo de Mazas", t("Málaga", "Málaga"),
   t("Viviendas pareadas con jardín, solárium y bodega en la zona alta de Málaga, promovidas por Macesa.",
     "Semi-detached homes with gardens, solariums and cellars in the hills of Málaga, developed by Macesa."),
   ("Viviendas de Cortijo de Mazas con jardín", "Cortijo de Mazas homes with garden")),
@@ -67,7 +67,7 @@ ARCH = [
  ("Residencial Tafira", "Las Palmas", "2006", t("87 lofts y dúplex", "87 lofts and duplexes"), "a-tafira"),
  ("Edificio Neo", "Las Palmas", "2006", t("45 viviendas en la ciudad", "45 homes in the city"), "a-neo"),
  ("Las Palmeras Golf", "Las Palmas", "2005", t("Campo de golf urbano y centro de ocio", "Urban golf course and leisure centre"), "a-palmeras"),
- (t("Ciudad de la Salud", "Health City"), "Casares", "2008", t("Proyecto sanitario, docente y hotelero sobre 700 ha", "Healthcare, education and hotel project on 700 ha"), None),
+ (t("Ciudad de la Salud", "Health City"), "Casares", "", t("Proyecto sanitario, docente y hotelero sobre 700 ha", "Healthcare, education and hotel project on 700 ha"), None),
  ("Cenes de la Vega", "Granada", "2006", t("Proyecto de 65 viviendas", "65-home project"), None),
  ("Edificio San Juan Bosco", "Málaga", "", t("Viviendas y trasteros", "Homes and storage"), None),
  (t("Edificio Bahía", "Bahía building"), t("Caleta de Vélez, Málaga", "Caleta de Vélez, Málaga"), "", t("6 viviendas y local comercial frente al puerto", "6 homes and a shop facing the harbour"), None),
@@ -95,8 +95,8 @@ agrid_html = "".join(f'<figure class="acard">{gal_btn(im, (n if "<span" not in n
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
 body = f'''
-<section class="hhero dark grid-lines"><div class="wrap">
-  <div class="hud" style="position:static;margin-bottom:56px"><span><span class="dot"></span>{t("Archivo familiar", "Family archive")}</span><span>1965 — 2026</span></div>
+<section class="hhero dark"><div class="wrap">
+
   <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Trayectoria","Track record")}</span></nav>
   <h1>{t("Sesenta años construyendo el sur", "Sixty years building the south")}</h1>
   <p class="lead" style="margin-top:24px">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada hogar hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every home there are six decades of craft.")}</p>
@@ -109,7 +109,7 @@ body = f'''
   <p class="lead">{t("Hoy, Grupo SOMAR recoge esa experiencia con otra escala y otro ritmo, pocos proyectos, muy cuidados y con patrimonio propio.", "Today Grupo SOMAR builds on that experience at a different scale and pace, few projects, carefully made, with our own capital.")}</p></div>
 </div></section>
 
-<section class="band dark grid-lines"><div class="wrap">
+<section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres generaciones", "Three generations")}</h2></div></div>
   <ol class="tl">{tl_html}</ol>
 </div></section>
@@ -138,7 +138,7 @@ body = f'''
 <section class="band"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("La siguiente generación", "The next generation")}</h2>
   <p class="lead" style="margin-top:22px">{t("La misma forma de construir, aplicada hoy a dos proyectos: villas frente al golf en Estepona y un edificio histórico junto al Museo Picasso de Málaga.", "The same way of building, applied today to two projects: golf-front villas in Estepona and a historic building next to Málaga's Picasso Museum.")}</p>
-  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas {ARROW}</a><a class="btn" href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a></div></div>
+  <div class="row" style="margin-top:26px"><a class="btn solid" href="{P}proyectos/campanario-golf-villas/">Campanario Golf Villas</a><a class="btn" href="{P}proyectos/edificio-museo/">{t("Edificio Museo", "Museo building")}</a></div></div>
   <div class="ph rv" style="aspect-ratio:4/3">{pic("r5-014", ("Villa de Campanario Golf al atardecer", "Campanario Golf villa at dusk"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
 '''
