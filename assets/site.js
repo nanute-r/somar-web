@@ -46,6 +46,53 @@ document.addEventListener('click',e=>{
 smallNav.addEventListener('change',()=>toggleMenu(false));
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 
+/* Cada titular conserva su texto, espacios y nodos de idioma. */
+const title=$('main h1');
+if(title&&!reducedMotion.matches){
+ const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
+ const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  let order=0;
+  const parts=node.textContent.split(/(\s+)/).map(word=>{
+   if(!word.trim())return word;
+   const span=document.createElement('span');
+   span.className='word';
+   span.textContent=word;
+   span.style.setProperty('--order',Math.min(order++,9));
+   return span;
+  });
+  node.replaceWith(...parts);
+ }
+}
+
+/* Navegación nativa, también al volver desde una ficha. */
+function sharePhoto(event,other){
+ const transition=event.viewTransition;
+ if(!transition)return;
+ if(reducedMotion.matches){transition.skipTransition();return}
+ if(!other)return;
+ const url=new URL(other,location.href);
+ if(url.origin!==location.origin||url.pathname===location.pathname)return;
+ const card=$$('a.card:not(.ghost), a.hcard').find(a=>a.pathname===url.pathname&&!a.hidden);
+ const header=$('.hero .bg:not(.slides), .hph');
+ const photo=card?$('.ph',card):header;
+ if(!photo||(!card&&!location.pathname.startsWith(url.pathname)))return;
+ const box=photo.getBoundingClientRect();
+ if(box.bottom<=0||box.top>=innerHeight)return;
+ const name='project-'+(card?url.pathname:location.pathname).split('/').filter(Boolean).at(-1);
+ photo.style.viewTransitionName=name;
+ const copy=photo===header&&photo.closest('.hero')?.querySelector('.in');
+ if(copy)copy.style.viewTransitionName='cover-copy';
+ const clear=()=>{
+  photo.style.removeProperty('view-transition-name');
+  if(copy)copy.style.removeProperty('view-transition-name');
+ };
+ transition.finished.then(clear,clear);
+}
+window.addEventListener('pageswap',event=>sharePhoto(event,event.activation?.entry?.url));
+window.addEventListener('pagereveal',event=>sharePhoto(event,window.navigation?.activation?.from?.url||document.referrer));
+
 /* portada: imágenes que se suceden */
 const slideContainer=$('.hero .slides');
 if(slideContainer){

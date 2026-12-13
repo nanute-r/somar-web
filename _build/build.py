@@ -407,7 +407,7 @@ SPECS = [
 specs = "".join(f'<div class="rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">{i}</svg><h3>{h}</h3><p>{p}</p></div>' for i, h, p in SPECS)
 body = f'''
 <section class="hero">
-  <div class="bg">{pic("r5-014", ("Villa de Campanario Golf al atardecer", "Campanario Golf villa at dusk"), eager=True, hero=True)}</div>
+  <div class="bg">{pic("r8-002", ("Jardín y piscina de Campanario Golf Villas", "Garden and pool at Campanario Golf Villas"), eager=True, hero=True)}</div>
 
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
