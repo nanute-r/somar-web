@@ -289,7 +289,6 @@ ROOM_ALT = [("Fachada con piscina", "Facade with pool"), ("Jardín y piscina", "
             ("Salón-comedor y cocina", "Living, dining and kitchen"), ("Dormitorio principal", "Master bedroom"), ("Baño en piedra natural", "Natural stone bathroom"),
             ("Sótano: ocio y gimnasio", "Basement: lounge and gym"), ("Villa al atardecer", "Villa at dusk")]
 PLANS = [("14", ("Planta baja", "Ground floor")), ("15", ("Planta primera", "First floor")), ("16", ("Sótano", "Basement"))]
-PINS = [(1, 29.5, 7.9), (2, 22.1, 26.4), (3, 18.3, 35), (4, 16.7, 45.5), (5, 12.8, 55.7), (6, 31.7, 67), (7, 41.4, 70.9), (8, 61.9, 74.5)]
 LBL = dict(plot=t("Parcela", "Plot"), built=t("Construido", "Built"), ter=t("Terrazas", "Terraces"), cov=t("Terraza cubierta", "Covered terrace"),
            park=t("Aparcamiento", "Parking"), tot=t("Total construido", "Total built"), base=t("Sótano", "Basement"), pool=t("Piscina", "Pool"))
 CAMP = "proyectos/campanario-golf-villas/"
@@ -413,17 +412,8 @@ def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
                 f'{v["short"]}<span class="mini"><span>{v["plot"]} m² {t("parcela","plot")}</span><span>{v["tot"]} m² {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
                 sizes="(max-width:960px) 85vw, min(29vw, 360px)").replace('class="card rv"', 'class="card villa rv"')
-def pin(n, x, y):
-    coords = f'style="left:{x}%;top:{y}%"'
-    if n in VILLAS:
-        label = localized_attr("aria-label", (f"Villa {n}, disponible", f"Villa {n}, available"))
-        return f'<a class="pin av" href="villa-{n}/" {coords} {label}>{n}<span class="tip" aria-hidden="true">Villa {n} · {t("Disponible","Available")}</span></a>'
-    label = localized_attr("aria-label", (f"Villa {n}, vendida", f"Villa {n}, sold"))
-    return f'<span class="pin" {coords} role="img" tabindex="0" {label}>{n}<span class="tip" aria-hidden="true">Villa {n} · {t("Vendida","Sold")}</span></span>'
+exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
 
-pins = "".join(pin(*p) for p in PINS)
-rows = "".join(f'<tr><th scope="row">{LBL[k]}</th>' + "".join(f"<td>{VILLAS[n][k]} m²</td>" for n in VILLAS) + "</tr>" for k in ("plot", "built", "tot", "ter", "base", "pool"))
-rows += f'<tr><th scope="row">{t("Dormitorios / baños","Bedrooms / baths")}</th>' + "".join(f'<td>4 / {VILLAS[n]["bathn"]}</td>' for n in VILLAS) + "</tr>"
 inside = [("r4-006", ROOM_ALT[3]), ("r5-008", ROOM_ALT[4]), ("r8-006", ROOM_ALT[3]), ("r5-012", ROOM_ALT[6]), ("r4-010", ROOM_ALT[5]), ("r8-008", ROOM_ALT[4]), ("c4-000", ("Bodega acristalada", "Glass wine cellar"))]
 rail = "".join(f'<figure><div class="ph">{gal_btn(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
 SPECS = [
@@ -443,7 +433,7 @@ body = f'''
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
     <h1>Campanario Golf Villas</h1>
     <p class="lead">{t("Ocho villas contemporáneas de cuatro dormitorios que se abren a las calles del campo de golf El Campanario, en la Nueva Milla de Oro. Quedan las tres últimas.", "Eight contemporary four-bedroom villas opening onto the fairways of El Campanario golf course, on the New Golden Mile. The last three remain.")}</p>
-    <div class="row on-img"><a class="btn solid" href="#villas">{t("Ver las 3 villas", "See the 3 villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
+    <div class="row on-img"><a class="btn solid" href="#masterplan">{t("Comparar las 3 villas", "Compare the 3 villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
     {stats([("3 / 8", t("Disponibles", "Available")), ("4", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
   </div>
 </section>
@@ -453,18 +443,13 @@ body = f'''
   <div class="data" style="margin-top:28px"><div><b>9′</b><span>San Pedro</span></div><div><b>15′</b><span>Puerto Banús</span></div><div><b>17′</b><span>Estepona</span></div><div><b>50′</b><span>{t("Aeropuerto","Airport")}</span></div></div></div>
   <div class="ph rv" style="aspect-ratio:4/5">{pic("r4-002", ("Villa con piscina y palmeras", "Villa with a pool and palm trees"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
-<section class="band dark compact" id="masterplan"><div class="wrap split">
-  <div class="plan rv">{pic("masterplan", ("Plano de situación de las 8 villas junto al campo de golf", "Site plan of the eight villas beside the golf course"), "(max-width:860px) 90vw, 50vw")}{pins}</div>
-  <div class="rv"><h2 style="margin-top:16px">{t("Ocho parcelas frente al golf", "Eight plots facing the golf course")}</h2>
-  <p class="lead" style="margin-top:18px">{t("Las villas 4, 5 y 8 siguen disponibles. Pulsa una para ver fotos, planos y superficies.", "Villas 4, 5 and 8 are still available. Tap one to see photos, plans and areas.")}</p>
-  <div class="scroll" role="region" {localized_attr("aria-label", ("Comparativa de villas", "Villa comparison"))} style="margin-top:24px"><table class="tbl"><thead><tr><td></td>{"".join(f'<th scope="col"><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)}</tr></thead><tbody>{rows}</tbody></table></div></div>
-</div></section>
+{masterplan()}
 <section class="band" id="villas"><div class="wrap">
   <div class="head rv"><div><h2>{t("Las tres últimas villas", "The last three villas")}</h2></div><p class="lead">{t("Precio a consultar. Te enviamos el dossier completo con planos y calidades.", "Price on request. We will send the full dossier with plans and specifications.")}</p></div>
   <div class="villas">{"".join(villa_card(n, v, "") for n, v in VILLAS.items())}</div>
 </div></section>
 <section class="band dark" data-rail><div class="wrap">
-  <div class="head rv" style="align-items:end"><div><h2>{t("Por dentro", "Inside")}</h2></div><div class="arrows" style="justify-self:end"><button type="button" data-dir="-1" {localized_attr("aria-label", ("Anterior", "Previous"))}>‹</button><button type="button" data-dir="1" {localized_attr("aria-label", ("Siguiente", "Next"))}>›</button></div></div>
+  <div class="head rv" style="align-items:end"><div><h2>{t("Por dentro", "Inside")}</h2></div><div class="rail-nav"><button type="button" data-dir="-1">{t("Anterior", "Previous")}</button><button type="button" data-dir="1">{t("Siguiente","Next")}</button></div></div>
   <div class="rail rv">{rail}</div>
 </div></section>
 <section class="band"><div class="wrap">

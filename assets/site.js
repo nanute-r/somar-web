@@ -50,7 +50,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
    respaldo permanente. No se importa el modelo si no se puede mostrar. */
 function enhanceModel(shell,entry){
  const canvas=$('canvas',shell),poster=$('img',shell);
- if(!('WebGL2RenderingContext' in window)||!('IntersectionObserver' in window)||!('ResizeObserver' in window)||
+ if(typeof WebGL2RenderingContext==='undefined'||!('IntersectionObserver' in window)||!('ResizeObserver' in window)||
     navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<2)return;
  let inView=false,pending=false,lost=false,failed=false,scene;
  const enabled=()=>!lost&&!failed&&!reducedMotion.matches;
@@ -178,7 +178,81 @@ if(slideContainer){
  sync();
 }
 
-/* carriles con flechas */
+/* Las zonas SVG, los enlaces HTML y la comparativa tienen una sola selección.
+   El modelo 3D es opcional. La lista y las fichas siguen siendo enlaces. */
+const survey=$('.survey');
+if(survey){
+ const drawing=$('.site-drawing',survey),info=$('.selected-info',survey);
+ const pins=$$('[data-lot]',survey);
+ const parts=$$('[data-lot],[data-area],[data-column],[data-listing]',survey);
+ const number=el=>el?.dataset.lot||el?.dataset.area||el?.dataset.column||el?.dataset.listing;
+ const pinFor=n=>pins.find(pin=>pin.dataset.lot===n);
+ let active='',touch=false,lastTap='';
+ function select(n){
+  if(active===n)return;
+  active=n;
+  drawing.dataset.selected=n;
+  parts.forEach(el=>el.classList.toggle('selected',number(el)===n));
+  const link=pinFor(n);
+  $('.legend',survey).hidden=!!link;
+  info.hidden=!link;
+  if(link){
+   const available=link.classList.contains('av');
+   $('strong span',info).textContent=n;
+   $$('[data-sold]',info).forEach(el=>el.hidden=available);
+   $$('[data-available]',info).forEach(el=>el.hidden=!available);
+   $('.lot-link',info).href=available?link.href:'#villas';
+  }
+  drawing.dispatchEvent(new Event('lotchange'));
+ }
+ function item(e){
+  return e.target.closest('[data-lot],[data-area],[data-column],[data-listing]');
+ }
+ survey.addEventListener('pointerover',e=>{
+  const el=item(e);
+  if(el&&e.pointerType==='mouse')select(number(el));
+ });
+ survey.addEventListener('focusin',e=>{
+  const el=item(e);
+  if(el)select(number(el));
+ });
+ survey.addEventListener('pointerdown',e=>{
+  touch=e.pointerType!=='mouse';
+  if(!item(e)&&!e.target.closest('.plot-key')){lastTap='';select('')}
+ });
+ survey.addEventListener('click',e=>{
+  const el=item(e);
+  if(!el)return;
+  const n=number(el),link=pinFor(n);
+  select(n);
+  if(el.matches('[data-column],[data-listing]'))return;
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const preview=touch&&e.detail!==0&&lastTap!==n;
+  lastTap=n;
+  if(preview||!link.classList.contains('av')){e.preventDefault();return}
+  if(el!==link)link.click();
+ });
+ survey.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   if(e.target.closest('.lot-link'))pinFor(active)?.focus({preventScroll:true});
+   select('');lastTap='';return;
+  }
+  const i=pins.indexOf(e.target);
+  if(i<0)return;
+  const next={ArrowUp:i-1,ArrowLeft:i-1,ArrowDown:i+1,ArrowRight:i+1,Home:0,End:pins.length-1}[e.key];
+  if(next!==undefined){
+   e.preventDefault();
+   pins[(next+pins.length)%pins.length].focus();
+  }
+ });
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>survey.classList.toggle('in-view',entry.isIntersecting)).observe(survey);
+ }
+ enhanceModel(drawing,'./scene/plots.js');
+}
+
+
+/* Carril de interiores */
 $$('[data-rail]').forEach(w=>{
  const rail=$('.rail',w),items=$$('figure',rail);
  $$('[data-dir]',w).forEach(b=>b.addEventListener('click',()=>{
