@@ -50,7 +50,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
    respaldo permanente. No se importa el modelo si no se puede mostrar. */
 function enhanceModel(shell,entry){
  const canvas=$('canvas',shell),poster=$('img',shell);
- if(!('WebGL2RenderingContext' in window)||!('IntersectionObserver' in window)||!('ResizeObserver' in window)||
+ if(typeof WebGL2RenderingContext==='undefined'||!('IntersectionObserver' in window)||!('ResizeObserver' in window)||
     navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<2)return;
  let inView=false,pending=false,lost=false,failed=false,scene;
  const enabled=()=>!lost&&!failed&&!reducedMotion.matches;
@@ -178,7 +178,81 @@ if(slideContainer){
  sync();
 }
 
-/* carriles con flechas */
+/* Las zonas SVG, los enlaces HTML y la comparativa tienen una sola selección.
+   El modelo 3D es opcional. La lista y las fichas siguen siendo enlaces. */
+const survey=$('.survey');
+if(survey){
+ const drawing=$('.site-drawing',survey),info=$('.selected-info',survey);
+ const pins=$$('[data-lot]',survey);
+ const parts=$$('[data-lot],[data-area],[data-column],[data-listing]',survey);
+ const number=el=>el?.dataset.lot||el?.dataset.area||el?.dataset.column||el?.dataset.listing;
+ const pinFor=n=>pins.find(pin=>pin.dataset.lot===n);
+ let active='',touch=false,lastTap='';
+ function select(n){
+  if(active===n)return;
+  active=n;
+  drawing.dataset.selected=n;
+  parts.forEach(el=>el.classList.toggle('selected',number(el)===n));
+  const link=pinFor(n);
+  $('.legend',survey).hidden=!!link;
+  info.hidden=!link;
+  if(link){
+   const available=link.classList.contains('av');
+   $('strong span',info).textContent=n;
+   $$('[data-sold]',info).forEach(el=>el.hidden=available);
+   $$('[data-available]',info).forEach(el=>el.hidden=!available);
+   $('.lot-link',info).href=available?link.href:'#villas';
+  }
+  drawing.dispatchEvent(new Event('lotchange'));
+ }
+ function item(e){
+  return e.target.closest('[data-lot],[data-area],[data-column],[data-listing]');
+ }
+ survey.addEventListener('pointerover',e=>{
+  const el=item(e);
+  if(el&&e.pointerType==='mouse')select(number(el));
+ });
+ survey.addEventListener('focusin',e=>{
+  const el=item(e);
+  if(el)select(number(el));
+ });
+ survey.addEventListener('pointerdown',e=>{
+  touch=e.pointerType!=='mouse';
+  if(!item(e)&&!e.target.closest('.plot-key')){lastTap='';select('')}
+ });
+ survey.addEventListener('click',e=>{
+  const el=item(e);
+  if(!el)return;
+  const n=number(el),link=pinFor(n);
+  select(n);
+  if(el.matches('[data-column],[data-listing]'))return;
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const preview=touch&&e.detail!==0&&lastTap!==n;
+  lastTap=n;
+  if(preview||!link.classList.contains('av')){e.preventDefault();return}
+  if(el!==link)link.click();
+ });
+ survey.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   if(e.target.closest('.lot-link'))pinFor(active)?.focus({preventScroll:true});
+   select('');lastTap='';return;
+  }
+  const i=pins.indexOf(e.target);
+  if(i<0)return;
+  const next={ArrowUp:i-1,ArrowLeft:i-1,ArrowDown:i+1,ArrowRight:i+1,Home:0,End:pins.length-1}[e.key];
+  if(next!==undefined){
+   e.preventDefault();
+   pins[(next+pins.length)%pins.length].focus();
+  }
+ });
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>survey.classList.toggle('in-view',entry.isIntersecting)).observe(survey);
+ }
+ enhanceModel(drawing,'./scene/plots.js');
+}
+
+
+/* Carril de interiores */
 $$('[data-rail]').forEach(w=>{
  const rail=$('.rail',w),items=$$('figure',rail);
  $$('[data-dir]',w).forEach(b=>b.addEventListener('click',()=>{
@@ -209,53 +283,6 @@ if(chips){
  }));
  window.addEventListener('hashchange',fromHash);
  fromHash();
-}
-
-/* visor de fotos */
-const lb=$('#lb'),galleryButtons=$$('[data-gal]');
-if(galleryButtons.length){
- const closeButton=$('#lb-x'),nextButton=$('#lb-nx'),previousButton=$('#lb-p');
- let group=[],index=0,trigger,bodyOverflow;
- const show=()=>{
-  const button=group[index],thumb=$('img',button);
-  const picture=document.createElement('picture'),source=document.createElement('source'),img=document.createElement('img');
-  source.type='image/webp';source.srcset=button.dataset.full;
-  picture.append(source,img);
-  $('#lb-photo').replaceChildren(picture);
-  img.alt=button.getAttribute('aria-label');
-  img.src=thumb.src;
-  $('#lb-n').textContent=`${index+1} / ${group.length}`;
- };
- const go=delta=>{index=(index+delta+group.length)%group.length;show()};
- galleryButtons.forEach(button=>button.addEventListener('click',()=>{
-  if(lb.open)return;
-  trigger=button;
-  group=galleryButtons.filter(item=>item.dataset.gal===button.dataset.gal);
-  index=group.indexOf(button);
-  bodyOverflow=document.body.style.overflow;
-  document.body.style.overflow='hidden';
-  show();
-  lb.showModal();
-  closeButton.focus();
- }));
- lb.addEventListener('close',()=>{
-  document.body.style.overflow=bodyOverflow;
-  trigger.focus({preventScroll:true});
- });
- closeButton.addEventListener('click',()=>lb.close());
- previousButton.addEventListener('click',()=>go(-1));
- nextButton.addEventListener('click',()=>go(1));
- lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('stage'))lb.close()});
- lb.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){e.preventDefault();lb.close();return}
-  if(e.key==='Home'||e.key==='End'){e.preventDefault();index=e.key==='Home'?0:group.length-1;show();return}
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-   e.preventDefault();
-   go(e.key==='ArrowRight'?1:-1);
-  }
-  if(e.key==='Tab'&&e.shiftKey&&document.activeElement===closeButton){e.preventDefault();nextButton.focus()}
-  if(e.key==='Tab'&&!e.shiftKey&&document.activeElement===nextButton){e.preventDefault();closeButton.focus()}
- });
 }
 
 /* Contacto. El texto se conserva hasta que FormSubmit confirme la recepción. */
@@ -323,7 +350,15 @@ if(counters.length){
 /* pestañas */
 $$('[data-tabs]').forEach(box=>{
  const tabs=$$('[role=tab]',box),panels=$$('[role=tabpanel]',box);
- const show=i=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});panels.forEach((p,j)=>p.hidden=i!==j)};
+ const show=i=>{
+  tabs.forEach((tab,j)=>{
+   tab.setAttribute('aria-selected',i===j);
+   tab.tabIndex=i===j?0:-1;
+  });
+  panels.forEach((panel,j)=>panel.hidden=i!==j);
+ };
+ show(0);
+ $('[role=tablist]',box).hidden=false;
  tabs.forEach((t,i)=>{
   t.addEventListener('click',()=>show(i));
   t.addEventListener('keydown',e=>{const n={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];

@@ -1,30 +1,4 @@
-/* En navegadores sin WebGL fuera del hilo principal se usa el mismo
-   modelo y el mismo shader, directamente sobre el lienzo de la página. */
-async function painter(canvas,present,failed){
- if('OffscreenCanvas' in window&&'ImageBitmapRenderingContext' in window&&'Worker' in window){
-  const worker=new Worker(new URL('./sun-worker.js',import.meta.url),{type:'module'});
-  const ready=await new Promise(resolve=>{
-   worker.onerror=e=>{e.preventDefault();resolve(false)};
-   worker.onmessage=({data})=>resolve(data.ready);
-  });
-  const target=ready&&canvas.getContext('bitmaprenderer');
-  if(target){
-   worker.onerror=failed;
-   worker.onmessage=({data})=>{
-    if(data.lost){failed();return}
-    if(canvas.width!==data.frame.width)canvas.width=data.frame.width;
-    if(canvas.height!==data.frame.height)canvas.height=data.frame.height;
-    target.transferFromImageBitmap(data.frame);
-    present();
-   };
-   return {render:data=>worker.postMessage(data),dispose:()=>worker.terminate()};
-  }
-  worker.terminate();
- }
- const {createDay}=await import('./sun.js');
- const draw=await createDay(canvas);
- return {render(data){draw(data);present()},dispose:draw.dispose};
-}
+import {painter} from './painter.js';
 
 /* El desplazamiento es nativo. Un control de rango permite recorrer la misma
    luz con el dedo o el teclado, sin mover la página. */

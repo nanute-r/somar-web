@@ -103,21 +103,41 @@ def pic(stem, alt, sizes="100vw", eager=False, cls="", hero=False):
     return (f'<picture>{"".join(sources)}'
             f'<img src="{{P}}img/{stem}.jpg" {attrs} width="{w}" height="{h}" {load}{css}></picture>')
 
-def gal_btn(stem, alt, gal, cls=""):
+def gallery_link(stem, alt, gal, cls="", focus=None):
     if gal == "arch":
         sizes = "(max-width:700px) 43vw, (max-width:1000px) 29vw, min(21vw, 280px)"
     elif gal == "camp":
         sizes = "min(80vw, 620px)"
-    elif stem.startswith("plan"):
-        sizes = "(max-width:640px) 90vw, (max-width:980px) 45vw, min(30vw, 400px)"
+    elif focus:
+        sizes = "(max-width:700px) 145vw, (max-width:900px) 90vw, min(59vw, 770px)"
+    elif gal.startswith("v"):
+        if cls == "tour-lead":
+            sizes = "(max-width:700px) 90vw, min(63vw, 830px)"
+        elif stem.endswith("014"):
+            sizes = "(max-width:700px) 90vw, min(18vw, 232px)"
+        elif stem.endswith(("008", "010")):
+            sizes = "(max-width:700px) 44vw, min(27vw, 355px)"
+        else:
+            sizes = "(max-width:700px) 44vw, min(18vw, 232px)"
     elif "w4" in cls:
         sizes = "min(90vw, 1188px)"
     elif "w2" in cls:
         sizes = "(max-width:700px) 90vw, min(44vw, 590px)"
     else:
         sizes = "(max-width:700px) 44vw, min(22vw, 290px)"
-    return (f'<button type="button" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp" '
-            f'{localized_attr("aria-label", alt)}>{pic(stem, "", sizes)}</button>')
+    preview = cue = ""
+    label = alt
+    if gal.startswith("v"):
+        file = resized(stem, 178, "room", 75).split()[0]
+        preview = f' data-preview="{file}"'
+    if focus:
+        x, y, width = focus
+        label = (f"Ampliar plano · {alt[0]}", f"Enlarge plan · {alt[1]}")
+        preview = f' data-focus="{x} {y} {width}" style="--focus:{x:.0%}"'
+        cue = f'<span class="enlarge">{t("Ampliar plano", "Enlarge plan")}</span>'
+    return (f'<a href="{{P}}img/{stem}.jpg" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp"{preview} '
+            f'{localized_attr("aria-label", label)}>{pic(stem, alt, sizes)}{cue}</a>')
+
 
 ARROW = '<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
@@ -189,7 +209,31 @@ def structured_data(route, title, desc, image):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, _, r, _ in FAQ]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
 
-def page(path, title, desc, body, og="r5-014"):
+def gallery_dialog():
+    version = hashlib.md5(open("assets/gallery.js", "rb").read()).hexdigest()[:8]
+    return f'''<dialog class="lb" id="lb" {localized_attr("aria-label", ("Galería", "Gallery"))}>
+  <div class="lb-tools">
+    <span id="lb-n"></span>
+    <button type="button" id="lb-x" {localized_attr("aria-label", ("Cerrar", "Close"))} autofocus>×</button>
+    <button type="button" id="lb-fit" aria-controls="lb-photo" hidden>
+      <span>{t("Ver entera", "Full image")}</span><span hidden>{t("Encuadrar", "Fill frame")}</span>
+    </button>
+    <button type="button" id="lb-zoom" aria-controls="lb-photo">
+      <span>{t("Ampliar", "Zoom in")}</span><span hidden>{t("Ver todo", "Fit to screen")}</span>
+    </button>
+  </div>
+  <div class="stage" role="group" aria-labelledby="lb-title"><div id="lb-photo"></div></div>
+  <div class="lb-nav">
+    <button type="button" id="lb-p">{t("Anterior", "Previous")}</button>
+    <div role="status" aria-atomic="true"><span class="sr"></span><span id="lb-title"></span></div>
+    <button type="button" id="lb-nx">{t("Siguiente", "Next")}</button>
+  </div>
+  <div class="film" role="group" {localized_attr("aria-label", ("Estancias", "Rooms"))} hidden></div>
+</dialog>
+<script src="{{P}}assets/gallery.js?v={version}" defer></script>'''
+
+
+def page(path, title, desc, body, og="r5-014", contact_bar=""):
     depth = path.count("/")
     P = "../" * depth
     route = path.removesuffix("index.html")
@@ -197,7 +241,7 @@ def page(path, title, desc, body, og="r5-014"):
     current = next((h for h, _ in reversed(NAV) if path.startswith(h)), None)
     navl = "".join(f'<a href="{P}{h}"{" aria-current=page" if h == current else ""}>{l}</a>' for h, l in NAV)
     contact = t("Contacto", "Contact")
-    floating_contact = (f'<a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>'
+    floating_contact = contact_bar or (f'<a class="wa" href="https://wa.me/{WA}" aria-label="WhatsApp {PHONE}">{WA_ICON}</a>'
                         if route != "contacto/" else "")
     contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
     missing_page_base = (
@@ -244,6 +288,7 @@ def page(path, title, desc, body, og="r5-014"):
 </header>
 <main id="main" tabindex="-1">
 {body}
+{floating_contact}
 </main>
 <footer class="foot">
   <div class="wrap">
@@ -254,11 +299,7 @@ def page(path, title, desc, body, og="r5-014"):
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
-{floating_contact}
-<dialog class="lb" id="lb" {localized_attr("aria-label", ("Galería", "Gallery"))}>
-  <div class="top"><span id="lb-n" aria-live="polite" aria-atomic="true"></span><button type="button" id="lb-x" {localized_attr("aria-label", ("Cerrar", "Close"))} autofocus>×</button></div>
-  <div class="stage"><button type="button" id="lb-p" {localized_attr("aria-label", ("Anterior", "Previous"))}>‹</button><div id="lb-photo"></div><button type="button" id="lb-nx" {localized_attr("aria-label", ("Siguiente", "Next"))}>›</button></div>
-</dialog>
+{gallery_dialog() if "data-gal=" in body else ""}
 <script src="{P}assets/site.js?v={VER}" defer></script>
 </body>
 </html>
@@ -272,24 +313,17 @@ def page(path, title, desc, body, og="r5-014"):
 # ---------- datos ----------
 VILLAS = {
  4: dict(hero="r4-000", plot="680,93", built="347,64", ter="121,35", cov="47,40", park="94,30", tot="529,56", bath=t("4", "4"), bathn="4", pool="18,73", base="157,82",
-   short=t("La más amplia de parcela, con 4 baños completos.", "The largest plot, with 4 full bathrooms."),
-   d=t("Villa 4 combina líneas contemporáneas y materiales nobles con un carácter cálido que invita a vivirla todo el año. El recibidor da paso a un salón-comedor luminoso con cocina abierta y lavadero, conectado con el porche y la piscina privada. En planta baja hay además un dormitorio de invitados o despacho y un baño. Arriba, la suite principal tiene vestidor, baño en suite y acceso a una gran terraza con vistas; completan la planta dos dormitorios más y un baño. El sótano, de 157,82 m², tiene luz natural, baño completo y sala técnica: ideal para gimnasio, cine o zona de ocio.",
-       "Villa 4 blends contemporary lines and fine materials with a warm character you can enjoy all year. The entrance hall opens onto a bright living and dining area with an open kitchen and laundry, connected to the porch and private pool. The ground floor also has a guest bedroom or office and a bathroom. Upstairs, the master suite has a dressing room, en-suite bathroom and a large terrace with views, plus two more bedrooms and a bathroom. The 157.82 m² basement has natural light, a full bathroom and a technical room: ideal for a gym, cinema or games room.")),
+   short=t("La parcela más amplia y cuatro baños completos.", "The largest plot, with 4 full bathrooms.")),
  5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96",
-   short=t("La mayor superficie construida y garaje para dos coches.", "The largest built area and a two-car garage."),
-   d=t("Villa 5 une arquitectura moderna y diseño atemporal, con materiales de primera y atención a cada detalle. El recibidor lleva a un gran salón-comedor diáfano, bañado de luz por amplios ventanales y abierto al porche y la piscina. La planta baja suma un dormitorio de invitados o despacho, un baño y una cocina equipada abierta con lavadero. En la planta alta, la suite principal con vestidor, baño y una generosa terraza, más dos dormitorios y un baño compartido. El sótano, de 174,96 m², incluye garaje para dos coches, sala polivalente con luz natural, aseo, trastero y sala técnica: gimnasio, cine o zona de bienestar.",
-       "Villa 5 brings together modern architecture and timeless design, with top-tier materials and care in every detail. The entrance leads to a large open living and dining room, flooded with light through wide windows and opening onto the porch and pool. The ground floor adds a guest bedroom or office, a bathroom and an open fitted kitchen with laundry. Upstairs, the master suite has a dressing room, bathroom and a generous terrace, plus two bedrooms and a shared bathroom. The 174.96 m² basement includes a two-car garage, a multi-purpose room with natural light, a guest WC, storage and a technical room: gym, cinema or wellness area.")),
+   short=t("La mayor superficie construida y garaje para dos coches.", "The largest built area and a two-car garage.")),
  8: dict(hero="r8-000", plot="419,37", built="254,40", ter="79,65", cov="24,06", park="39,62", tot="362,70", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="13,62", base="92,05",
-   short=t("Compacta, luminosa y con ventanales de suelo a techo.", "Compact, bright, with floor-to-ceiling glazing."),
-   d=t("Villa 8 es una expresión refinada de la arquitectura contemporánea, cálida y elegante. La planta baja recibe con un recibidor que da a un salón-comedor diáfano, conectado con el porche y la piscina privada, ideal para el clima mediterráneo. Incluye cocina equipada con lavadero, dormitorio de invitados o despacho y aseo. Arriba, la suite principal con vestidor, baño en suite y terraza privada, y dos dormitorios más con baño compartido. El sótano, de 92,05 m², tiene sala polivalente con luz natural, baño completo, trastero y sala técnica: bienestar, cine, estudio o suite de invitados.",
-       "Villa 8 is a refined expression of contemporary architecture, warm and elegant. The ground floor opens with an entrance hall onto an open living and dining area, connected to the porch and private pool, perfect for the Mediterranean climate. It includes a fitted kitchen with laundry, a guest bedroom or office and a WC. Upstairs, the master suite has a dressing room, en-suite bathroom and private terrace, with two more bedrooms and a shared bathroom. The 92.05 m² basement offers a multi-purpose room with natural light, a full bathroom, storage and a technical room: wellness, cinema, studio or guest suite.")),
+   short=t("Compacta, luminosa y con ventanales de suelo a techo.", "Compact, bright, with floor-to-ceiling glazing.")),
 }
 ROOMS = ["000", "002", "004", "006", "008", "010", "012", "014"]
 ROOM_ALT = [("Fachada con piscina", "Facade with pool"), ("Jardín y piscina", "Garden and pool"), ("Acceso y aparcamiento", "Entrance and parking"),
             ("Salón-comedor y cocina", "Living, dining and kitchen"), ("Dormitorio principal", "Master bedroom"), ("Baño en piedra natural", "Natural stone bathroom"),
-            ("Sótano: ocio y gimnasio", "Basement: lounge and gym"), ("Villa al atardecer", "Villa at dusk")]
+            ("Ocio y gimnasio en el sótano", "Basement lounge and gym"), ("Villa al atardecer", "Villa at dusk")]
 PLANS = [("14", ("Planta baja", "Ground floor")), ("15", ("Planta primera", "First floor")), ("16", ("Sótano", "Basement"))]
-PINS = [(1, 29.5, 7.9), (2, 22.1, 26.4), (3, 18.3, 35), (4, 16.7, 45.5), (5, 12.8, 55.7), (6, 31.7, 67), (7, 41.4, 70.9), (8, 61.9, 74.5)]
 LBL = dict(plot=t("Parcela", "Plot"), built=t("Construido", "Built"), ter=t("Terrazas", "Terraces"), cov=t("Terraza cubierta", "Covered terrace"),
            park=t("Aparcamiento", "Parking"), tot=t("Total construido", "Total built"), base=t("Sótano", "Basement"), pool=t("Piscina", "Pool"))
 CAMP = "proyectos/campanario-golf-villas/"
@@ -310,14 +344,15 @@ def card(href, img, tag, title, text, cat="", off=False, wide=False, ghost=False
             f'<span class="tag{" off" if off else ""}"><i></i>{tag}</span>{ph}'
             f'<div class="bd"><{heading}>{title}</{heading}><p>{text}</p><span class="go">{ARROW}</span></div></a>')
 
-def cta(P, img="r8-014", title=None, text=None, interes=""):
+def cta(P, img="r8-014", title=None, text=None, interes="", whatsapp=""):
+    whatsapp = whatsapp or f'href="https://wa.me/{WA}"'
     title = title or t("Ven a ver las villas", "Come and see the villas")
     text = text or t("Te enseñamos las casas, te enviamos el dossier completo y te damos precio sin compromiso.",
                      "We will show you the homes, send the full dossier and give you a price with no obligation.")
     q = f"?interes={interes}" if interes else ""
     return (f'<section class="band"><div class="wrap"><div class="cta rv"><div class="bgimg">{pic(img, "", "100vw")}</div>'
             f'<h2>{title}</h2><p class="lead" style="color:rgba(255,255,255,.8);margin-top:16px">{text}</p>'
-            f'<div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}">WhatsApp</a>'
+            f'<div class="row on-img"><a class="btn acc" {whatsapp}>WhatsApp</a>'
             f'<a class="btn" href="{P}contacto/{q}">{t("Escríbenos", "Write to us")}</a></div></div></div></section>')
 
 exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
@@ -413,19 +448,10 @@ def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
                 f'{v["short"]}<span class="mini"><span>{v["plot"]} m² {t("parcela","plot")}</span><span>{v["tot"]} m² {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
                 sizes="(max-width:960px) 85vw, min(29vw, 360px)").replace('class="card rv"', 'class="card villa rv"')
-def pin(n, x, y):
-    coords = f'style="left:{x}%;top:{y}%"'
-    if n in VILLAS:
-        label = localized_attr("aria-label", (f"Villa {n}, disponible", f"Villa {n}, available"))
-        return f'<a class="pin av" href="villa-{n}/" {coords} {label}>{n}<span class="tip" aria-hidden="true">Villa {n} · {t("Disponible","Available")}</span></a>'
-    label = localized_attr("aria-label", (f"Villa {n}, vendida", f"Villa {n}, sold"))
-    return f'<span class="pin" {coords} role="img" tabindex="0" {label}>{n}<span class="tip" aria-hidden="true">Villa {n} · {t("Vendida","Sold")}</span></span>'
+exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
 
-pins = "".join(pin(*p) for p in PINS)
-rows = "".join(f'<tr><th scope="row">{LBL[k]}</th>' + "".join(f"<td>{VILLAS[n][k]} m²</td>" for n in VILLAS) + "</tr>" for k in ("plot", "built", "tot", "ter", "base", "pool"))
-rows += f'<tr><th scope="row">{t("Dormitorios / baños","Bedrooms / baths")}</th>' + "".join(f'<td>4 / {VILLAS[n]["bathn"]}</td>' for n in VILLAS) + "</tr>"
 inside = [("r4-006", ROOM_ALT[3]), ("r5-008", ROOM_ALT[4]), ("r8-006", ROOM_ALT[3]), ("r5-012", ROOM_ALT[6]), ("r4-010", ROOM_ALT[5]), ("r8-008", ROOM_ALT[4]), ("c4-000", ("Bodega acristalada", "Glass wine cellar"))]
-rail = "".join(f'<figure><div class="ph">{gal_btn(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
+rail = "".join(f'<figure><div class="ph">{gallery_link(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
 SPECS = [
  ('<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M9 14h6"/>', t("Arquitectura contemporánea", "Contemporary architecture"), t("Piedra natural, grandes ventanales y volúmenes limpios que se abren al jardín.", "Natural stone, large windows and clean volumes opening to the garden.")),
  ('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', t("Placas solares", "Solar panels"), t("Integradas en la arquitectura para reducir el consumo.", "Integrated into the architecture to cut consumption.")),
@@ -443,28 +469,23 @@ body = f'''
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
     <h1>Campanario Golf Villas</h1>
     <p class="lead">{t("Ocho villas contemporáneas de cuatro dormitorios que se abren a las calles del campo de golf El Campanario, en la Nueva Milla de Oro. Quedan las tres últimas.", "Eight contemporary four-bedroom villas opening onto the fairways of El Campanario golf course, on the New Golden Mile. The last three remain.")}</p>
-    <div class="row on-img"><a class="btn solid" href="#villas">{t("Ver las 3 villas", "See the 3 villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
+    <div class="row on-img"><a class="btn solid" href="#masterplan">{t("Comparar las 3 villas", "Compare the 3 villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Pedir precio", "Ask for price")}</a></div>
     {stats([("3 / 8", t("Disponibles", "Available")), ("4", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
   </div>
 </section>
 <section class="band"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("Naturaleza y arquitectura, en equilibrio", "Nature and architecture, in balance")}</h2>
   <p class="lead" style="margin-top:22px">{t("Exteriores rotundos e interiores cuidados al detalle. Cada villa tiene una distribución propia: salones diáfanos, cocinas de diseño equipadas, dormitorios en suite y mucho almacenaje. Las más grandes suman estancias que funcionan como despacho o dormitorio extra.", "Striking exteriors and carefully crafted interiors. Each villa has its own layout: open-plan living, fitted designer kitchens, en-suite bedrooms and plenty of storage. The larger ones add rooms that work as an office or extra bedroom.")}</p>
-  <div class="data" style="margin-top:28px"><div><b>9′</b><span>San Pedro</span></div><div><b>15′</b><span>Puerto Banús</span></div><div><b>17′</b><span>Estepona</span></div><div><b>50′</b><span>{t("Aeropuerto","Airport")}</span></div></div></div>
+  <div class="data" style="margin-top:28px">{journey_times()}</div></div>
   <div class="ph rv" style="aspect-ratio:4/5">{pic("r4-002", ("Villa con piscina y palmeras", "Villa with a pool and palm trees"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
-<section class="band dark compact" id="masterplan"><div class="wrap split">
-  <div class="plan rv">{pic("masterplan", ("Plano de situación de las 8 villas junto al campo de golf", "Site plan of the eight villas beside the golf course"), "(max-width:860px) 90vw, 50vw")}{pins}</div>
-  <div class="rv"><h2 style="margin-top:16px">{t("Ocho parcelas frente al golf", "Eight plots facing the golf course")}</h2>
-  <p class="lead" style="margin-top:18px">{t("Las villas 4, 5 y 8 siguen disponibles. Pulsa una para ver fotos, planos y superficies.", "Villas 4, 5 and 8 are still available. Tap one to see photos, plans and areas.")}</p>
-  <div class="scroll" role="region" {localized_attr("aria-label", ("Comparativa de villas", "Villa comparison"))} style="margin-top:24px"><table class="tbl"><thead><tr><td></td>{"".join(f'<th scope="col"><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)}</tr></thead><tbody>{rows}</tbody></table></div></div>
-</div></section>
+{masterplan()}
 <section class="band" id="villas"><div class="wrap">
   <div class="head rv"><div><h2>{t("Las tres últimas villas", "The last three villas")}</h2></div><p class="lead">{t("Precio a consultar. Te enviamos el dossier completo con planos y calidades.", "Price on request. We will send the full dossier with plans and specifications.")}</p></div>
   <div class="villas">{"".join(villa_card(n, v, "") for n, v in VILLAS.items())}</div>
 </div></section>
 <section class="band dark" data-rail><div class="wrap">
-  <div class="head rv" style="align-items:end"><div><h2>{t("Por dentro", "Inside")}</h2></div><div class="arrows" style="justify-self:end"><button type="button" data-dir="-1" {localized_attr("aria-label", ("Anterior", "Previous"))}>‹</button><button type="button" data-dir="1" {localized_attr("aria-label", ("Siguiente", "Next"))}>›</button></div></div>
+  <div class="head rv" style="align-items:end"><div><h2>{t("Por dentro", "Inside")}</h2></div><div class="rail-nav"><button type="button" data-dir="-1">{t("Anterior", "Previous")}</button><button type="button" data-dir="1">{t("Siguiente","Next")}</button></div></div>
   <div class="rail rv">{rail}</div>
 </div></section>
 <section class="band"><div class="wrap">
@@ -480,40 +501,45 @@ pages.append(page(CAMP + "index.html", "Campanario Golf Villas · Villas en vent
 ids = list(VILLAS)
 for n, v in VILLAS.items():
     P = "../../../"
-    gal = "".join(gal_btn(f"r{n}-{r}", tuple(f"Villa {n} · {label}" for label in ROOM_ALT[i]), f"v{n}", cls)
-                  for i, (r, cls) in enumerate(zip(ROOMS, ["w2 h2", "", "", "w2", "", "", "w2", "w4 h2"])))
-    plans = "".join(f'<figure style="margin:0"><div class="ph" style="aspect-ratio:16/8.6;background:#233540">{gal_btn(f"plan{n}-{k}", (f"Villa {n} · plano de {labels[0].lower()}", f"Villa {n} · {labels[1]} plan"), f"p{n}")}</div><figcaption class="mute" style="font-size:12px;margin-top:10px;text-transform:uppercase">{t(*labels)}</figcaption></figure>' for k, labels in PLANS)
     data = "".join(f'<div><b>{v[k]} m²</b><span>{LBL[k]}</span></div>' for k in ("plot", "built", "ter", "cov", "park", "base", "pool", "tot"))
     i = ids.index(n); prv, nxt = ids[i - 1], ids[(i + 1) % len(ids)]
     body = f'''
-<section class="hero short">
-  <div class="bg">{pic(v["hero"], f"Villa {n}, Campanario Golf Villas", eager=True, hero=True)}</div>
-
+<section class="hero short villa-hero">
+  <div class="bg">{pic(v["hero"], (f"Villa {n}, fachada y piscina en Campanario Golf Villas", f"Villa {n}, façade and pool at Campanario Golf Villas"), eager=True, hero=True)}</div>
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../../">{t("Proyectos","Projects")}</a><span>/</span><a href="../">Campanario Golf Villas</a><span>/</span><span>Villa {n}</span></nav>
     <h1>Villa {n}</h1>
     <p class="lead">{v["short"]}</p>
-    <div class="row on-img"><a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20la%20Villa%20{n}" data-href-en="https://wa.me/{WA}?text=Hello%2C%20I%20am%20interested%20in%20Villa%20{n}">{t("Pedir precio por WhatsApp","Ask for price on WhatsApp")}</a><a class="btn" href="#planos">{t("Ver planos","See floor plans")}</a></div>
+    <div class="row on-img">
+      <a class="btn solid" data-tour href="#recorrido">{t("Recorrer la villa", "Tour the villa")}</a>
+      <a class="btn" href="#planos">{t("Ver planos", "Floor plans")}</a>
+      <a class="visit-link" {villa_whatsapp(n)}>{t("Pedir visita por WhatsApp", "Book a viewing on WhatsApp")}</a>
+    </div>
     {stats([(f'{v["plot"]} m²', t("Parcela","Plot")), (f'{v["tot"]} m²', t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
-<section class="band"><div class="wrap split" style="align-items:start">
-  <div class="rv"><h2 style="margin-top:16px">{t("Tu refugio bajo el sol mediterráneo","Your retreat under the Mediterranean sun")}</h2></div>
-  <div class="rv"><p class="lead">{v["d"]}</p><p class="detail">{t("Precio a consultar","Price on request")}</p></div>
+{tour(n)}
+{drawings(n, data)}
+<section class="band nearby"><div class="wrap">
+  <div class="split">
+    <div>
+      <h2>{t("Qué hay cerca", "Nearby")}</h2>
+      <p class="lead">{t("Tiempos aproximados desde El Campanario Golf, en la Nueva Milla de Oro de Estepona.", "Approximate journey times from El Campanario Golf on Estepona’s New Golden Mile.")}</p>
+      <a href="../#masterplan">{t("Comparar las tres villas", "Compare all three villas")}</a>
+    </div>
+    <div class="distances">{journey_times()}</div>
+  </div>
+  <div class="pager">
+    <a href="../villa-{prv}/"><span class="label">{t("Anterior","Previous")}</span><h3>Villa {prv}</h3></a>
+    <a href="../villa-{nxt}/"><span class="label">{t("Siguiente","Next")}</span><h3>Villa {nxt}</h3></a>
+  </div>
 </div></section>
-<section class="band" style="padding-top:0"><div class="wrap"><div class="mosaic rv">{gal}</div></div></section>
-<section class="band dark" id="planos"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Cada metro, a la vista","Every metre, in sight")}</h2></div><div class="data">{data}</div></div>
-  <div class="cards rv" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">{plans}</div>
-</div></section>
-<section class="band"><div class="wrap"><div class="pager rv">
-  <a href="../villa-{prv}/"><span class="label">{t("Anterior","Previous")}</span><h3 style="margin-top:10px">Villa {prv}</h3></a>
-  <a href="../villa-{nxt}/"><span class="label" style="justify-content:flex-end">{t("Siguiente","Next")}</span><h3 style="margin-top:10px">Villa {nxt}</h3></a>
-</div></div></section>
-{cta(P, img=v["hero"].replace("000", "014"), title=t(f"Visita la Villa {n}", f"Visit Villa {n}"), interes=f"Villa%20{n}")}
+{cta(P, img=f"r{n}-014", title=t(f"Visita la Villa {n}", f"Visit Villa {n}"),
+     text=t("Precio a consultar. Pide el dossier o acuerda una visita con la familia.", "Price on request. Ask the family for a brochure or arrange a viewing."),
+     interes=f"Villa%20{n}", whatsapp=villa_whatsapp(n))}
 '''
     pages.append(page(f"{CAMP}villa-{n}/index.html", f"Villa {n} · Campanario Golf Villas, Estepona · Grupo SOMAR",
-         f"Villa {n} en El Campanario Golf, Estepona: 4 dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"]))
+         f"Villa {n} en El Campanario Golf, Estepona: 4 dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"], contact_bar=villa_contact(n)))
 
 # EDIFICIO MUSEO
 P = "../../"
@@ -544,7 +570,7 @@ body = f'''
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres formas de quedarse","Three ways to stay")}</h2></div></div>
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, wifi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>
-  <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gal_btn("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gal_btn("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gal_btn("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gal_btn("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
+  <div class="mosaic rv" style="margin-top:28px;grid-auto-rows:clamp(160px,20vw,300px)">{gallery_link("museo-fachada", ("Fachada del edificio", "Building façade"), "m", "w2 h2")}{gallery_link("museo-duplex", ("Dormitorio de un dúplex", "Bedroom in a duplex"), "m", "w2")}{gallery_link("museo-loft", ("Loft con salón y cocina", "Loft with living room and kitchen"), "m")}{gallery_link("museo-entrada", ("Entrada del edificio", "Building entrance"), "m")}</div>
 </div></section>
 {cta(P, img="museo-fachada", title=t("Sobre el Edificio Museo", "About Edificio Museo"), text=t("Para estancias y reservas, contacta con Soho Boutique Hotels. Para consultas sobre el edificio, habla con la familia.", "For stays and reservations, contact Soho Boutique Hotels. For enquiries about the building, speak to the family."), interes="Otro")}
 '''
