@@ -162,6 +162,13 @@ for d, _, files in os.walk(camp):
         if not all(label in text.lower() for label in ("precio a consultar", "price on request")):
             fail(f"{rel(path)}: falta el precio a consultar en ES o EN (decisión 2)")
 
+investment = open(os.path.join(ROOT, "inversores", "index.html"), encoding="utf-8").read()
+if "no constituye una oferta de inversión" not in visible_text(investment):
+    fail("inversión: falta el aviso informativo (decisión 10)")
+for source in ("Aena", "Colegio de Registradores", "Savills", "Knight Frank"):
+    if source not in visible_text(investment):
+        fail(f"inversión: falta la fuente de mercado {source} (decisión 10)")
+
 contact = open(os.path.join(ROOT, "contacto", "index.html"), encoding="utf-8").read()
 if 'class="cways"' not in contact:
     fail("contacto: falta la lista .cways (decisión 17)")

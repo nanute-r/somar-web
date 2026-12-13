@@ -140,7 +140,7 @@ function sharePhoto(event,other){
  const url=new URL(other,location.href);
  if(url.origin!==location.origin||url.pathname===location.pathname)return;
  // En inicio puede haber dos enlaces a la misma ficha. Comparte el encuadre visible.
- const card=$$('a.card:not(.ghost) .ph, a.hcard .ph, .mcard:not([inert]) [data-share]').find(image=>{
+ const card=$$('a.card:not(.ghost) .ph, a.hcard .ph, .mcard:not([inert]) [data-share], .spanel [data-share]').find(image=>{
   if(image.closest('a').pathname!==url.pathname)return false;
   const box=image.getBoundingClientRect();
   return box.bottom>0&&box.top<innerHeight;
@@ -384,12 +384,13 @@ if(form){
 /* cifras que cuentan al aparecer */
 const counters=$$('[data-count]');
 if(counters.length){
- const fmt=(n,d,g)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:!g});
+ const fmt=(n,d,g,locale)=>n.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:!g});
  const run=el=>{
   const to=parseFloat(el.dataset.count),d=+(el.dataset.dec||0),pre=el.dataset.pre||'',suf=el.dataset.suf||'',g=!!el.dataset.nosep;
-  if(reducedMotion.matches){el.textContent=pre+fmt(to,d,g)+suf;return}
+  const locale=el.closest('[lang]').lang==='en'?'en-GB':'es-ES';
+  if(reducedMotion.matches){el.textContent=pre+fmt(to,d,g,locale)+suf;return}
   const t0=performance.now(),dur=1400;
-  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(to*e,d,g)+suf;if(k<1)requestAnimationFrame(step)};
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(to*e,d,g,locale)+suf;if(k<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
  };
  if('IntersectionObserver' in window){
