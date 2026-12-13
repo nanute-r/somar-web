@@ -6,10 +6,11 @@ const localizedAttributes=['alt','aria-label'].flatMap(attr=>
 );
 
 /* idioma */
+const localizedOptions=$$('option[data-topic-es]');
 const localizedLinks=$$('[data-href-en]').map(el=>[el,el.getAttribute('href')]);
 const setLang=l=>{
  root.dataset.lang=l;root.lang=l;
- $$('#f-topic option').forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
+ localizedOptions.forEach(o=>o.textContent=l==='en'?o.dataset.topicEn:o.dataset.topicEs);
  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  localizedLinks.forEach(([el,es])=>el.setAttribute('href',l==='en'?el.dataset.hrefEn:es));
  localizedAttributes.forEach(({el,attr,es,en})=>el.setAttribute(attr,l==='en'?en:es));
@@ -125,10 +126,16 @@ function sharePhoto(event,other){
  if(!other)return;
  const url=new URL(other,location.href);
  if(url.origin!==location.origin||url.pathname===location.pathname)return;
- const card=$$('a.card:not(.ghost), a.hcard').find(a=>a.pathname===url.pathname&&!a.hidden);
+ // En inicio puede haber dos enlaces a la misma ficha. Comparte el encuadre visible.
+ const card=$$('a.card:not(.ghost) .ph, a.hcard .ph, .mcard:not([inert]) [data-share]').find(image=>{
+  if(image.closest('a').pathname!==url.pathname)return false;
+  const box=image.getBoundingClientRect();
+  return box.bottom>0&&box.top<innerHeight;
+ });
  const header=$('.hero .bg:not(.slides), .hph');
- const photo=card?$('.ph',card):header;
- if(!photo||(!card&&!location.pathname.startsWith(url.pathname)))return;
+ const photo=card||header;
+ if(!photo)return;
+ if(!card&&!location.pathname.startsWith(url.pathname)&&!url.pathname.endsWith('/inversores/'))return;
  const box=photo.getBoundingClientRect();
  if(box.bottom<=0||box.top>=innerHeight)return;
  const name='project-'+(card?url.pathname:location.pathname).split('/').filter(Boolean).at(-1);
@@ -366,25 +373,232 @@ $$('[data-tabs]').forEach(box=>{
  });
 });
 
-/* mapa: filtros y ficha del punto activo */
-$$('.cmap').forEach(m=>{
- const pins=$$('.mpin',m),card=$('.mcard',m),btns=$$('.mfilter button',m);
- const fill=pin=>{
-  pins.forEach(p=>p.classList.toggle('act',p===pin));
-  $('.mc-t',card).innerHTML=pin.dataset.t;$('.mc-k',card).innerHTML=pin.dataset.k;$('.mc-d',card).innerHTML=pin.dataset.d;
-  const a=$('a',card);a.href=pin.getAttribute('href');
- };
- pins.forEach(p=>{
-  p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')fill(p)});
-  p.addEventListener('focus',()=>fill(p));
-  p.addEventListener('click',e=>{if(e.detail&&matchMedia('(hover:none)').matches){e.preventDefault();fill(p)}});
+/* Cronología. La página sigue desplazándose de forma nativa, sin capturar
+   rueda, teclas de página ni gestos. En pantallas bajas se conserva la lista. */
+const historyTrack=$('.chron-track');
+if(historyTrack&&'ResizeObserver' in window){
+ const pin=$('.chron-pin',historyTrack),book=$('.tl',pin),items=$$('li',book);
+ const reel=$('.reel>div',pin),rail=$('.years',pin),years=$$('button',rail);
+ const wide=matchMedia('(min-width:960px) and (min-height:640px)');
+ let frame,layoutFrame,current=-1,distance=0,dock=0;
+ for(const item of items)reel.append($('b',item).cloneNode(true));
+
+ function display(index,instant=false){
+  if(index===current&&!instant)return;
+  const near=Math.abs(current-index)===1;
+  current=index;
+  items.forEach((item,i)=>{
+   item.classList.toggle('reading',i===index);
+   years[i].setAttribute('aria-pressed',i===index);
+  });
+  reel.style.transform='translateY('+(-index)+'em)';
+  rail.style.setProperty('--position',index/(items.length-1));
+  if(distance){
+   const behavior=!instant&&near?'smooth':'instant';
+   book.scrollTo({left:index*book.clientWidth,behavior});
+  }
+ }
+ function progress(instant=false){
+  const rect=historyTrack.getBoundingClientRect();
+  if(!instant&&(rect.top>=innerHeight||rect.bottom<=0))return;
+  if(distance){
+   const t=(dock-rect.top)/distance;
+   display(Math.max(0,Math.min(items.length-1,Math.round(t*(items.length-1)))),instant);
+  }else{
+   const y=innerHeight*.42;
+   const i=items.findLastIndex(item=>item.getBoundingClientRect().top<=y);
+   display(Math.max(i,0),instant);
+  }
+ }
+ function schedule(){
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{frame=0;progress()});
+ }
+ function resize(){
+  layoutFrame=0;
+  let horizontal=wide.matches&&!reducedMotion.matches;
+  pin.classList.toggle('across',horizontal);
+  rail.hidden=!horizontal;
+  if(horizontal&&pin.offsetHeight>innerHeight-104){
+   horizontal=false;
+   pin.classList.remove('across');
+   rail.hidden=true;
+  }
+  dock=horizontal?Math.max(94,Math.round((innerHeight-pin.offsetHeight+72)/2)):0;
+  distance=horizontal?Math.round(Math.min(innerHeight*.52,490)*(items.length-1)):0;
+  pin.style.top=horizontal?dock+'px':'';
+  historyTrack.style.height=horizontal?(distance+pin.offsetHeight)+'px':'';
+  if(!horizontal)book.scrollLeft=0;
+  progress(true);
+ }
+ function layout(){
+  if(!layoutFrame)layoutFrame=requestAnimationFrame(resize);
+ }
+ function choose(i){
+  if(!distance)return;
+  const y=scrollY+historyTrack.getBoundingClientRect().top-dock;
+  window.scrollTo({top:y+distance*i/(items.length-1),behavior:'instant'});
+  display(i);
+ }
+ years.forEach((button,i)=>{
+  button.addEventListener('click',()=>choose(i));
+  button.addEventListener('keydown',e=>{
+   const target={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:items.length-1}[e.key];
+   if(target===undefined)return;
+   e.preventDefault();
+   const next=(target+items.length)%items.length;
+   years[next].focus({preventScroll:true});
+   choose(next);
+  });
  });
- btns.forEach(b=>b.addEventListener('click',()=>{
-  btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const f=b.dataset.f;m.dataset.f=f;
-  pins.forEach(p=>p.hidden=f!=='all'&&p.dataset.g!==f);
-  fill(pins.find(p=>!p.hidden));
+ const bounds=new ResizeObserver(layout);
+ bounds.observe(pin);
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',layout,{passive:true});
+ window.addEventListener('pageshow',layout);
+ wide.addEventListener('change',layout);
+ reducedMotion.addEventListener('change',layout);
+ pin.classList.add('tracked');
+ resize();
+}
+
+/* La emulsión recupera el color cuando la fotografía llega a la zona de lectura. */
+const prints=$$('.hcard,.acard');
+if(prints.length&&'IntersectionObserver' in window){
+ const reveal=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   entry.target.classList.toggle('developed',entry.intersectionRatio>=.18);
+  }
+ },{rootMargin:'0px 0px -48px',threshold:[0,.18]});
+ for(const item of prints){item.classList.add('print');reveal.observe(item)}
+}
+
+/* La ficha y sus enlaces están en el HTML. El selector utiliza los mismos
+   lugares que el mapa, también con teclado o con movimiento reducido. */
+$$('.cmap').forEach(map=>{
+ const pins=$$('.mpin',map),files=$$('.mcard',map),filters=$$('.mfilter button',map);
+ const select=$('select',map),options=[...select.options],world=$('.mworld',map);
+ const zoom=$('.mzoom',map),[near,far]=zoom.children;
+ const coastTitle=$('.sea',map);
+ const points=[...pins,...$$('.city',map)].map(el=>({
+  el,x:parseFloat(el.style.left),y:parseFloat(el.style.top),
+  offsetX:parseInt(el.style.getPropertyValue('--dx'),10)||0,
+  offsetY:parseInt(el.style.getPropertyValue('--dy'),10)||0,
+  marker:el.classList.contains('mpin')
  }));
+ let current=0,visible=[],close=false;
+
+ function frame(detail){
+  close=detail&&!reducedMotion.matches;
+  const w=world.clientWidth,h=world.clientHeight,active=points[current];
+  // El acercamiento conserva los 44 px de cada control y se modera en móvil estrecho.
+  const scale=close?Math.min(1.64,1.5+Math.max(0,w-320)/500):1;
+  const shift=value=>Math.max(100-100*scale,Math.min(0,50-value*scale));
+  const x=shift(active.x),y=shift(active.y);
+  // Se recortan las llamadas completas en el borde de la cámara. El selector
+  // y las teclas de dirección siguen dando acceso a todos los destinos.
+  coastTitle.classList.toggle('beyond',close);
+  for(const point of points){
+   const {el,offsetX,offsetY,marker}=point;
+   const px=(scale*point.x+x)*w/100,py=(scale*point.y+y)*h/100;
+   const pad=marker?22:0;
+   const cut=px+offsetX<pad||px+offsetX>w-pad||py+offsetY<pad||py+offsetY>h-pad;
+   const outside=px<0||px>w||py<0||py>h-(marker?0:el.offsetHeight+2);
+   el.classList.toggle('beyond',close&&(cut||outside));
+  }
+  world.style.transform='translate('+x+'%,'+y+'%) scale('+scale+')';
+  world.style.setProperty('--fixed',1/scale);
+  zoom.hidden=reducedMotion.matches;
+  near.hidden=close;
+  far.hidden=!close;
+ }
+ function focusProject(i,detail=true){
+  // Las miniaturas fuera de vista no compiten con la primera imagen de la página.
+  const photo=$('template',files[i]);
+  if(photo)photo.replaceWith(photo.content);
+  current=i;
+  pins.forEach((pin,j)=>{
+   pin.tabIndex=j===i?0:-1;
+   pin.setAttribute('aria-pressed',j===i);
+   files[j].toggleAttribute('inert',j!==i);
+   files[j].setAttribute('aria-hidden',j!==i);
+  });
+  select.value=String(i);
+  frame(detail);
+ }
+ function filter(button){
+  filters.forEach(b=>b.setAttribute('aria-pressed',b===button));
+  const group=button.dataset.f;
+  visible=[];
+  pins.forEach((pin,i)=>{
+   pin.hidden=group!=='all'&&pin.dataset.g!==group;
+   if(!pin.hidden)visible.push(i);
+  });
+  select.replaceChildren(...visible.map(i=>options[i]));
+  focusProject(visible[0],false);
+ }
+ pins.forEach((pin,i)=>{
+  pin.setAttribute('role','button');
+  pin.setAttribute('aria-controls',files[i].id);
+  pin.addEventListener('click',e=>{
+   e.preventDefault();
+   focusProject(i,i!==current||!close);
+  });
+  pin.addEventListener('keydown',e=>{
+   if(e.key===' '){e.preventDefault();pin.click();return}
+   const n=visible.indexOf(i),len=visible.length;
+   const step={ArrowLeft:n-1,ArrowUp:n-1,ArrowRight:n+1,ArrowDown:n+1,Home:0,End:len-1}[e.key];
+   if(step===undefined)return;
+   e.preventDefault();
+   const next=visible[(step+len)%len];
+   focusProject(next);
+   pins[next].focus({preventScroll:true});
+  });
+ });
+ filters.forEach(button=>button.addEventListener('click',()=>filter(button)));
+ select.addEventListener('change',()=>focusProject(Number(select.value)));
+ zoom.addEventListener('click',()=>frame(!close));
+ map.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&close){frame(false);e.preventDefault()}
+ });
+ reducedMotion.addEventListener('change',()=>frame(false));
+ if('ResizeObserver' in window)new ResizeObserver(()=>frame(close)).observe(world);
+ // Solo se guarda la elección en la entrada de historial que abre la ficha.
+ // Al volver se recupera el filtro incluso sin caché de navegación.
+ const saved=history.state?.somarMap;
+ filter(filters.find(b=>b.dataset.f===saved?.group)||filters[0]);
+ if(visible.includes(saved?.index))focusProject(saved.index,saved.detail);
+ // La maqueta de portada puede estar suspendida al volver. La altura del
+ // recorrido solar cambia, de modo que restauramos el punto de lectura local.
+ window.addEventListener('pageshow',event=>{
+  const state=history.state?.somarMap;
+  if(!state||!Number.isFinite(state.top))return;
+  const {top,width,...choice}=state;
+  try{history.replaceState({...history.state,somarMap:choice},'')}catch{}
+  if(event.persisted||width!==innerWidth||performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+  requestAnimationFrame(()=>{
+   const delta=map.getBoundingClientRect().top-top;
+   if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+  });
+ });
+ $('.mfiles',map).addEventListener('click',event=>{
+  if(!event.target.closest('a'))return;
+  const group=$('.mfilter [aria-pressed=true]',map).dataset.f;
+  const somarMap={index:current,group,detail:close,width:innerWidth,top:map.getBoundingClientRect().top};
+  try{history.replaceState({...history.state,somarMap},'')}catch{}
+ });
+ $('.mtools',map).hidden=false;
+ map.classList.add('atlas');
+
+ if('IntersectionObserver' in window&&!reducedMotion.matches){
+  const line=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){
+    world.classList.add('inked');
+    line.disconnect();
+   }
+  },{threshold:.16});
+  line.observe(world);
+ }
 });
 
 const y=$('#yr');if(y)y.textContent=new Date().getFullYear();

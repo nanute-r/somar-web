@@ -130,6 +130,21 @@ order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "..
 if -1 in order or order != sorted(order):
     fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Trayectoria, Próximo proyecto (decisión 12)")
 
+# Historia familiar. Los hitos no pueden sustituir el nombre ni el alcance del estudio.
+story_path = os.path.join(ROOT, "trayectoria", "index.html")
+story = open(story_path, encoding="utf-8").read()
+entries = re.findall(r"<li\b[^>]*>.*?</li>", story, re.S)
+if not any(all(phrase in visible_text(entry) for phrase in (
+        "1965", "Eduardo Ramos Guerbós", "en toda la provincia de Málaga, de la costa a Ronda"
+)) for entry in entries):
+    fail("trayectoria: revisa el fundador y el texto del hito de 1965 (decisión 7)")
+if "Detrás de cada hogar hay seis décadas de oficio" not in visible_text(story):
+    fail("trayectoria: falta la frase sobre los hogares de la familia (decisión 8)")
+for name in ("Edificio Bahía", "Edificio San Juan Bosco"):
+    rows = [entry for entry in entries if name in visible_text(entry)]
+    if len(rows) != 1 or "<a " in rows[0] or visible_text(story).count(name) != 1:
+        fail(f"trayectoria: {name} solo debe aparecer como fila sin ficha (decisión 9)")
+
 # Tanto los símbolos como los códigos de moneda pueden ir antes o después.
 # El signo de euro al final de una frase no es un límite de palabra.
 camp = os.path.join(ROOT, "proyectos", "campanario-golf-villas")
