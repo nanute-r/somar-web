@@ -7,6 +7,7 @@ Termina con «OK» o con la lista de fallos (código de salida 1).
 """
 import html, json, os, re, sys
 from urllib.parse import urlparse, unquote
+from xml.etree import ElementTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {"fonts", "img", ".git", "_build", "docs", "node_modules"}
@@ -51,6 +52,12 @@ BANNED = [
     (r"Solicitar presentación|Request a presentation", "llamada a inversores demasiado obvia (decisión 11)"),
 ]
 
+# La ruta de publicación se deduce de la página y el dominio de GitHub Pages.
+with open(os.path.join(ROOT, "CNAME"), encoding="utf-8") as domain:
+    site = "https://" + domain.read().strip() + "/"
+published = set()
+metadata = {"título ES": set(), "título EN": set(), "descripción": set()}
+
 for p in pages:
     raw = open(p, encoding="utf-8").read()
     text = visible_text(raw)
@@ -65,8 +72,31 @@ for p in pages:
         fail(f"{rel(p)}: hay un botón a llms.txt (decisión 16)")
     if re.search(r"Geist|monospace", raw):
         fail(f"{rel(p)}: aparece Geist o una fuente monoespaciada (decisión 13)")
-    # Enlaces internos (fuera de los scripts)
-    for attr in re.findall(r'(?:href|src)="([^"#]+)', re.sub(r"(?is)<script\b.*?</script>", " ", raw)):
+    for label, pattern in (
+        ("título ES", r"<title\b[^>]*>([^<]+)</title>"),
+        ("título EN", r'<title\b[^>]*\bdata-en="([^"]+)"'),
+        ("descripción", r'<meta name="description" content="([^"]+)"'),
+    ):
+        values = re.findall(pattern, raw)
+        if len(values) != 1 or not values[0].strip() or values[0] in metadata[label]:
+            fail(f"{rel(p)}: {label} ausente o duplicado")
+        metadata[label].update(values)
+    if rel(p) == "404.html":
+        if '<meta name="robots" content="noindex">' not in raw or 'rel="canonical"' in raw:
+            fail("404.html: debe mantener noindex y omitir la URL canónica")
+    else:
+        url = site + rel(p).replace(os.sep, "/").removesuffix("index.html")
+        published.add(url)
+        if (re.findall(r'<link rel="canonical" href="([^"]+)"', raw) != [url]
+                or re.findall(r'<meta property="og:url" content="([^"]+)"', raw) != [url]):
+            fail(f"{rel(p)}: la URL canónica y og:url deben coincidir con {url}")
+
+    # Comprobar también las variantes de pantalla, el visor y sus miniaturas.
+    markup = re.sub(r"(?is)<script\b.*?</script>", " ", raw)
+    links = re.findall(r'\s(?:href|src|data-full|data-preview)="([^"#]+)', markup)
+    for srcset in re.findall(r'\s(?:image)?srcset="([^"]+)"', markup):
+        links.extend(item.split()[0] for item in srcset.split(",") if item.strip())
+    for attr in links:
         u = urlparse(attr)
         if u.scheme in ("http", "https"):
             if u.netloc.endswith("gruposomarproperties.com"):
@@ -88,6 +118,15 @@ for extra in ["llms.txt", "sitemap.xml", "robots.txt"]:
         fail(f"falta {extra}")
         continue
     s = open(fp, encoding="utf-8").read()
+    if extra == "sitemap.xml":
+        try:
+            locations = [node.text for node in ElementTree.fromstring(s).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+            if sorted(locations) != sorted(published):
+                fail("sitemap.xml: las URL deben coincidir con las páginas públicas, sin duplicados")
+        except (ElementTree.ParseError, TypeError):
+            fail("sitemap.xml: XML o URL no válidos")
+    if extra == "robots.txt" and f"Sitemap: {site}sitemap.xml" not in s.splitlines():
+        fail("robots.txt: falta la referencia al sitemap del dominio")
     for pat, why in BANNED:
         if re.search(pat, s, re.I if pat != r"Guerbos\b" else 0):
             fail(f"{extra}: {why}")
