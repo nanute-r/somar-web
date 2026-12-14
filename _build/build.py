@@ -169,13 +169,15 @@ HIST_NAMES = {}
 def structured_data(route, title, desc, image):
     url = f"{SITE}/{route}"
     company = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Grupo SOMAR Properties",
-               "url": f"{SITE}/", "telephone": f"+{WA}", "email": MAIL, "areaServed": "Costa del Sol",
+               "url": f"{SITE}/", "logo": f"{SITE}/favicon-512.png", "telephone": f"+{WA}", "email": MAIL, "areaServed": "Costa del Sol",
                "address": {"@type": "PostalAddress", "addressLocality": "Marbella", "addressRegion": "Málaga", "addressCountry": "ES"}}
     types = {"nosotros/": "AboutPage", "trayectoria/": "AboutPage", "contacto/": "ContactPage", "proyectos/": "CollectionPage", CAMP: "CollectionPage"}
     document = {"@type": types.get(route, "WebPage"), "@id": f"{url}#webpage", "url": url, "name": title,
                 "description": desc, "primaryImageOfPage": {"@type": "ImageObject", "url": image}, "inLanguage": ["es", "en"],
                 "publisher": {"@id": company["@id"]}}
     graph = [company, document]
+    if not route:
+        graph.append({"@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/", "name": "Grupo SOMAR Properties", "alternateName": ["Grupo SOMAR", "SOMAR"], "publisher": {"@id": company["@id"]}, "inLanguage": ["es", "en"]})
     if route:
         names = {"": "Inicio", "proyectos": "Proyectos", "campanario-golf-villas": "Campanario Golf Villas",
                  "edificio-museo": "Edificio Museo", "nosotros": "Nosotros", "contacto": "Contacto", "datos": "SOMAR en datos", "trayectoria": "Trayectoria", "inversores": "Inversión"}
@@ -291,7 +293,11 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 <title data-en="{html.escape(title_en, quote=True)}">{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
 {search_meta}
+<link rel="icon" href="{P}favicon.ico" sizes="48x48">
 <link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{P}favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="{P}apple-touch-icon.png">
+<link rel="manifest" href="{P}site.webmanifest">
 <meta name="theme-color" content="#0e1317">
 {resources}
 <script>
