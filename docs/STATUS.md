@@ -1,6 +1,29 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
-## Estado
+## Hito 9 · Contraste con los planos acotados
+
+Los [tres PDF originales](planos/) contienen tres láminas por villa. Se conservan todas las cifras comerciales de `VILLAS` en `_build/build.py`, los planos ya publicados y el comparador. Las medidas de la maqueta proceden de estas láminas. No sustituyen la ficha de venta.
+
+| Villa | Dormitorios en la web | Lectura de las láminas | Para confirmar con la familia |
+| --- | ---: | --- | --- |
+| [4](planos/VILLA%204%20PLANOS%20REALES%20ACOTADOS.pdf) | 4 | Tres camas dobles en primera y una en la estancia de 12,35 m² del sótano ampliado. En baja se dibuja una mesa de trabajo en 7,75 m². | El recuento encaja si se incluye el dormitorio del sótano. La sala de 77,45 m² incluye una cocina. |
+| [5](planos/VILLA%205%20PLANOS%20REALES%20ACOTADOS.pdf) | 4 | Tres dormitorios amueblados en primera. En baja se dibuja una mesa en 8,00 m². En el sótano ampliado hay una estancia de 18,10 m² sin uso rotulado y una sala de 52,05 m² con cocina. | Identificar qué estancia se computa como cuarto dormitorio. En el modelo la de 18,10 m² se identifica como estancia. |
+| [8](planos/VILLA%208%20PLANOS%20REALES%20ACOTADOS.pdf) | 4 | **21-10-2026. Cinco dormitorios rotulados**. En primera hay tres (9,55, 9,30 y 19,00 m²) y en el sótano ampliado otros dos (9,60 m² cada uno), además de pasillo, salón, cocina y comedor (30,90 m²), baño, lavadero y cuarto de máquinas. El despacho de 8,60 m² está en baja. | Confirmar si la distribución de la tercera lámina se ofrece de serie o como variante y qué cómputo comercial corresponde. |
+
+### Superficies en m²
+
+| Villa | Web · construido / sótano / total construido | Suma de rótulos interiores del plano · sótano / baja / primera | Web · terrazas / cubierta | Rótulos exteriores del plano · baja / primera | Piscina web / rectángulo del plano |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 347,64 / 157,82 / 529,56 | 126,00 / 88,45 / 67,10 | 121,35 / 47,40 | 3,90 + 37,75 / 5,00 + 57,60 | 18,73 / ≈18,75 |
+| 5 | 372,15 / 174,96 / 525,97 | 143,45 / 85,60 / 76,35 | 106,20 / 44,97 | 37,50 / 10,35 + 37,55 | 18,75 / ≈18,75 |
+| 8 | 254,40 / 92,05 / 362,70 | 62,50 / 63,25 / 58,40 | 79,65 / 24,06 | 3,60 + 19,80 / 27,15 | 13,62 / **15,00** |
+
+- Se suman solo los rótulos interiores de cada planta, incluidas las escaleras cuando tienen cifra propia y el garaje en la 5. Los patios se cuentan aparte (4, de 5,50 y 6,65 m², y 8, de 1,80, 2,70 y 3,05 m²). Las láminas carecen de cuadro de superficies construidas y de desglose completo de terrazas cubiertas, descubiertas y porches. La diferencia entre estos subtotales y las fichas no equivale a un error de superficie.
+- La plaza doble de la 5 figura como garaje de 48,65 m² en el sótano. La ficha recoge 43,16 m² de aparcamiento. Confirmar perímetros y criterio de cómputo. Las parcelas (680,93 / 567,32 / 419,37) y los aparcamientos de 4 y 8 (94,30 / 39,62) carecen de un total directamente cotejable en estas láminas.
+- El vaso de la 8 está acotado a 6,00 × 2,50 m. El rectángulo supera en 1,38 m² la cifra publicada. Confirmar si se descuenta la escalera o se mide otra superficie. En 4 y 5 se estima el rectángulo a escala (≈7,50 × 2,50 m). Son referencias geométricas, sin descontar peldaños.
+
+
+## Estado al cierre del hito 8
 
 **Hito 8 de 8 completado.** Las ocho ramas están listas para revisión. La primera se creó sobre `main` y las siguientes se encadenaron para que cada PR muestre solo su hito. No se ha modificado la rama de publicación.
 
