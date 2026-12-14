@@ -43,13 +43,15 @@ def explorer(n, pool, t, attr):
     <canvas tabindex="0" hidden aria-describedby="studio-help" {attr("aria-label", (f"Maqueta 3D de la Villa {n}", f"3D model of Villa {n}"))}></canvas>
     <span class="studio-tip" aria-hidden="true" hidden></span>
   </div>
-  <div class="room-action" hidden>
-    <span role="status"></span>
-    <button type="button" hidden aria-haspopup="dialog">{t("Ver imagen", "View image")}</button>
-  </div>
   <div class="studio-tools" hidden>
-    <label class="spread">{t("Separar plantas", "Separate floors")}<input type="range" min="0" max="100" value="0"></label>
-    <select hidden aria-hidden="true" tabindex="-1"></select>
+    <button type="button" class="overhead" aria-pressed="false">
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h16v16H2z M8 2v7H2 M8 18v-4 M13 10h5"/></svg>
+      {t("Vista cenital", "Top view")}
+    </button>
+    <div class="room-action" hidden>
+      <span role="status"></span>
+      <button type="button" hidden aria-haspopup="dialog">{t("Ver imagen", "View image")}</button>
+    </div>
     <div class="magnify">
       <button type="button" data-zoom="out" {attr("aria-label", ("Alejar", "Zoom out"))}>−</button>
       <button type="button" data-zoom="reset">{t("Centrar", "Reset")}</button>
@@ -57,8 +59,8 @@ def explorer(n, pool, t, attr):
     </div>
   </div>
   <p id="studio-help">{t("Arrastra para girar y toca una estancia para ver su superficie.", "Drag to rotate and tap a room to see its area.")}
-    <span class="sr">{t("Usa Re Pág y Av Pág para elegir estancia y las flechas para girar, + y − para acercar o alejar e Inicio para centrar.", "Use Page Up and Page Down to select a room and arrow keys to rotate, + and − to zoom and Home to reset.")}</span>
+    <span class="sr">{t("Re Pág y Av Pág eligen estancia. Usa las flechas para girar, Mayús y flechas para desplazar, + y − para el zoom e Inicio para centrar.", "Use Page Up and Page Down to select a room, arrows to rotate, Shift and arrows to pan, + and − for zoom and Home to reset.")}</span>
   </p>
   <p class="studio-caption">{t("Modelo orientativo a partir de los planos del proyecto", "Illustrative model based on the project plans")}</p>
-  <template>{names}<span data-room="choose">{t("Ver estancias", "Browse rooms")}</span></template>
+  <template>{names}</template>
 </dialog>'''

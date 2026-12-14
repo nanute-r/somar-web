@@ -6,7 +6,7 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 
 export function mount(dialog,data,gl){
  const find=q=>dialog.querySelector(q);
- const canvas=gl.canvas,space=canvas.parentElement,range=find('input'),menu=find('select');
+ const canvas=gl.canvas,space=canvas.parentElement,overhead=find('.overhead');
  const levels=[...dialog.querySelectorAll('[data-floor]')];
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,240),scene=new T.Scene();
@@ -36,7 +36,7 @@ export function mount(dialog,data,gl){
  const names=find(':scope > template').content,lang=document.documentElement.lang;
  const label=key=>names.querySelector('[data-room="'+key+'"] [lang="'+lang+'"]').textContent;
  const units=new Intl.NumberFormat(lang,{minimumFractionDigits:2,maximumFractionDigits:2});
- let selected,rooms=[],floor=1,frame=0,zoom,yaw,tilt,spread=0,transition;
+ let selected,rooms=[],floor=1,frame=0,zoom,yaw,tilt,spread=1,transition;
  let width=space.clientWidth,height=space.clientHeight;
  const fingers=new Map();
  let moved=false,offsetX=0,offsetY=0,quality,settle;
@@ -46,7 +46,7 @@ export function mount(dialog,data,gl){
   if(selected)selected.visible=false;
   selected=room;
   if(room)room.visible=true;
-  menu.selectedIndex=rooms.indexOf(room)+1;
+
   requestDraw();
  }
  function choose(room){
@@ -54,7 +54,7 @@ export function mount(dialog,data,gl){
   const key=room?.userData.key||'';
   dialog.dataset.room=key;
   action.hidden=!room;
-  action.querySelector('[role=status]').textContent=room?menu.selectedOptions[0].textContent:'';
+  action.querySelector('[role=status]').textContent=room?room.userData.description:'';
   const render=renders[key];
   image.hidden=!render;
   image.dataset.image=render?'r'+dialog.dataset.villa+'-'+render:'';
@@ -62,15 +62,14 @@ export function mount(dialog,data,gl){
  function populate(){
   choose(null);
   rooms=floors.flatMap((entry,i)=>floor<0||i===floor?entry.rooms:[]);
-  menu.replaceChildren(new Option(label('choose')));
   for(const room of rooms){
    const {name,index}=room.userData;
    const area=name==='pool'?Number(dialog.dataset.pool.replace(',','.')):room.userData.area;
-   const prefix=floor<0?levels[index+1].querySelector('[lang="'+lang+'"]').textContent+' · ':'';
+   const prefix=floor<0?levels[index+1].innerText.trim()+' · ':'';
    const measure=area==null?'':' · '+units.format(area)+' m²';
-   menu.add(new Option(prefix+label(name)+measure));
+   room.userData.description=prefix+label(name)+measure;
   }
-  menu.selectedIndex=0;
+
  }
  function pick(clientX,clientY,commit=false){
   const rect=canvas.getBoundingClientRect();
@@ -80,7 +79,7 @@ export function mount(dialog,data,gl){
   if(commit){choose(hit?.object);return}
   highlight(hit?.object);
   if(!hit)return;
-  tip.textContent=menu.selectedOptions[0].textContent;
+  tip.textContent=hit.object.userData.description;
   tip.hidden=false;
   const half=tip.offsetWidth/2;
   tip.style.left=clamp(clientX-rect.left,half+1,width-half-1)+'px';
@@ -109,13 +108,26 @@ export function mount(dialog,data,gl){
   camera.position.setFromSphericalCoords(80,Math.PI/2-tilt,yaw);
   camera.lookAt(0,0,0);
   camera.updateMatrixWorld();
+  // Los intervalos se miden en coordenadas de cámara. Así ninguna
+  // planta tapa a otra al girar, incluso mirando desde arriba.
   const box=new T.Box3(),vertex=new T.Vector3();
-  for(const [i,{corners,group}] of floors.entries()){
+  const wide=width>height*1.28;
+  let bottom,top;
+  for(const i of [1,0,2]){
+   const {corners,group}=floors[i];
    group.visible=floor<0||i===floor;
    if(!group.visible)continue;
-   group.position.y=(i-1)*spread;
-   group.position.x=(i-1)*spread*.32;
-   for(const corner of corners)box.expandByPoint(vertex.copy(corner).add(group.position).applyMatrix4(camera.matrixWorldInverse));
+   const bounds=new T.Box3();
+   for(const corner of corners)bounds.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
+   vertex.set(0,0,0);
+   if(floor<0){
+    if(i===1){bottom=bounds.min.y;top=bounds.max.y}
+    const dx=wide?(i-1)*Math.min(10,4*width/height):0;
+    const dy=i===1?0:i===0?bottom-bounds.max.y-1.15:top-bounds.min.y+1.15;
+    vertex.set(dx-(bounds.max.x+bounds.min.x)*.5,dy,0).multiplyScalar(spread);
+   }
+   group.position.copy(vertex).applyQuaternion(camera.quaternion);
+   box.union(bounds.translate(vertex));
   }
   const size=box.getSize(new T.Vector3());
   box.getCenter(center);
@@ -138,8 +150,9 @@ export function mount(dialog,data,gl){
  }
  function pose(){
   zoom=1;offsetX=offsetY=0;
-  yaw=width<height&&floor===1?1.29:floor<0?.61:.37;
-  tilt=floor<0?.38:width>height?.79:.98;
+  overhead.setAttribute('aria-pressed','false');
+  yaw=width<height&&floor===1?1.29:floor<0?.34:.37;
+  tilt=floor<0?(width>height?.43:.64):width>height?.84:1.01;
  }
  function show(index,animate=true){
   const previous=floor,oldTilt=tilt;
@@ -147,27 +160,31 @@ export function mount(dialog,data,gl){
   dialog.dataset.level=String(floor);
   levels.forEach(button=>button.setAttribute('aria-pressed',+button.dataset.floor===floor));
   if(index!==previous||!animate)pose();
-  range.value=index<0?76:0;
-  const distance=index<0?2.2+range.valueAsNumber*.085:0;
   transition=null;
-  if(index<0&&animate&&!reduced.matches){
-   transition={from:spread,to:distance,start:performance.now(),tilt:oldTilt,endTilt:tilt};
-  }else spread=distance;
+  spread=1;
+  if(index<0&&previous>=0&&animate&&!reduced.matches){
+   transition={from:0,to:1,start:performance.now(),tilt:oldTilt,endTilt:tilt};
+  }
   populate();
   requestDraw();
  }
  for(const button of levels)on(button,'click',()=>show(+button.dataset.floor));
- on(range,'input',()=>{
-  const value=range.valueAsNumber;
-  if(floor>=0)show(-1,false);
-  range.value=value;
-  transition=null;
-  spread=2.2+value*.085;
+ function stopTransition(){
+  if(transition){tilt=transition.endTilt;transition=null;spread=1}
+ }
+ on(overhead,'click',()=>{
+  stopTransition();
+  const enable=overhead.getAttribute('aria-pressed')!=='true';
+  pose();
+  if(enable){
+   overhead.setAttribute('aria-pressed','true');
+   tilt=Math.PI/2-.0001;
+   yaw=width<height&&floor===1?Math.PI/2:0;
+  }
   interact();
  });
- on(menu,'change',()=>highlight(rooms[menu.selectedIndex-1]));
  function magnify(factor){
-  if(factor===0)pose();
+  if(factor===0){stopTransition();pose()}
   else zoom=clamp(zoom*factor,.65,3.5);
   interact();
  }
@@ -175,6 +192,7 @@ export function mount(dialog,data,gl){
   on(button,'click',()=>magnify({in:1.2,out:1/1.2,reset:0}[button.dataset.zoom]));
  }
  function rotate(dx,dy){
+  overhead.setAttribute('aria-pressed','false');
   yaw-=dx*.009;
   tilt=clamp(tilt+dy*.007,.11,1.55);
   interact();
@@ -186,20 +204,30 @@ export function mount(dialog,data,gl){
    choose(rooms[i<0?0:(i+(e.key==='PageUp'?-1:1)+rooms.length)%rooms.length]);
    return;
   }
+  if(e.shiftKey&&e.key.startsWith('Arrow')){
+   e.preventDefault();
+   pan(({ArrowLeft:-32,ArrowRight:32})[e.key]||0,({ArrowUp:-32,ArrowDown:32})[e.key]||0);
+   return;
+  }
   const action={
    ArrowLeft:()=>rotate(-12,0),ArrowRight:()=>rotate(12,0),
    ArrowUp:()=>rotate(0,14),ArrowDown:()=>rotate(0,-14),
    '+':()=>magnify(1.2),'=':()=>magnify(1.2),'-':()=>magnify(1/1.2),Home:()=>magnify(0)
   }[e.key];
-  if(action){e.preventDefault();transition=null;action()}
+  if(action){e.preventDefault();stopTransition();action()}
  });
  on(canvas,'wheel',e=>{e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-100,100)*.002))});
+ function pan(dx,dy){
+  offsetX=clamp(offsetX+dx,-width*.65,width*.65);
+  offsetY=clamp(offsetY+dy,-height*.65,height*.65);
+  interact();
+ }
  on(canvas,'pointerdown',e=>{
   if(e.button!==0)return;
   canvas.setPointerCapture(e.pointerId);
   moved=fingers.size>0;
   fingers.set(e.pointerId,e);
-  transition=null;
+  stopTransition();
  });
  on(canvas,'pointerleave',e=>{if(e.pointerType==='mouse'){tip.hidden=true;highlight(rooms.find(r=>r.userData.key===dialog.dataset.room))}});
  on(canvas,'pointermove',e=>{
@@ -212,14 +240,12 @@ export function mount(dialog,data,gl){
   if(!moved&&Math.hypot(dx,dy)<4)return;
   moved=true;
   const other=[...fingers.values()].find(p=>p.pointerId!==e.pointerId);
-  if(other||e.shiftKey){
+  if(other||e.shiftKey||overhead.getAttribute('aria-pressed')==='true'){
    if(other){
     const distance=p=>Math.max(1,Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY));
     magnify(distance(e)/distance(old));
    }
-   offsetX=clamp(offsetX+dx/(other?2:1),-width*.65,width*.65);
-   offsetY=clamp(offsetY+dy/(other?2:1),-height*.65,height*.65);
-   requestDraw();
+   pan(dx/(other?2:1),dy/(other?2:1));
   }else rotate(dx,dy);
   fingers.set(e.pointerId,e);
  });
@@ -250,6 +276,6 @@ export function mount(dialog,data,gl){
    object.material?.dispose();
   });
   renderer.dispose();
-  menu.replaceChildren();
+
  };
 }

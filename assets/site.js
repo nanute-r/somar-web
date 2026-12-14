@@ -170,7 +170,7 @@ if(studio&&studio.showModal){
   fallback.hidden=true;
   studio.showModal();
   try{
-   const viewer=await import('./villas/viewer.js?v=10');
+   const viewer=await import('./villas/viewer.js?v=11');
    const {default:plan}=await import('./villas/'+studio.dataset.villa+'.js');
    if(!studio.open||id!==session)return;
    const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
