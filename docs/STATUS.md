@@ -1,5 +1,59 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
+## Hito 12 · Casa completa
+
+[Comparar las 48 capturas con el dossier](hito-12/README.md) · [Cómo se calcula la luz](../tools/iluminacion/README.md)
+
+Base `80cd3e5`, con el hito 11 integrado. «Casa completa» / «Whole house» abre desde el jardín. La vista cenital muestra el perímetro. Se conserva el valor compartido `planta=-1`. Las tres secciones interiores se preparan al elegirlas y conservan los enlaces a las estancias y a sus imágenes. La transición se omite con movimiento reducido. En la portada y las demás páginas ajenas al visor solo se han actualizado los identificadores de caché de CSS y JS. No hay cambios de datos comerciales.
+
+### Procedencia y precisión
+
+Las coordenadas de planta proceden de las láminas a escala 1:100 de [docs/planos](planos/). La baja fija el origen. Los desplazamientos de la tabla están en puntos de la hoja orientada, con X hacia la derecha y Z hacia abajo. Se ajustan con las esquinas comunes de muros, patios y escaleras. El ajuste de registro solo se aplica al montaje exterior.
+
+| Villa | Páginas del PDF en orden sótano, baja, primera | Sótano a baja | Primera a baja | Plano del jardín |
+|---|---|---|---|---|
+| 4 | 3, 2, 1 | −15, +18 | 0, 0 | [plan4-14](../img/plan4-14.jpg) |
+| 5 | 1, 2, 3 | +14, +27 | +52, +40 | [plan5-14](../img/plan5-14.jpg) |
+| 8 | 3, 1, 2, revisión del 21-10-2026 | −78, −16 | −66, +12 | [plan8-14](../img/plan8-14.jpg) |
+
+| Elementos | Referencia que se ha utilizado |
+|---|---|
+| Losas, muros, retranqueos, ventanas, porches, terrazas, patios de luz y piscina única de cada villa | Perímetros y huecos de las láminas anteriores. Las plantas bajas fijan los vasos y las zonas pavimentadas. Las imágenes 000 y 002 guían el acabado de las coronaciones. |
+| Villa 4 | [Jardín](../img/r4-000.webp), [frente](../img/r4-002.webp) y [acceso](../img/r4-004.webp). Pilares claros, canto oscuro corrido, peto blanco con tramos de vidrio, lamas y madera de la entrada. Se trata como opaco el paño del vestidor de la primera. Las dos tumbonas corresponden a la planta baja. |
+| Villa 5 | [Jardín](../img/r5-000.webp), [calle](../img/r5-002.webp) y [lateral](../img/r5-004.webp). Volumen inferior en piedra, vidrio en esquina, vuelo oscuro en L, barandillas y carpintería superior. El portón, el muro hacia Somontano y la escalera de tres tramos siguen las láminas 1 y 2. |
+| Villa 8 | [Porche](../img/r8-000.webp), [piscina](../img/r8-002.webp) y [acceso](../img/r8-004.webp). Volumen blanco sobre el porche, peto opaco lateral y vidrio frontal, lamas, ciprés y comedor exterior. La baja de la revisión acotada prevalece sobre el plano de jardín para la piscina y las dos tumbonas. |
+| Césped, caminos, aparcamiento, muros de piedra, setos y arbolado | Los planos de jardín completan las zonas que quedan fuera de los PDF. La esquina exterior del aparcamiento de la Villa 4 se obtiene prolongando los bordes visibles. Las copas sitúan los ejemplares. Palmeras, olivos, setos y arbustos se interpretan con los exteriores 000, 002, 004 y 014 de cada dossier. Especies, alturas y densidades son orientativas. |
+| Luz y materiales | La caliza, el enfoscado, los cantos antracita, la madera, el vidrio, el agua y la cubierta plana se interpretan a partir de los mismos exteriores. La iluminación de tarde es artística. Se precalculan el sol y la oclusión de contacto en un atlas por villa. El shader calcula la respuesta especular y un reflejo aproximado del entorno. |
+
+**Pendiente de contrastar con alzados y levantamiento de parcela.** Los PDF no incluyen secciones verticales acotadas. Para representar las plantas unidas se han tomado como hipótesis 2,95 m del sótano a la baja y 3,22 m de la baja a la primera. Los espesores, remates de cubierta, alturas de huecos, petos y desniveles son interpretaciones visuales. La maqueta es orientativa.
+
+El área del contorno dibujado resulta aproximadamente 680,21 m², 567,55 m² y 411,72 m² para las villas 4, 5 y 8. Las superficies de parcela de la web se mantienen en 680,93 m², 567,32 m² y 419,37 m². En la Villa 8 la diferencia gráfica es del 1,8 %. Se ha respetado el trazado sin deformar las coordenadas para ajustar el área.
+
+### Verificación
+
+- Generación y comprobación antes de cada commit con `python3 _build/build.py && python3 _build/check.py`. El comprobador también verifica la existencia de los tres atlas nuevos.
+- Chromium 156 a 390, 768 y 1440 px en español e inglés. Se revisaron las cuatro vistas en cada combinación y las 19 páginas regeneradas. Cero errores de consola en las pruebas. Se verificaron vista cenital, zoom, selección por teclado, vuelta de la galería, enlace compartido y apertura directa de estancia.
+- WebKitGTK 2.52.6 mostró las cuatro vistas interactivas. Firefox ESR 153.8.0 sin pantalla utilizó el respaldo estático. Se probaron también las cuatro vistas en Chromium con WebGL desactivado. No se probó Safari en un iPhone físico.
+- En una visita ordinaria no se descargan módulos ni texturas del visor antes de pulsar el botón. Un enlace compartido con planta abre directamente el visor. Con 2–4 GB declarados se reducen los polígonos de vegetación, las sombras superpuestas y la resolución máxima. Con ahorro de datos, recursos mínimos o sin WebGL se ofrecen las vistas WebP.
+
+Los pesos proceden de `encodedBodySize` en Chromium con caché vacía y gzip local. El total incluye Three.js, módulos, mapas de luz y miniaturas de las cuatro vistas. Se excluyen las imágenes grandes de la galería. El conjunto de todos los módulos, Three.js, los doce atlas y los doce respaldos de las tres villas ocupa 2,83 MB comprimidos.
+
+| Villa | Al abrir | Tras recorrer las cuatro vistas | Triángulos de Casa completa | Triángulos con 4 GB |
+|---|---:|---:|---:|---:|
+| 4 | 541 332 B | 707 332 B | 65 350 | 40 787 |
+| 5 | 524 219 B | 698 041 B | 64 128 | 42 164 |
+| 8 | 495 242 B | 650 506 B | 51 217 | 36 009 |
+
+Lighthouse móvil 12.8.2 en el servidor local, antes de la interacción. El giro se midió por separado en Chromium con ventana de 1440 × 900 y avance continuo por teclado. Solo se contaron fotogramas con llamadas de dibujo WebGL.
+
+| Villa | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | FPS de Casa completa | FPS de baja |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 98 | 100 | 100 | 100 | 2,33 s | 13,9 | 22,7 |
+| 5 | 99 | 100 | 100 | 100 | 2,11 s | 13,2 | 20,7 |
+| 8 | 99 | 100 | 100 | 100 | 2,11 s | 14,8 | 23,7 |
+
+**Queda pendiente validar los 50 fps en un portátil medio.** El entorno de prueba carece de GPU física. Chromium utilizó SwiftShader por CPU, con resolución adaptativa de 518 × 247 durante el giro. En reposo se recupera la resolución de detalle y se suspende el dibujo continuo.
+
 ## Hito 11 · Visor de las villas 4, 5 y 8
 
 Sobre `a212253`. Se conserva la portada sin control de hora. Se mantienen el plano de las ocho parcelas, los planos de cada villa, las superficies y los datos comerciales.
