@@ -1,5 +1,29 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
+## Hito 13 · Cada planta en su parcela
+
+[Comparar las 72 capturas antes y después en ES y EN](hito-13/README.md) · Base `9a4bff4`
+
+- **Baja.** Se dibujan los mismos triángulos de terreno, césped, caminos, accesos y muros y las mismas instancias de vegetación que en «Casa completa». Se conservan la piscina, los porches y los solados de la sección que ya coincidían en planta. Las tumbonas y la mesa exterior pasan de una vista a otra sin copias. En las villas 4 y 8 el acceso rodado se ve en esta planta.
+- **Sótano.** La línea de parcela sirve para situar el corte. Los muros de los dos patios de la Villa 4 y los tres de la Villa 8 siguen la página 3 de sus [planos](planos/). La página 1 de la Villa 5 sitúa el patio tras el ventanal y el umbral del garaje junto a la calle Somontano. El [render de calle](../img/r5-002.webp) confirma la posición del portón. Se muestra el acceso directo con el primer tramo de escalera peatonal. El plano no acota una rampa ni rotula la superficie del patio, así que se ha omitido la pendiente y el patio solo lleva nombre.
+- **Primera.** La planta se sitúa sobre la parcela con el registro del hito 12. El jardín, los pavimentos y la piscina se aclaran en conjunto. En baja y primera se dibuja la sección sobre el exterior para que las copas se recorten contra el interior al girar.
+- **Encuadre.** La cámara proyecta el contorno, la planta y el espacio que ocupan las copas sobre los dos ejes del lienzo. El margen mínimo observado dentro del lienzo en el encuadre inicial fue de 12,6 px a 360, 13,3 px a 390, 31,9 px a 768 y 24,4 px a 1440. Se mantiene el zoom manual para inspeccionar detalles.
+
+### Comprobaciones del hito 13
+
+- `python3 _build/build.py && python3 _build/check.py` antes de cada commit. Las únicas diferencias en los HTML generados son las versiones de caché de CSS y JS. Sin cambios en los datos comerciales, los controles o los enlaces a imágenes.
+- Comparación de los triángulos y las coordenadas del atlas de «Casa completa» con la base, y de las matrices del arbolado. Las once piezas de cada piscina mantienen sus coordenadas entre ambas vistas.
+- Chromium 156 con capturas de las 19 páginas a 390, 768 y 1440 px en ambos idiomas. Prueba adicional del visor a 360 × 780, incluida la vista cenital. 148 selecciones por toque o ratón y 20 aperturas de la galería con retorno a la misma estancia. Se probaron también teclado, zoom, compartir, enlace directo, movimiento reducido y respaldo sin WebGL. Cero errores de consola en las pruebas.
+- WebKitGTK 2.52.6 mostró el modelo interactivo y Firefox ESR 153.8.0 sin pantalla usó los WebP. Los tamaños móviles se emularon en escritorio.
+
+Lighthouse móvil 12.8.2 sobre la generación local servida con gzip. Las puntuaciones corresponden a la carga de la ficha. El visor se descarga al abrirlo. La última columna suma los recursos comprimidos del visor tras recorrer las cuatro vistas, incluidas las miniaturas.
+
+| Villa | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | CLS | Visor |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 99 | 100 | 100 | 100 | 2,257 s | 0,00011 | 709 674 B |
+| 5 | 99 | 100 | 100 | 100 | 2,031 s | 0,00011 | 701 484 B |
+| 8 | 99 | 100 | 100 | 100 | 2,034 s | 0,00011 | 654 270 B |
+
 ## Hito 12 · Casa completa
 
 [Comparar las 48 capturas con el dossier](hito-12/README.md) · [Cómo se calcula la luz](../tools/iluminacion/README.md)
