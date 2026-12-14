@@ -136,8 +136,16 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
         label = (f"Ampliar plano · {alt[0]}", f"Enlarge plan · {alt[1]}")
         preview = f' data-focus="{x} {y} {width}" style="--focus:{x:.0%}"'
         cue = f'<span class="enlarge">{t("Ampliar plano", "Enlarge plan")}</span>'
+    if gal == "h" and (stem.startswith(("h-dj-", "h-ca-")) or stem in ("h-donajulia", "h-cartagena")):
+        # Limitar la descarga del mosaico en móvil. El visor usa el original.
+        width = 640 if "w" in cls else 360
+        thumb = resized(stem, width, "archivo", 72).split()[0]
+        source = f'<source media="(max-width:700px)" type="image/webp" srcset="{thumb}">'
+        photo = pic(stem, alt, sizes).replace("<picture>", "<picture>" + source, 1)
+    else:
+        photo = pic(stem, alt, sizes)
     return (f'<a href="{{P}}img/{stem}.jpg" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp"{preview} '
-            f'{localized_attr("aria-label", label)}>{pic(stem, alt, sizes)}{cue}</a>')
+            f'{localized_attr("aria-label", label)}>{photo}{cue}</a>')
 
 
 LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 16 7l13 10"/><path d="M8 25V14M24 25V14M3 25h26"/></svg>'
@@ -581,6 +589,7 @@ for n, v in VILLAS.items():
          f"Villa {n} en El Campanario Golf, Estepona: {v['bed']} dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"], contact_bar=villa_contact(n)))
 
 # EDIFICIO MUSEO
+BOOKING = "https://www.sohohoteles.com/destinos/apartamentos-soho-boutique-museo-1-llave/"
 P = "../../"
 TYPES = [("35 m²", "Loft", t("Para 2 · hasta 3", "Sleeps 2 · up to 3")), ("60 m²", t("1 dormitorio", "1 bedroom"), t("Para 2 · hasta 4", "Sleeps 2 · up to 4")),
          ("55 m²", t("Dúplex 2 dormitorios", "2-bedroom duplex"), t("Terraza con vistas a la Alcazaba", "Terrace facing the Alcazaba"))]
@@ -592,7 +601,7 @@ body = f'''
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>{t("Edificio Museo","Edificio Museo")}</span></nav>
     <h1>{t("Edificio Museo","Edificio Museo")}</h1>
     <p class="lead">{t("En la calle Marquesa de Moya, a dos minutos del Museo Picasso, la familia es propietaria de un edificio de 14 apartamentos en el centro histórico de Málaga.", "Our family owns this building of 14 apartments on Calle Marquesa de Moya in Málaga’s old town, two minutes from the Picasso Museum.")}</p>
-    <div class="row on-img"><a class="btn solid" href="https://www.sohohoteles.com/destinos/apartamentos-soho-boutique-museo-1-llave/">{t("Reservar una estancia","Book a stay")}</a></div>
+    <div class="row on-img"><a class="btn solid" href="{BOOKING}">{t("Reservar en Soho Boutique","Book with Soho Boutique")}</a></div>
     {stats([("14", t("Apartamentos","Apartments")), ("2′", "Museo Picasso"), ("3′", "Alcazaba"), ("5′", t("Catedral","Cathedral"))])}
   </div>
 </section>
@@ -602,10 +611,12 @@ body = f'''
   <div class="data" style="margin-top:28px">{"".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b, _ in TYPES)}</div></div>
   <div class="ph rv" style="aspect-ratio:1">{pic("museo-entrada", ("Entrada del edificio con la placa de Soho Boutique", "Building entrance with the Soho Boutique sign"), "(max-width:860px) 100vw, 50vw")}</div>
 </div></section>
-<section class="band" style="padding-top:0"><div class="wrap"><div class="scarce rv">
-  <div><h2>{t("A dos minutos del Museo Picasso", "Two minutes from the Picasso Museum")}</h2></div>
+<section class="band" style="padding-top:0"><div class="wrap split">
+  <div class="walk-copy"><h2>{t("A dos minutos del Museo Picasso", "Two minutes from the Picasso Museum")}</h2>
   <p class="lead">{t("Desde la calle Marquesa de Moya se llega a pie a la Alcazaba en tres minutos y a la Catedral en cinco. Los catorce apartamentos se distribuyen entre lofts, apartamentos de un dormitorio y dúplex.", "From Calle Marquesa de Moya, the Alcazaba is a three-minute walk away and the cathedral is five minutes away. The fourteen apartments include lofts, one-bedroom apartments and duplexes.")}</p>
-</div></div></section>
+  <a class="btn solid" href="{BOOKING}">{t("Reservar en Soho Boutique", "Book with Soho Boutique")}</a></div>
+  {museum_walk()}
+</div></section>
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Tres formas de quedarse","Three ways to stay")}</h2></div></div>
   <div class="specs">{"".join(f'<div class="rv"><span class="label">{c}</span><h3>{b} · {a}</h3><p>{t("Cocina equipada, baño completo, wifi y aire acondicionado.","Fitted kitchen, full bathroom, Wi-Fi and air conditioning.")}</p></div>' for a, b, c in TYPES)}</div>

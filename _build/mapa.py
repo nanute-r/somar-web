@@ -116,3 +116,63 @@ def costa_map(P):
     <p>{t("Elaborado con Copernicus WorldDEM-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA. Todos los derechos reservados.", "Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.")}</p>
   </details>
 </div>'''
+
+
+
+# Encuadres para proyectos fuera de la Costa del Sol. Natural Earth 1:10m
+# (coastline y populated_places_simple), simplificados al tamaño del recuadro.
+# Punto del municipio, no de la parcela. No se solicitan mapas externos.
+OUTSIDE = {
+    "edificio-evemarina-las-palmas": ((540, 142),
+        "M580,213 568,187 556,128 555,100 563,88 571,84 572,76 566,63 562,61 531,66 535,101 511,108 446,94 367,94 311,77 296,81 276,74 253,74 260,89 262,109 258,127 246,136 251,161 234,186 208,208 189,220 149,239 139,248 134,260 133,276 139,304 134,324 140,344 170,402 184,415 206,426 219,443 275,485 311,495 356,498 387,514 399,509 426,482 517,456 564,408 595,394 597,379 580,346 590,324 598,315 609,311 609,304 596,287 609,234 605,228 580,213Z"),
+    "town-center-cartagena-golf": ((445, 309),
+        "M369,600 369,591 378,580 394,575 420,529 425,486 430,475 353,521 311,564 268,588 249,585 264,550 309,524 325,503 340,478 343,467 339,454 342,445 366,446 358,429 366,411 374,432 396,427 446,394 437,319 430,319 421,325 416,318 409,290 402,290 395,307 380,312 394,276 420,259 450,226 460,220 443,258 439,276 456,284 470,275 476,253 474,205 470,201 452,198 460,177 458,154 454,145 441,142 437,137 452,118 488,108 510,92 510,86 502,76 503,71 526,60 542,59 545,46 549,46 557,37 564,26 564,21 596,7 625,0 930,0 930,600Z"
+        "M371,344 383,333 423,349 425,361 414,373 392,369 383,374 376,394 367,394 362,365 365,352 371,344Z"),
+}
+
+
+def mini_map(project):
+    slug = project["slug"]
+    if slug in OUTSIDE:
+        (x, y), land = OUTSIDE[slug]
+        caption = t("Ciudad de referencia", "Reference city")
+        backdrop = ""
+    else:
+        pin = next(p for p in map_pins("") if p[6].endswith(f"/{slug}/"))
+        x, y = _xy(pin[1], pin[2])
+        land = f"M0,0 0,600 {COAST} 925,0Z"
+        caption = t("Ubicación aproximada", "Approximate location")
+        backdrop = pic("relieve", "", "min(85vw, 490px)")
+    return f'''<figure class="locator">
+{backdrop}
+      <svg viewBox="0 0 925 600" aria-hidden="true" focusable="false">
+        <path fill="#f6f3eb" fill-opacity=".76" stroke="#987642" stroke-width="3" d="{land}"/>
+        <circle cx="{x}" cy="{y}" r="48" fill="#b08d57" opacity=".28"/>
+        <circle cx="{x}" cy="{y}" r="21" fill="#0e1317" stroke="white" stroke-width="6"/>
+      </svg>
+      <figcaption><strong>{project["place"]}</strong> · {caption}</figcaption>
+    </figure>'''
+
+
+def museum_walk():
+    # Diagrama de tiempos a pie. Los trazos no representan calles.
+    stops = [
+        (61, 48, "Museo Picasso", 2, "M179 137 V48 H61"),
+        (302, 137, "Alcazaba", 3, "M179 137 H302"),
+        (80, 224, t("Catedral", "Cathedral"), 5, "M179 137 V224 H80"),
+    ]
+    paths = "".join(f'<path d="{path}"/><circle cx="{x}" cy="{y}" r="5" fill="#fafaf9"/>' for x, y, _, _, path in stops)
+    labels = "".join(f'<li style="left:{x/3.6:.2f}%;top:{y/2.8:.2f}%"><strong>{name}</strong><span>{minutes} min</span></li>'
+                     for x, y, name, minutes, _ in stops)
+    return f'''<figure class="walk">
+      <figcaption>{t("A pie desde el Edificio Museo", "Walking from Edificio Museo")}</figcaption>
+      <div>
+        <svg viewBox="0 0 360 280" aria-hidden="true" fill="none" stroke="#b08d57" stroke-width="1.5">
+          {paths}
+          <circle cx="179" cy="137" r="14" fill="#0e1317"/>
+          <path d="M172 137l7-6 7 6m-12-1v7h10v-7" stroke="white"/>
+        </svg>
+        <b>Edificio Museo</b>
+        <ul>{labels}</ul>
+      </div>
+    </figure>'''

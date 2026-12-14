@@ -154,17 +154,17 @@ for i, h in enumerate(HP):
     body = f'''{hero}
 <section class="band"><div class="wrap split" style="align-items:start">
   <div class="rv"><span class="label">{t("El proyecto", "The project")}</span>{"".join(f'<p class="lead" style="margin-top:20px">{x}</p>' for x in h["intro"])}</div>
-  <div class="ficha rv"><span class="label">{t("Ficha", "Fact file")}</span>{ficha}</div>
+  <div><div class="ficha rv"><span class="label">{t("Ficha", "Fact file")}</span>{ficha}</div>{mini_map(h)}</div>
 </div></section>
 {gal_html}
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Claves del proyecto", "Project highlights")}</h2></div></div>
   <div class="specs">{claves}</div>
 </div></section>
-<section class="band"><div class="wrap"><div class="pager rv">
-  <a href="../{prv["slug"]}/"><span class="label">{t("Anterior","Previous")}</span><h3 style="margin-top:10px">{prv["name"]}</h3></a>
-  <a href="../{nxt["slug"]}/"><span class="label" style="justify-content:flex-end">{t("Siguiente","Next")}</span><h3 style="margin-top:10px">{nxt["name"]}</h3></a>
-</div>
+<section class="band"><div class="wrap"><nav class="pager rv" {localized_attr("aria-label", ("Otros proyectos históricos", "Other historical projects"))}>
+  <a rel="prev" href="../{prv["slug"]}/"><span class="label">{t("Anterior","Previous")}</span><h3 style="margin-top:10px">{prv["name"]}</h3></a>
+  <a rel="next" href="../{nxt["slug"]}/"><span class="label" style="justify-content:flex-end">{t("Siguiente","Next")}</span><h3 style="margin-top:10px">{nxt["name"]}</h3></a>
+</nav>
 <div class="row rv" style="margin-top:28px;justify-content:center"><a class="btn" href="../">{t("Toda la trayectoria", "Full track record")}</a><a class="btn solid" href="{P}proyectos/">{t("Proyectos actuales", "Current projects")}</a></div>
 </div></section>
 '''

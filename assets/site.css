@@ -836,6 +836,25 @@ html:has(.studio[open]){overflow:hidden}
 #obra{scroll-margin-top:calc(20px - clamp(72px,10vw,150px))}
 
 
+/* Mapas estáticos de las fichas */
+.locator{margin:24px 0 0;position:relative;isolation:isolate;background:#e5e9e9;border-radius:var(--r);overflow:hidden}
+.locator img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62;z-index:-1}
+.locator svg{display:block;width:100%}
+.locator figcaption{background:var(--ink);color:white;font-size:15px;padding:15px 20px}
+.locator strong{font-weight:450;color:var(--acc-glow)}
+.walk-copy p{margin:22px 0}
+.walk{margin:0;border:1px solid var(--line);background:white;border-radius:var(--r);overflow:hidden}
+.walk figcaption{padding:16px 8px;font-size:16px;text-align:center;border-bottom:1px solid var(--line)}
+.walk>div{position:relative}
+.walk svg{width:100%;display:block}
+.walk ul{margin:0;padding:0;list-style:none}
+.walk li,.walk b{position:absolute;text-align:center;white-space:nowrap;line-height:1.25;font-size:clamp(14px,1.3vw,18px)}
+.walk b{top:59%;left:50%;transform:translateX(-50%);font-weight:500;background:white;padding:2px 10px}
+.walk li{transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:26px}
+.walk strong{font-weight:500}
+.walk li>span{color:var(--acc-text);font-weight:450}
+@media(max-width:460px){.walk li{gap:18px}.walk b{font-size:13px}}
+
 .hhero{padding:150px 0 clamp(56px,8vw,110px);position:relative;overflow:hidden}
 .hhero h1{max-width:13ch}
 .hhero .crumbs{color:var(--mute-dark)}
