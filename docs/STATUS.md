@@ -1,5 +1,69 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
+## Hito 10 · Compartir la visita y recorrer los proyectos
+
+Rama `mejora/hito-10` a partir de `11cb330`. Se mantienen los dormitorios publicados de las villas 4, 5 y 8 (4, 3 y 5 respectivamente), los precios a consultar y el resto de datos comerciales. Todas las páginas se generan con `_build/build.py`. [Capturas comparadas de las 19 rutas](hito-10/README.md).
+
+### Visita de las villas
+
+- **Compartir** en la ficha y el visor conserva el idioma y, tras explorar, la planta y la estancia seleccionadas. Por ejemplo, `?lang=en&planta=1&estancia=1-living-1` abre directamente el salón de la planta baja. Los niveles −1, 0, 1 y 2 representan conjunto, sótano, baja y primera. El comparador recupera la parcela mediante `?lang=es&parcela=5#masterplan`. En móvil se usa la función de compartir del sistema cuando está disponible. En escritorio se copia la URL y, si se deniega el portapapeles, se ofrece el enlace para copiarlo.
+- El acceso a WhatsApp de cada villa ofrece información, visita privada y videollamada con el nombre de la villa y un mensaje en el idioma activo. El destinatario es +34 617 44 30 29.
+- Tocar, hacer clic o recorrer las estancias con Av Pág y Re Pág permite seleccionar una. «Ver imagen» abre la galería encima de la maqueta. Al cerrar, la cámara, la planta y la estancia siguen en el visor.
+
+### Correspondencia entre planos e imágenes
+
+Se han usado los planos del proyecto, las estancias de `assets/villas/`, los renders y los textos de la galería. El salón, el comedor y la cocina forman un único espacio en cada planta baja. La vista exterior muestra la fachada y la piscina junto a la terraza o porche.
+
+| Estancia | Villa 4 | Villa 5 | Villa 8 |
+|---|---|---|---|
+| Salón, comedor y cocina de la planta baja | `r4-006.webp` | `r5-006.webp` | `r8-006.webp` |
+| Dormitorio principal de la primera planta | `r4-008.webp` | `r5-008.webp` | `r8-008.webp` |
+| Exterior de la planta baja | Terraza de 37,75 m² · `r4-000.webp` | Terraza de 37,50 m² · `r5-000.webp` | Porche de 19,80 m² · `r8-000.webp` |
+| Baño de la primera planta | 5,40 m² junto al vestidor · `r4-010.webp` | — | — |
+
+En Villa 4 la distribución de la ducha y el lavabo doble permite identificar el baño. Los renders `r5-010` y `r8-010` siguen en sus galerías. Para enlazarlos hace falta confirmar a qué baño corresponden. El resto de las estancias, incluidas las terrazas superiores y los sótanos, queda sin enlace por falta de correspondencia inequívoca.
+
+### Seguimiento de P1 y P2
+
+- **Trayectoria** conserva los nueve hitos. En móvil destacan 1965, Doña Julia y la actualidad. Los otros seis se pueden desplegar, al igual que el archivo tras sus cuatro primeras fotografías. Sin JavaScript se lee todo. La altura inicial a 390 px pasa de 13.174 a 8.308 px en ES y de 13.228 a 8.405 px en EN. Las fotos recuperan el color al entrar en pantalla o al recibir el foco.
+- **Fichas históricas** incorporan la ubicación y la navegación anterior y siguiente con nombres y relaciones de enlace. Cuatro reutilizan el mapa de la Costa del Sol. Las Palmas y Cartagena de Indias quedan fuera de su extensión y muestran la ciudad de referencia sobre contornos simplificados de [Natural Earth 1:10m](https://www.naturalearthdata.com/), capas de costa y ciudades. Todos los mapas son locales y las posiciones son orientativas.
+- **Doña Julia y Cartagena** mantienen una única precarga de imagen activa por ancho y añaden 15 miniaturas móviles WebP. Las imágenes completas se conservan en el visor. La base actual ya cumplía el objetivo de LCP en este entorno (2,11 s y 2,03 s). Las nuevas medidas se recogen abajo.
+- **Edificio Museo** incluye un esquema SVG de los tiempos a pie ya publicados, 2 minutos al Museo Picasso, 3 a la Alcazaba y 5 a la Catedral. El enlace de Soho Boutique identifica el destino tanto en portada como junto al esquema.
+- **Campanario** extiende la distribución de seis prestaciones en dos filas de tres a partir de 701 px. En pantallas estrechas se mantiene la lectura en una columna.
+- **Ya resuelto en la base y verificado**. A 390 px Contacto ofrece solo las opciones del idioma activo y deja el formulario libre del flotante. Inversión muestra las cuatro pestañas en dos filas. Nosotros abre con `r5-000` e Inversión con `r4-014`. El último proyecto cierra el catálogo a todo el ancho. Datos incluye el título de segundo nivel «Preguntas frecuentes» y alcanza 100 en accesibilidad. Se conservan las salidas y la exclusión de buscadores de la página 404.
+
+### Comprobaciones
+
+Generación y comprobación de las 19 páginas antes de cada commit. Chromium con Playwright a 390, 768 y 1440 px, ES y EN. Las 114 vistas finales no dieron errores de consola, excepciones, respuestas HTTP de error ni desbordamiento horizontal. Se guardan las comparativas a 390 y 1440 px y ejemplos de los controles abiertos.
+
+Se comprobaron las tres villas en las seis combinaciones de ancho e idioma, la selección del comparador, el portapapeles en escritorio, los diez enlaces a imágenes y la vuelta desde la galería. También se probó la pulsación táctil simulada sobre el salón de Villa 5. En móvil se interceptó `navigator.share` para comprobar la URL. No se abrió la hoja nativa en un teléfono físico ni se enviaron mensajes. Se comprobaron las pestañas, el selector de contacto, el foco del archivo, los desplegables, la precarga y la navegación histórica.
+
+### Lighthouse móvil
+
+Lighthouse 12.8.2 con perfil móvil simulado, servidor local con gzip y una medición por ruta. Los resultados son de laboratorio. La página 404 mantiene `noindex` deliberadamente, de ahí su puntuación de SEO.
+
+| Ruta | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP (s) |
+|---|---:|---:|---:|---:|---:|
+| `/` | 98 | 100 | 100 | 100 | 2,33 |
+| `/proyectos/` | 99 | 100 | 100 | 100 | 2,03 |
+| `/proyectos/campanario-golf-villas/` | 99 | 100 | 100 | 100 | 2,18 |
+| `/proyectos/campanario-golf-villas/villa-4/` | 99 | 100 | 100 | 100 | 2,26 |
+| `/proyectos/campanario-golf-villas/villa-5/` | 99 | 100 | 100 | 100 | 2,03 |
+| `/proyectos/campanario-golf-villas/villa-8/` | 97 | 100 | 100 | 100 | 2,04 |
+| `/proyectos/edificio-museo/` | 98 | 100 | 100 | 100 | 1,97 |
+| `/nosotros/` | 100 | 100 | 100 | 100 | 1,58 |
+| `/trayectoria/dona-julia-golf-resort/` | 99 | 100 | 100 | 100 | 2,11 |
+| `/trayectoria/hoyo-de-esparteros/` | 100 | 100 | 100 | 100 | 1,89 |
+| `/trayectoria/edificio-evemarina-las-palmas/` | 99 | 100 | 100 | 100 | 1,95 |
+| `/trayectoria/town-center-cartagena-golf/` | 99 | 100 | 100 | 100 | 2,11 |
+| `/trayectoria/cortijo-de-mazas/` | 99 | 100 | 100 | 100 | 2,03 |
+| `/trayectoria/ciudad-de-la-salud/` | 100 | 100 | 100 | 100 | 1,58 |
+| `/trayectoria/` | 98 | 100 | 100 | 100 | 2,33 |
+| `/inversores/` | 99 | 100 | 100 | 100 | 2,03 |
+| `/contacto/` | 100 | 100 | 100 | 100 | 1,50 |
+| `/datos/` | 100 | 100 | 100 | 100 | 1,51 |
+| `/404.html` | 99 | 100 | 100 | 66 | 1,81 |
+
 ## Hito 9 · Portada y visita en 3D
 
 La portada usa el render exterior original de la Villa 5. El desplazamiento acerca la cámara y cambia la luz sobre ese mismo encuadre. El control manual permite comparar mañana y atardecer. Con movimiento reducido, ahorro de datos, conexión lenta o recursos limitados se conserva la imagen fija. El formulario mantiene sus dos canales de envío.
