@@ -32,10 +32,8 @@ export function mount(dialog,data,gl){
    room.key=[index,room.name,ordinal].join('-');
   }
  }
- const renders={'1-living-1':'006','2-main-1':'008'};
- if(dialog.dataset.villa==='8')renders['1-porch-2']='000';
- else renders['1-terrace-1']='000';
- if(dialog.dataset.villa==='4')renders['2-bath-2']='010';
+ const images=find('.studio-images');
+ const previews=[...images.querySelectorAll('button')];
  const tip=find('.studio-tip');
  tip.hidden=true;
  const names=find(':scope > template').content,lang=document.documentElement.lang;
@@ -45,6 +43,7 @@ export function mount(dialog,data,gl){
  let width=space.clientWidth,height=space.clientHeight;
  const fingers=new Map();
  let moved=false,offsetX=0,offsetY=0,quality,settle;
+ let previousFrame=0,slowFrames=0,compact=false;
  function highlight(room){
   tip.hidden=true;
   if(selected===room)return;
@@ -59,12 +58,21 @@ export function mount(dialog,data,gl){
   dialog.dataset.room=key;
   action.hidden=!room;
   action.querySelector('[role=status]').textContent=room?room.userData.description:'';
-  const render=renders[key];
+  images.hidden=!!room||floor<0;
+  const render=key&&previews.find(button=>button.dataset.target===key);
   image.hidden=!render;
-  image.dataset.image=render?'r'+dialog.dataset.villa+'-'+render:'';
+  image.dataset.image=render?render.dataset.image:'';
  }
  function populate(){
   choose(null);
+  for(const button of previews){
+   button.hidden=+button.dataset.storey!==floor;
+   const thumbnail=button.querySelector('img');
+   if(!button.hidden&&!thumbnail.src){
+    const item=document.querySelector('[data-preview][data-full$="/'+button.dataset.image+'.webp"]');
+    if(item)thumbnail.src=item.dataset.preview;
+   }
+  }
   rooms=floors.flatMap((entry,i)=>floor<0||i===floor?entry.rooms:[]);
   for(const room of rooms){
    const {name,index}=room.userData;
@@ -102,8 +110,17 @@ export function mount(dialog,data,gl){
    else transition=null;
   }
   const moving=!!settle||!!transition;
+  // Bajar el coste solo durante el gesto si no se mantiene la cadencia.
+  // Al soltar se recuperan siempre la luz y la textura de máxima calidad.
+  if(moving&&previousFrame){
+   if(now-previousFrame>45)slowFrames++;
+   else slowFrames=0;
+   if(slowFrames>=2)compact=true;
+  }
+  previousFrame=moving?now:0;
   canvas.classList.toggle('moving',moving);
-  const scale=Math.min(moving?1:clamp(devicePixelRatio,1.35,2.25),Math.sqrt((moving?370000:1990000)/(width*height)));
+  const pixels=moving?(compact?160000:370000):1990000;
+  const scale=Math.min(moving?1:clamp(devicePixelRatio,1.35,2.25),Math.sqrt(pixels/(width*height)));
   if(quality!==scale){
    renderer.setSize(Math.round(width*scale),Math.round(height*scale),false);
    quality=scale;
@@ -140,6 +157,7 @@ export function mount(dialog,data,gl){
   camera.bottom=center.y-(height/2-offsetY)*unit;
   camera.top=camera.bottom+height*unit;
   camera.updateProjectionMatrix();
+  for(const {mesh} of floors)mesh.material.uniforms.draft.value=moving&&compact;
   renderer.render(scene,camera);
  }
  function requestDraw(){
@@ -148,7 +166,7 @@ export function mount(dialog,data,gl){
  function interact(){
   tip.hidden=true;
   clearTimeout(settle);
-  settle=setTimeout(()=>{settle=null;requestDraw()},125);
+  settle=setTimeout(()=>{settle=null;requestDraw()},compact?380:220);
   requestDraw();
  }
  function pose(){
@@ -186,9 +204,17 @@ export function mount(dialog,data,gl){
   }
   interact();
  });
- function magnify(factor){
+ function magnify(factor,clientX,clientY){
   if(factor===0){stopTransition();pose()}
-  else zoom=clamp(zoom*factor,.65,3.5);
+  else{
+   const previous=zoom;
+   zoom=clamp(zoom*factor,.75,4);
+   // Mantener el punto bajo el puntero o el centro de la pinza.
+   const rect=canvas.getBoundingClientRect();
+   const x=clientX==null?0:clientX-rect.left-width/2;
+   const y=clientY==null?0:clientY-rect.top-height/2;
+   pan((offsetX-x)*(zoom/previous-1),(offsetY-y)*(zoom/previous-1));
+  }
   interact();
  }
  for(const button of dialog.querySelectorAll('[data-zoom]')){
@@ -219,10 +245,11 @@ export function mount(dialog,data,gl){
   }[e.key];
   if(action){e.preventDefault();stopTransition();action()}
  });
- on(canvas,'wheel',e=>{e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-100,100)*.002))});
+ on(canvas,'wheel',e=>{e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-100,100)*.002),e.clientX,e.clientY)});
  function pan(dx,dy){
-  offsetX=clamp(offsetX+dx,-width*.65,width*.65);
-  offsetY=clamp(offsetY+dy,-height*.65,height*.65);
+  const limit=Math.max(.26,(zoom-.55)*.5);
+  offsetX=clamp(offsetX+dx,-width*limit,width*limit);
+  offsetY=clamp(offsetY+dy,-height*limit,height*limit);
   interact();
  }
  on(canvas,'pointerdown',e=>{
@@ -246,7 +273,7 @@ export function mount(dialog,data,gl){
   if(other||e.shiftKey||overhead.getAttribute('aria-pressed')==='true'){
    if(other){
     const distance=p=>Math.max(1,Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY));
-    magnify(distance(e)/distance(old));
+    magnify(distance(e)/distance(old),(old.clientX+other.clientX)/2,(old.clientY+other.clientY)/2);
    }
    pan(dx/(other?2:1),dy/(other?2:1));
   }else rotate(dx,dy);
@@ -280,6 +307,5 @@ export function mount(dialog,data,gl){
    object.material?.dispose();
   });
   renderer.dispose();
-
  };
 }

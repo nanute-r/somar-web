@@ -94,6 +94,18 @@ for p in pages:
     # Comprobar también las variantes de pantalla, el visor y sus miniaturas.
     markup = re.sub(r"(?is)<script\b.*?</script>", " ", raw)
     links = re.findall(r'\s(?:href|src|data-full|data-preview)="([^"#]+)', markup)
+    # Las vistas de respaldo y los mapas de luz se piden solo al abrir el visor.
+    if 'id="studio"' in markup:
+        villa = re.search(r'data-villa="(\d+)"', markup)
+        base = re.search(r'data-base="([^"]+)"', markup)
+        if not villa or not base or sorted(re.findall(r'data-floor="(-?\d+)"', markup)) != ["-1", "0", "1", "2"]:
+            fail(f"{rel(p)}: faltan datos del visor o alguna de sus cuatro vistas")
+        else:
+            links.extend(f"{base[1]}{key}.webp" for key in ("all", "0", "1", "2"))
+            links.extend(f"/assets/villas/light/{villa[1]}-{i}.webp" for i in range(3))
+        for render in re.findall(r'data-image="([^"]+)"', markup):
+            if not any(url.endswith(f"/{render}.webp") for url in links):
+                fail(f"{rel(p)}: el render {render} no está en la galería")
     for srcset in re.findall(r'\s(?:image)?srcset="([^"]+)"', markup):
         links.extend(item.split()[0] for item in srcset.split(",") if item.strip())
     for attr in links:

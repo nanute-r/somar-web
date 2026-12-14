@@ -151,12 +151,30 @@ const studio=$('#studio');
 if(studio&&studio.showModal){
  const trigger=$('[data-explore]'),canvas=$('canvas',studio),tools=$('.studio-tools',studio);
  const status=$('.model-space [role=status]',studio),fallback=$('.studio-fallback',studio);
+ const still=$('.studio-still',studio),help=$('#studio-help');
+ const levels=$$('[data-floor]',studio);
  let session=0,dispose;
+ function selectLevel(value){
+  studio.dataset.level=value;
+  studio.dataset.room='';
+  for(const button of levels)button.setAttribute('aria-pressed',button.dataset.floor===value);
+ }
+ function staticLevel(value){
+  selectLevel(value);
+  still.alt=$('[data-floor="'+value+'"]',studio).innerText+' · '+$('#studio-title',studio).textContent;
+  still.src=still.dataset.base+(value==='-1'?'all':value)+'.webp';
+  still.hidden=false;
+ }
+ for(const button of levels)button.addEventListener('click',()=>{
+  if(!fallback.hidden)staticLevel(button.dataset.floor);
+  else if(!status.hidden)selectLevel(button.dataset.floor);
+ });
  function unavailable(){
   if(!studio.open)return;
   dispose?.();dispose=null;
-  status.hidden=canvas.hidden=tools.hidden=true;
+  status.hidden=canvas.hidden=tools.hidden=help.hidden=true;
   fallback.hidden=false;
+  staticLevel(studio.dataset.level||'1');
  }
  trigger.hidden=false;
  if(['-1','0','1','2'].includes(visitParams.get('planta'))){
@@ -166,19 +184,23 @@ if(studio&&studio.showModal){
  }
  trigger.addEventListener('click',async()=>{
   const id=++session;
-  status.hidden=false;
-  fallback.hidden=true;
+  status.hidden=help.hidden=false;
+  fallback.hidden=still.hidden=true;
   studio.showModal();
   try{
-   const viewer=await import('./villas/viewer.js?v=11');
-   const {default:plan}=await import('./villas/'+studio.dataset.villa+'.js');
-   if(!studio.open||id!==session)return;
+   if(navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<2){
+    unavailable();return;
+   }
    const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
    if(!gl||gl.isContextLost()){unavailable();return}
+   const [viewer,{default:plan}]=await Promise.all([
+    import('./villas/viewer.js?v=11'),import('./villas/'+studio.dataset.villa+'.js')
+   ]);
+   if(!studio.open||id!==session||!fallback.hidden)return;
    status.hidden=true;
    tools.hidden=canvas.hidden=false;
    dispose=viewer.mount(studio,plan,gl);
-  }catch{unavailable()}
+  }catch{if(id===session)unavailable()}
  });
  studio.addEventListener('close',()=>{
   session++;

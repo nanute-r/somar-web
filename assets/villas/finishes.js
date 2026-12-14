@@ -39,7 +39,7 @@ export function batch(group,glazed=false){
    color:0xa6c5c7,specular:0xffffff,shininess:70,opacity:.17,transparent:true,depthWrite:false
   }):new T.ShaderMaterial({
    vertexColors:true,vertexShader,fragmentShader,
-   uniforms:{bake:{value:null},frame:{value:frame},lit:{value:false}}
+   uniforms:{bake:{value:null},frame:{value:frame},lit:{value:false},draft:{value:false}}
   });
   const mesh=new T.Mesh(g,material);
   group.add(mesh);
@@ -71,7 +71,7 @@ export function lighting(mesh,villa,index,redraw){
 const header=`
 uniform sampler2D bake;
 uniform vec4 frame;
-uniform bool lit;
+uniform bool lit,draft;
 varying vec3 point,base,N,V;
 varying float irradiance;
 flat varying int kind;
@@ -128,6 +128,11 @@ void main(){
   vec2 p=(point.xz-frame.xy)/frame.zw;
   float l=texture2D(bake,p*vec2(1.,1024./float(textureSize(bake,0).y))).r;
   exposure=1.68*l*l;
+ }
+ if(draft){
+  gl_FragColor=vec4(albedo*exposure,1.);
+  #include <colorspace_fragment>
+  return;
  }
  float gloss=.016;
  if(kind==10||kind==1||kind==7){

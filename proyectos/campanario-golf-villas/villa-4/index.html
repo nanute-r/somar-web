@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-mobile.webp 620w" imagesizes="100vw"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-800.webp 800w, ../../../img/r4-000.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="../../../assets/site.css?v=bf7077c7">
+<link rel="stylesheet" href="../../../assets/site.css?v=05b904eb">
 <script>
 {
  const root=document.documentElement;
@@ -87,7 +87,7 @@
   </div>
   <div class="model-space">
     <p role="status"><span lang="es">Preparando la maqueta…</span><span lang="en">Preparing the model…</span></p>
-    <p hidden class="studio-fallback"><span lang="es">Vista 3D no disponible en este dispositivo.</span><span lang="en">3D view unavailable on this device.</span> <a href="#planos"><span lang="es">Ver planos</span><span lang="en">View floor plans</span></a></p>
+    <img hidden class="studio-still" alt="" data-base="../../../assets/villas/views/4-">
     <canvas tabindex="0" hidden aria-describedby="studio-help" aria-label="Maqueta 3D de la Villa 4" data-aria-label-es="Maqueta 3D de la Villa 4" data-aria-label-en="3D model of Villa 4"></canvas>
     <span class="studio-tip" aria-hidden="true" hidden></span>
   </div>
@@ -96,6 +96,7 @@
       <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h16v16H2z M8 2v7H2 M8 18v-4 M13 10h5"/></svg>
       <span lang="es">Vista cenital</span><span lang="en">Top view</span>
     </button>
+    <div class="studio-images"><button type="button" hidden aria-haspopup="dialog" data-storey="0" data-target="" data-image="r4-012"><img alt="" width="54" height="36"><span lang="es">Sótano</span><span lang="en">Basement</span></button><button type="button" hidden aria-haspopup="dialog" data-storey="1" data-target="1-living-1" data-image="r4-006"><img alt="" width="54" height="36"><span lang="es">Salón y cocina</span><span lang="en">Living and kitchen</span></button><button type="button" hidden aria-haspopup="dialog" data-storey="1" data-target="1-terrace-1" data-image="r4-000"><img alt="" width="54" height="36"><span lang="es">Terraza</span><span lang="en">Terrace</span></button><button type="button" hidden aria-haspopup="dialog" data-storey="2" data-target="2-main-1" data-image="r4-008"><img alt="" width="54" height="36"><span lang="es">Dormitorio principal</span><span lang="en">Main bedroom</span></button><button type="button" hidden aria-haspopup="dialog" data-storey="2" data-target="2-bath-2" data-image="r4-010"><img alt="" width="54" height="36"><span lang="es">Baño</span><span lang="en">Bathroom</span></button></div>
     <div class="room-action" hidden>
       <span role="status"></span>
       <button type="button" hidden aria-haspopup="dialog"><span lang="es">Ver imagen</span><span lang="en">View image</span></button>
@@ -106,6 +107,7 @@
       <button type="button" data-zoom="in" aria-label="Acercar" data-aria-label-es="Acercar" data-aria-label-en="Zoom in">+</button>
     </div>
   </div>
+  <p hidden class="studio-fallback"><span lang="es">Vista estática</span><span lang="en">Static view</span> · <a href="#planos"><span lang="es">Ver planos</span><span lang="en">View floor plans</span></a></p>
   <p id="studio-help"><span lang="es">Arrastra para girar y toca una estancia para ver su superficie.</span><span lang="en">Drag to rotate and tap a room to see its area.</span>
     <span class="sr"><span lang="es">Re Pág y Av Pág eligen estancia. Usa las flechas para girar, Mayús y flechas para desplazar, + y − para el zoom e Inicio para centrar.</span><span lang="en">Use Page Up and Page Down to select a room, arrows to rotate, Shift and arrows to pan, + and − for zoom and Home to reset.</span></span>
   </p>
@@ -198,7 +200,7 @@
   </div>
   <div class="film" role="group" aria-label="Estancias" data-aria-label-es="Estancias" data-aria-label-en="Rooms" hidden></div>
 </dialog>
-<script src="../../../assets/gallery.js?v=5dcd90af" defer></script>
+<script src="../../../assets/gallery.js?v=8c885ae9" defer></script>
 <script>/* Navegación esencial. El generador la incluye al pie de cada página. */
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -258,6 +260,6 @@ document.addEventListener('click',e=>{
 });
 smallNav.addEventListener('change',()=>toggleMenu(false));
 }</script>
-<script src="../../../assets/site.js?v=bf7077c7" defer></script>
+<script src="../../../assets/site.js?v=05b904eb" defer></script>
 </body>
 </html>
