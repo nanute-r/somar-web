@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="../../assets/site.css?v=27bf04c9">
+<link rel="stylesheet" href="../../assets/site.css?v=6dc5d8b2">
 <script>
 {
  const root=document.documentElement;
@@ -26,6 +26,8 @@
   const saved=localStorage.getItem('somar-lang');
   if(saved==='es'||saved==='en')lang=saved;
  }catch{}
+ const requested=new URLSearchParams(location.search).get('lang');
+ if(requested==='es'||requested==='en')lang=requested;
  root.dataset.lang=root.lang=lang;
  root.classList.add('js');
 }
@@ -129,6 +131,6 @@ document.addEventListener('click',e=>{
 });
 smallNav.addEventListener('change',()=>toggleMenu(false));
 }</script>
-<script src="../../assets/site.js?v=27bf04c9" defer></script>
+<script src="../../assets/site.js?v=6dc5d8b2" defer></script>
 </body>
 </html>

@@ -15,9 +15,25 @@ export function mount(dialog,data,gl){
  const events=new AbortController();
  function on(el,type,fn){el.addEventListener(type,fn,{signal:events.signal})}
  const ray=new T.Raycaster(),pointer=new T.Vector2(),center=new T.Vector3();
+ const action=find('.room-action'),image=action.querySelector('button');
+ const startRoom=dialog.dataset.room;
+ const startLevel=Number(dialog.dataset.level??1);
+ // Claves independientes del idioma y de la vista individual o conjunta.
+ for(const [index,entry] of floors.entries()){
+  const seen=new Map();
+  for(const {userData:room} of entry.rooms){
+   const ordinal=(seen.get(room.name)||0)+1;
+   seen.set(room.name,ordinal);
+   room.key=[index,room.name,ordinal].join('-');
+  }
+ }
+ const renders={'1-living-1':'006','2-main-1':'008'};
+ if(dialog.dataset.villa==='8')renders['1-porch-2']='000';
+ else renders['1-terrace-1']='000';
+ if(dialog.dataset.villa==='4')renders['2-bath-2']='010';
  const tip=find('.studio-tip');
  tip.hidden=true;
- const names=find('template').content,lang=document.documentElement.lang;
+ const names=find(':scope > template').content,lang=document.documentElement.lang;
  const label=key=>names.querySelector('[data-room="'+key+'"] [lang="'+lang+'"]').textContent;
  const units=new Intl.NumberFormat(lang,{minimumFractionDigits:2,maximumFractionDigits:2});
  let selected,rooms=[],floor=1,frame=0,zoom,yaw,tilt,spread=0,transition;
@@ -33,8 +49,18 @@ export function mount(dialog,data,gl){
   menu.selectedIndex=rooms.indexOf(room)+1;
   requestDraw();
  }
+ function choose(room){
+  highlight(room);
+  const key=room?.userData.key||'';
+  dialog.dataset.room=key;
+  action.hidden=!room;
+  action.querySelector('[role=status]').textContent=room?menu.selectedOptions[0].textContent:'';
+  const render=renders[key];
+  image.hidden=!render;
+  image.dataset.image=render?'r'+dialog.dataset.villa+'-'+render:'';
+ }
  function populate(){
-  highlight(null);
+  choose(null);
   rooms=floors.flatMap((entry,i)=>floor<0||i===floor?entry.rooms:[]);
   menu.replaceChildren(new Option(label('choose')));
   for(const room of rooms){
@@ -46,11 +72,12 @@ export function mount(dialog,data,gl){
   }
   menu.selectedIndex=0;
  }
- function pick(clientX,clientY){
+ function pick(clientX,clientY,commit=false){
   const rect=canvas.getBoundingClientRect();
   pointer.set(2*(clientX-rect.left)/width-1,1-2*(clientY-rect.top)/height);
   ray.setFromCamera(pointer,camera);
   const hit=ray.intersectObjects(rooms,false)[0];
+  if(commit){choose(hit?.object);return}
   highlight(hit?.object);
   if(!hit)return;
   tip.textContent=menu.selectedOptions[0].textContent;
@@ -117,6 +144,7 @@ export function mount(dialog,data,gl){
  function show(index,animate=true){
   const previous=floor,oldTilt=tilt;
   floor=index;
+  dialog.dataset.level=String(floor);
   levels.forEach(button=>button.setAttribute('aria-pressed',+button.dataset.floor===floor));
   if(index!==previous||!animate)pose();
   range.value=index<0?76:0;
@@ -152,6 +180,12 @@ export function mount(dialog,data,gl){
   interact();
  }
  on(canvas,'keydown',e=>{
+  if(e.key==='PageUp'||e.key==='PageDown'){
+   e.preventDefault();
+   const i=rooms.findIndex(r=>r.userData.key===dialog.dataset.room);
+   choose(rooms[i<0?0:(i+(e.key==='PageUp'?-1:1)+rooms.length)%rooms.length]);
+   return;
+  }
   const action={
    ArrowLeft:()=>rotate(-12,0),ArrowRight:()=>rotate(12,0),
    ArrowUp:()=>rotate(0,14),ArrowDown:()=>rotate(0,-14),
@@ -167,7 +201,7 @@ export function mount(dialog,data,gl){
   fingers.set(e.pointerId,e);
   transition=null;
  });
- on(canvas,'pointerleave',e=>{if(e.pointerType==='mouse')tip.hidden=true});
+ on(canvas,'pointerleave',e=>{if(e.pointerType==='mouse'){tip.hidden=true;highlight(rooms.find(r=>r.userData.key===dialog.dataset.room))}});
  on(canvas,'pointermove',e=>{
   const old=fingers.get(e.pointerId);
   if(!old){
@@ -191,7 +225,7 @@ export function mount(dialog,data,gl){
  });
  function end(e){
   if(!fingers.delete(e.pointerId))return;
-  if(e.type==='pointerup'&&!moved)pick(e.clientX,e.clientY);
+  if(e.type==='pointerup'&&!moved)pick(e.clientX,e.clientY,true);
   requestDraw();
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])on(canvas,type,end);
@@ -201,12 +235,14 @@ export function mount(dialog,data,gl){
   requestDraw();
  });
  resize.observe(space);
- show(1,false);
+ show(startLevel,false);
+ choose(rooms.find(r=>r.userData.key===startRoom));
  return ()=>{
   clearTimeout(settle);
   cancelAnimationFrame(frame);
   resize.disconnect();
   tip.hidden=true;
+  action.hidden=true;
   events.abort();
   scene.traverse(object=>{
    object.geometry?.dispose();

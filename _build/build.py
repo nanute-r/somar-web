@@ -294,6 +294,8 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
   const saved=localStorage.getItem('somar-lang');
   if(saved==='es'||saved==='en')lang=saved;
  }}catch{{}}
+ const requested=new URLSearchParams(location.search).get('lang');
+ if(requested==='es'||requested==='en')lang=requested;
  root.dataset.lang=root.lang=lang;
  root.classList.add('js');
 }}
@@ -547,12 +549,14 @@ for n, v in VILLAS.items():
       <a class="btn solid" data-tour href="#recorrido">{t("Recorrer la villa", "Tour the villa")}</a>
       <button class="btn" type="button" data-explore hidden aria-haspopup="dialog" aria-controls="studio">{t("Explorar en 3D", "Explore in 3D")}</button>
       <a class="plans-link" href="#planos">{t("Ver planos", "Floor plans")}</a>
-      <a class="visit-link" {villa_whatsapp(n)}>{t("Pedir visita por WhatsApp", "Arrange a viewing via WhatsApp")}</a>
+      {share_link()}
+      <a class="visit-link" {villa_whatsapp(n)}>{t("Hablar por WhatsApp", "Chat on WhatsApp")}</a>
     </div>
     {stats([(area(v["plot"]), t("Parcela","Plot")), (area(v["tot"]), t("Total construido","Total built")), (str(v["bed"]), t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
 {explorer(n, v["pool"], t, localized_attr)}
+{intent_dialog(n)}
 {tour(n)}
 {drawings(n, data)}
 <section class="band nearby"><div class="wrap">

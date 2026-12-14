@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-width: 580px)" imagesrcset="../../img/h-pelli-lead.webp 640w" imagesizes="(max-width:860px) 100vw, 50vw"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-width: 580px)" imagesrcset="../../img/h-pelli-800.webp 800w, ../../img/h-pelli.webp 980w" imagesizes="(max-width:860px) 100vw, 50vw">
-<link rel="stylesheet" href="../../assets/site.css?v=27bf04c9">
+<link rel="stylesheet" href="../../assets/site.css?v=6dc5d8b2">
 <script>
 {
  const root=document.documentElement;
@@ -26,6 +26,8 @@
   const saved=localStorage.getItem('somar-lang');
   if(saved==='es'||saved==='en')lang=saved;
  }catch{}
+ const requested=new URLSearchParams(location.search).get('lang');
+ if(requested==='es'||requested==='en')lang=requested;
  root.dataset.lang=root.lang=lang;
  root.classList.add('js');
 }
@@ -88,7 +90,7 @@
   </div>
   <div class="film" role="group" aria-label="Estancias" data-aria-label-es="Estancias" data-aria-label-en="Rooms" hidden></div>
 </dialog>
-<script src="../../assets/gallery.js?v=ce2a483d" defer></script>
+<script src="../../assets/gallery.js?v=5dcd90af" defer></script>
 <script>/* Navegación esencial. El generador la incluye al pie de cada página. */
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -148,6 +150,6 @@ document.addEventListener('click',e=>{
 });
 smallNav.addEventListener('change',()=>toggleMenu(false));
 }</script>
-<script src="../../assets/site.js?v=27bf04c9" defer></script>
+<script src="../../assets/site.js?v=6dc5d8b2" defer></script>
 </body>
 </html>

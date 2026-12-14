@@ -142,10 +142,58 @@ if(sunrise){
 }
 /* La ficha solo solicita Three.js tras pulsar el botón. El plano en HTML
    sigue accesible si el dispositivo no ofrece WebGL o falla la descarga. */
+/* Cada enlace solo contiene el estado público de la visita. */
+const visitParams=new URLSearchParams(location.search);
+const intent=$('dialog.intent');
+if(intent?.showModal){
+ for(const link of $$('[data-intent]')){
+  link.setAttribute('aria-haspopup','dialog');
+  link.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   intent.showModal();
+  });
+ }
+}
+for(const control of $$('.share-control')){
+ const button=$('button',control),status=$('[role=status]',control),manual=$('input',control);
+ let timer;
+ control.hidden=false;
+ button.addEventListener('click',async()=>{
+  clearTimeout(timer);
+  status.replaceChildren();
+  manual.hidden=true;
+  const link=new URL(location.pathname,location.origin);
+  link.searchParams.set('lang',root.lang);
+  const drawing=$('.site-drawing');
+  if(drawing){
+   if(drawing.dataset.selected)link.searchParams.set('parcela',drawing.dataset.selected);
+   link.hash='masterplan';
+  }
+  if(studio?.dataset.level){
+   link.searchParams.set('planta',studio.dataset.level);
+   if(studio.dataset.room)link.searchParams.set('estancia',studio.dataset.room);
+  }
+  if(navigator.share&&matchMedia('(pointer:coarse), (max-width:760px)').matches){
+   try{await navigator.share({title:document.title,url:link.href});return}
+   catch(error){if(error.name==='AbortError')return}
+  }
+  try{
+   await navigator.clipboard.writeText(link.href);
+   status.replaceChildren($('template',control).content.cloneNode(true));
+   timer=setTimeout(()=>status.replaceChildren(),2600);
+  }catch{
+   manual.value=link.href;
+   manual.hidden=false;
+   manual.select();
+  }
+ });
+}
+
 const studio=$('#studio');
 if(studio&&studio.showModal){
  const trigger=$('[data-explore]'),canvas=$('canvas',studio),tools=$('.studio-tools',studio);
- const status=$('[role=status]',studio),fallback=$('.studio-fallback',studio);
+ const status=$('.model-space [role=status]',studio),fallback=$('.studio-fallback',studio);
  let session=0,dispose;
  function unavailable(){
   if(!studio.open)return;
@@ -154,13 +202,18 @@ if(studio&&studio.showModal){
   fallback.hidden=false;
  }
  trigger.hidden=false;
+ if(['-1','0','1','2'].includes(visitParams.get('planta'))){
+  studio.dataset.level=visitParams.get('planta');
+  studio.dataset.room=visitParams.get('estancia')||'';
+  requestAnimationFrame(()=>trigger.click());
+ }
  trigger.addEventListener('click',async()=>{
   const id=++session;
   status.hidden=false;
   fallback.hidden=true;
   studio.showModal();
   try{
-   const viewer=await import('./villas/viewer.js');
+   const viewer=await import('./villas/viewer.js?v=10');
    const {default:plan}=await import('./villas/'+studio.dataset.villa+'.js');
    if(!studio.open||id!==session)return;
    const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
@@ -360,6 +413,7 @@ if(survey){
   if(el)select(number(el));
  });
  survey.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.share-control'))return;
   touch=e.pointerType!=='mouse';
   if(!item(e)&&!e.target.closest('.plot-key')){lastTap='';select('')}
  });
@@ -391,6 +445,8 @@ if(survey){
  if('IntersectionObserver' in window){
   new IntersectionObserver(([entry])=>survey.classList.toggle('in-view',entry.isIntersecting)).observe(survey);
  }
+ const initialLot=visitParams.get('parcela');
+ if(initialLot&&pinFor(initialLot))select(initialLot);
  enhanceModel(drawing,'./scene/plots.js');
 }
 

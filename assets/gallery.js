@@ -118,6 +118,10 @@
    close.focus();
    show(group.indexOf(link));
   }
+  const render=document.querySelector('.room-action button');
+  render?.addEventListener('click',()=>{
+   open(links.find(link=>link.dataset.full.endsWith('/'+render.dataset.image+'.webp')),render);
+  });
   for(const trigger of document.querySelectorAll('[data-gal],[data-tour]')){
    trigger.setAttribute('aria-haspopup','dialog');
    trigger.addEventListener('click',e=>{

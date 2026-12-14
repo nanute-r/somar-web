@@ -111,6 +111,7 @@ def masterplan():
     </div>
   </div>
   <div class="scroll">{comparison()}
+    {share_link()}
     <a class="btn acc" href="https://wa.me/{WA}?text=Hola%2C%20me%20interesa%20el%20dossier%20de%20Campanario%20Golf%20Villas" data-href-en="https://wa.me/{WA}?text=Hello%2C%20please%20send%20me%20the%20Campanario%20Golf%20Villas%20brochure">{t("Pedir dossier por WhatsApp", "Request brochure on WhatsApp")}</a>
   </div>
 </div></section>'''
@@ -222,8 +223,41 @@ def drawings(n, areas):
 </div></section>'''
 
 
+from urllib.parse import quote
+
+
+def share_link():
+    return f'''<span class="share-control" hidden>
+      <button type="button" class="send-link">
+        <svg width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="4" cy="10" r="2.5"/><circle cx="14" cy="4" r="2.5"/><circle cx="14" cy="16" r="2.5"/><path d="m6 9 6-4M6 11l6 4"/></svg>
+        {t("Compartir","Share")}</button>
+      <span role="status" aria-live="polite"></span>
+      <template>{t("Enlace copiado","Link copied")}</template>
+      <input hidden readonly {localized_attr("aria-label", ("Copiar enlace","Copy link"))}>
+    </span>'''
+
+
+def intent_dialog(n):
+    options = [
+        (("Más información", "More information"), "me gustaría recibir más información sobre la", "I'd like more information about"),
+        (("Concertar visita privada", "Arrange a private viewing"), "me gustaría concertar una visita privada a la", "I'd like to arrange a private viewing of"),
+        (("Videollamada", "Video call"), "me gustaría concertar una videollamada sobre la", "I'd like to arrange a video call about"),
+    ]
+    links = []
+    for label, es, en in options:
+        url = f"https://wa.me/{WA}?text="
+        spanish = quote(f"Hola, {es} Villa {n} de Campanario Golf Villas.")
+        english = quote(f"Hello, {en} Villa {n} at Campanario Golf Villas.")
+        links.append(f'<a class="btn" href="{url}{spanish}" data-href-en="{url}{english}">{t(*label)}</a>')
+    return f'''<dialog class="intent" aria-labelledby="intent-title">
+      <form method="dialog"><button {localized_attr("aria-label", ("Cerrar","Close"))}>×</button></form>
+      <h2 id="intent-title">Villa {n}</h2><p>WhatsApp · {PHONE}</p>
+      {"".join(links)}
+    </dialog>'''
+
+
 def villa_whatsapp(n):
-    return (f'href="https://wa.me/{WA}?text=Hola%2C%20quiero%20visitar%20la%20Villa%20{n}%20de%20Campanario%20Golf%20Villas" '
+    return (f'data-intent href="https://wa.me/{WA}?text=Hola%2C%20quiero%20visitar%20la%20Villa%20{n}%20de%20Campanario%20Golf%20Villas" '
             f'data-href-en="https://wa.me/{WA}?text=Hello%2C%20I%20would%20like%20to%20view%20Villa%20{n}%20at%20Campanario%20Golf%20Villas"')
 
 
