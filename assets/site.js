@@ -174,7 +174,7 @@ if(studio&&studio.showModal){
   dispose?.();dispose=null;
   status.hidden=canvas.hidden=tools.hidden=help.hidden=true;
   fallback.hidden=false;
-  staticLevel(studio.dataset.level||'1');
+  staticLevel(studio.dataset.level||'-1');
  }
  trigger.hidden=false;
  if(['-1','0','1','2'].includes(visitParams.get('planta'))){
@@ -188,13 +188,13 @@ if(studio&&studio.showModal){
   fallback.hidden=still.hidden=true;
   studio.showModal();
   try{
-   if(navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<2){
+   if(navigator.connection?.saveData||navigator.deviceMemory<2||navigator.hardwareConcurrency<2){
     unavailable();return;
    }
    const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
    if(!gl||gl.isContextLost()){unavailable();return}
    const [viewer,{default:plan}]=await Promise.all([
-    import('./villas/viewer.js?v=11'),import('./villas/'+studio.dataset.villa+'.js')
+    import('./villas/viewer.js?v=12'),import('./villas/'+studio.dataset.villa+'.js')
    ]);
    if(!studio.open||id!==session||!fallback.hidden)return;
    status.hidden=true;

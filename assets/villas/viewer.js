@@ -1,5 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {buildFloor} from './model.js?v=11';
+import {house} from './house.js';
+import {daylight} from './envelope.js';
 import {lighting} from './finishes.js';
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
@@ -12,19 +14,27 @@ export function mount(dialog,data,gl){
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,240),scene=new T.Scene();
  const villa=dialog.dataset.villa;
- const floors=data.map((plan,i)=>buildFloor(plan,i,villa));
+ const floors=[];
+ const small=navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4;
+ const exterior=house(data,villa,small);
+ scene.add(exterior.group);
  const sun=new T.DirectionalLight(0xfff6e1,1.6);
- sun.position.set(-5,7,-3);
+ sun.position.copy(exterior.solar);
  scene.add(sun,new T.HemisphereLight(0xffffff,0x86765b,1.75));
- for(const floor of floors)scene.add(floor.group);
  const events=new AbortController();
  function on(el,type,fn){el.addEventListener(type,fn,{signal:events.signal})}
  const ray=new T.Raycaster(),pointer=new T.Vector2(),center=new T.Vector3();
  const action=find('.room-action'),image=action.querySelector('button');
  const startRoom=dialog.dataset.room;
- const startLevel=Number(dialog.dataset.level??1);
- // Claves independientes del idioma y de la vista individual o conjunta.
- for(const [index,entry] of floors.entries()){
+ const startLevel=Number(dialog.dataset.level??-1);
+ // Hasta que se elige una planta no se genera su sección ni se solicita
+ // su mapa de luz. Una nueva visita a esa planta reutiliza ambos.
+ function prepare(index){
+  if(index<0||floors[index])return;
+  const entry=buildFloor(data[index],index,villa);
+  floors[index]=entry;
+  scene.add(entry.group);
+  lighting(entry.mesh,villa,index,requestDraw);
   const seen=new Map();
   for(const {userData:room} of entry.rooms){
    const ordinal=(seen.get(room.name)||0)+1;
@@ -39,7 +49,7 @@ export function mount(dialog,data,gl){
  const names=find(':scope > template').content,lang=document.documentElement.lang;
  const label=key=>names.querySelector('[data-room="'+key+'"] [lang="'+lang+'"]').textContent;
  const units=new Intl.NumberFormat(lang,{minimumFractionDigits:2,maximumFractionDigits:2});
- let selected,rooms=[],floor=1,frame=0,zoom,yaw,tilt,spread=1,transition;
+ let selected,rooms=[],floor=-1,frame=0,zoom,yaw,tilt,transition,snapshot;
  let width=space.clientWidth,height=space.clientHeight;
  const fingers=new Map();
  let moved=false,offsetX=0,offsetY=0,quality,settle;
@@ -73,16 +83,18 @@ export function mount(dialog,data,gl){
     if(item)thumbnail.src=item.dataset.preview;
    }
   }
-  rooms=floors.flatMap((entry,i)=>floor<0||i===floor?entry.rooms:[]);
+  find('[data-outside]').hidden=floor>=0;
+  find('[data-inside]').hidden=floor<0;
+  rooms=floors[floor]?.rooms||[];
   for(const room of rooms){
-   const {name,index}=room.userData;
+   const {name}=room.userData;
    const area=name==='pool'?Number(dialog.dataset.pool.replace(',','.')):room.userData.area;
-   const prefix=floor<0?levels[index+1].innerText.trim()+' · ':'';
    const measure=area==null?'':' · '+units.format(area)+' m²';
-   room.userData.description=prefix+label(name)+measure;
+   room.userData.description=label(name)+measure;
   }
  }
  function pick(clientX,clientY,commit=false){
+  if(floor<0)return;
   const rect=canvas.getBoundingClientRect();
   pointer.set(2*(clientX-rect.left)/width-1,1-2*(clientY-rect.top)/height);
   ray.setFromCamera(pointer,camera);
@@ -96,15 +108,13 @@ export function mount(dialog,data,gl){
   tip.style.left=clamp(clientX-rect.left,half+1,width-half-1)+'px';
   tip.style.top=Math.max(tip.offsetHeight+6,clientY-rect.top-18)+'px';
  }
- // Calcular el encuadre proyectado, con independencia de la proporción de
- // la pantalla y de la distancia entre plantas.
+ // Ajuste por proyección, también al cambiar de orientación en el móvil.
  function draw(now){
   frame=0;
   if(document.hidden||!dialog.open||!width||!height)return;
   if(transition){
-   const t=reduced.matches?1:clamp((now-transition.start)/520,0,1);
+   const t=reduced.matches?1:clamp((now-transition.start)/490,0,1);
    const k=(1-t)**3;
-   spread=transition.to+(transition.from-transition.to)*k;
    tilt=transition.endTilt+(transition.tilt-transition.endTilt)*k;
    if(t<1)requestDraw();
    else transition=null;
@@ -119,7 +129,7 @@ export function mount(dialog,data,gl){
   }
   previousFrame=moving?now:0;
   canvas.classList.toggle('moving',moving);
-  const pixels=moving?(compact?160000:370000):1990000;
+  const pixels=moving?(compact?128000:370000):small?950000:1990000;
   const scale=Math.min(moving?1:clamp(devicePixelRatio,1.35,2.25),Math.sqrt(pixels/(width*height)));
   if(quality!==scale){
    renderer.setSize(Math.round(width*scale),Math.round(height*scale),false);
@@ -128,40 +138,42 @@ export function mount(dialog,data,gl){
   camera.position.setFromSphericalCoords(80,Math.PI/2-tilt,yaw);
   camera.lookAt(0,0,0);
   camera.updateMatrixWorld();
-  // Los intervalos se miden en coordenadas de cámara. Así ninguna
-  // planta tapa a otra al girar, incluso mirando desde arriba.
   const box=new T.Box3(),vertex=new T.Vector3();
-  const wide=width>height*1.28;
-  let bottom,top;
-  for(const i of [1,0,2]){
-   const {corners,group}=floors[i];
-   group.visible=floor<0||i===floor;
-   if(!group.visible)continue;
-   const bounds=new T.Box3();
-   for(const corner of corners)bounds.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
-   vertex.set(0,0,0);
-   if(floor<0){
-    if(i===1){bottom=bounds.min.y;top=bounds.max.y}
-    const dx=wide?(i-1)*Math.min(10,4*width/height):0;
-    const dy=i===1?0:i===0?bottom-bounds.max.y-1.15:top-bounds.min.y+1.15;
-    vertex.set(dx-(bounds.max.x+bounds.min.x)*.5,dy,0).multiplyScalar(spread);
-   }
-   group.position.copy(vertex).applyQuaternion(camera.quaternion);
-   box.union(bounds.translate(vertex));
-  }
+  const outside=floor<0,top=overhead.getAttribute('aria-pressed')==='true';
+  exterior.group.visible=outside;
+  exterior.uniforms.draft.value=moving&&(compact||small);
+  exterior.dressing.visible=!(moving&&compact);
+  floors.forEach((entry,i)=>{entry.group.visible=i===floor});
+  const corners=outside?(top?exterior.lot:exterior.corners):floors[floor].corners;
+  for(const corner of corners)box.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
   const size=box.getSize(new T.Vector3());
   box.getCenter(center);
-  const unit=Math.max(size.x/width,size.y/height)*1.045/zoom;
+  const margin=outside&&!top?(width>height?1.28:1.15):1.045;
+  let span=Math.max(size.x/width,size.y/height)*margin;
+  if(outside&&!top){
+   const plot=new T.Box3();
+   for(const corner of exterior.lot)plot.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
+   const extent=plot.getSize(new T.Vector3());
+   if(width>height){
+    span=Math.max(span,1.068*extent.x/width,1.085*extent.y/height);
+    plot.getCenter(center);
+   }else{
+    // En vertical damos prioridad a la casa. La cenital muestra los linderos.
+    span=Math.max(span,1.055*extent.y/height);
+    center.y=clamp(center.y,plot.max.y-span*height*.48,plot.min.y+span*height*.48);
+   }
+  }
+  const unit=span/zoom;
   camera.left=center.x-(width/2+offsetX)*unit;
   camera.right=camera.left+width*unit;
   camera.bottom=center.y-(height/2-offsetY)*unit;
   camera.top=camera.bottom+height*unit;
   camera.updateProjectionMatrix();
-  for(const {mesh} of floors)mesh.material.uniforms.draft.value=moving&&compact;
+  if(!outside)floors[floor].mesh.material.uniforms.draft.value=moving&&compact;
   renderer.render(scene,camera);
  }
  function requestDraw(){
-  if(!frame)frame=requestAnimationFrame(draw);
+  if(!frame&&!events.signal.aborted)frame=requestAnimationFrame(draw);
  }
  function interact(){
   tip.hidden=true;
@@ -172,26 +184,43 @@ export function mount(dialog,data,gl){
  function pose(){
   zoom=1;offsetX=offsetY=0;
   overhead.setAttribute('aria-pressed','false');
-  yaw=width<height&&floor===1?1.29:floor<0?.34:.37;
-  tilt=floor<0?(width>height?.43:.64):width>height?.84:1.01;
+  yaw=floor<0?({4:1.89,5:2,8:width<height?.89:.63})[villa]:width<height&&floor===1?1.29:.37;
+  tilt=floor<0?(width>height?.255:.47):width>height?.84:1.01;
  }
  function show(index,animate=true){
+  stopTransition();
   const previous=floor,oldTilt=tilt;
+  const changing=animate&&previous!==index&&!reduced.matches;
+  // Una sola copia del fotograma saliente evita dibujar las dos escenas
+  // a la vez o separar las plantas durante el cambio de sección.
+  if(changing&&canvas.animate&&width&&height){
+   renderer.render(scene,camera);
+   const still=document.createElement('canvas');
+   still.width=canvas.width;still.height=canvas.height;
+   still.style.pointerEvents='none';
+   still.setAttribute('aria-hidden','true');
+   still.getContext('2d')?.drawImage(canvas,0,0);
+   still.className='moving';
+   canvas.after(still);
+   snapshot=still;
+   const leave=still.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-in-out',fill:'forwards'});
+   leave.onfinish=()=>{still.remove();if(snapshot===still)snapshot=null};
+  }
+  prepare(index);
   floor=index;
   dialog.dataset.level=String(floor);
   levels.forEach(button=>button.setAttribute('aria-pressed',+button.dataset.floor===floor));
   if(index!==previous||!animate)pose();
-  transition=null;
-  spread=1;
-  if(index<0&&previous>=0&&animate&&!reduced.matches){
-   transition={from:0,to:1,start:performance.now(),tilt:oldTilt,endTilt:tilt};
+  if(changing){
+   transition={start:performance.now(),tilt:tilt+clamp(oldTilt-tilt,-.22,.22),endTilt:tilt};
   }
   populate();
   requestDraw();
  }
  for(const button of levels)on(button,'click',()=>show(+button.dataset.floor));
  function stopTransition(){
-  if(transition){tilt=transition.endTilt;transition=null;spread=1}
+  snapshot?.remove();snapshot=null;
+  if(transition){tilt=transition.endTilt;transition=null}
  }
  on(overhead,'click',()=>{
   stopTransition();
@@ -227,7 +256,7 @@ export function mount(dialog,data,gl){
   interact();
  }
  on(canvas,'keydown',e=>{
-  if(e.key==='PageUp'||e.key==='PageDown'){
+  if(rooms.length&&(e.key==='PageUp'||e.key==='PageDown')){
    e.preventDefault();
    const i=rooms.findIndex(r=>r.userData.key===dialog.dataset.room);
    choose(rooms[i<0?0:(i+(e.key==='PageUp'?-1:1)+rooms.length)%rooms.length]);
@@ -292,16 +321,18 @@ export function mount(dialog,data,gl){
  });
  resize.observe(space);
  show(startLevel,false);
- for(const [i,entry] of floors.entries())lighting(entry.mesh,villa,i,requestDraw);
+ daylight(exterior,villa,requestDraw);
  choose(rooms.find(r=>r.userData.key===startRoom));
  return ()=>{
   clearTimeout(settle);
+  stopTransition();
   cancelAnimationFrame(frame);
   resize.disconnect();
   tip.hidden=true;
   action.hidden=true;
   events.abort();
   scene.traverse(object=>{
+   if(object.isInstancedMesh)object.dispose();
    object.geometry?.dispose();
    object.material?.map?.dispose();
    object.material?.dispose();

@@ -41,9 +41,9 @@ def explorer(n, pool, t, attr):
         f'data-target="{key}" data-image="r{n}-{stem}"><img alt="" width="54" height="36">{t(*pair)}</button>'
         for floor, key, stem, pair in previews
     )
-    levels = [("Conjunto", "All floors"), ("Sótano", "Basement"), ("Baja", "Ground"), ("Primera", "First")]
+    levels = [("Casa completa", "Whole house"), ("Sótano", "Basement"), ("Baja", "Ground"), ("Primera", "First")]
     buttons = "".join(
-        f'<button type="button" data-floor="{i}" aria-pressed="{str(i == 1).lower()}">{t(*pair)}</button>'
+        f'<button type="button" data-floor="{i}" aria-pressed="{str(i == -1).lower()}">{t(*pair)}</button>'
         for i, pair in enumerate(levels, -1)
     )
     return f'''
@@ -76,7 +76,9 @@ def explorer(n, pool, t, attr):
     </div>
   </div>
   <p hidden class="studio-fallback">{t("Vista estática", "Static view")} · <a href="#planos">{t("Ver planos", "View floor plans")}</a></p>
-  <p id="studio-help">{t("Arrastra para girar y toca una estancia para ver su superficie.", "Drag to rotate and tap a room to see its area.")}
+  <p id="studio-help">
+    <span data-outside>{t("Arrastra para girar. Elige una planta para ver el interior.", "Drag to rotate. Choose a floor to look inside.")}</span>
+    <span data-inside hidden>{t("Arrastra para girar y toca una estancia para ver su superficie.", "Drag to rotate and tap a room to see its area.")}</span>
     <span class="sr">{t("Re Pág y Av Pág eligen estancia. Usa las flechas para girar, Mayús y flechas para desplazar, + y − para el zoom e Inicio para centrar.", "Use Page Up and Page Down to select a room, arrows to rotate, Shift and arrows to pan, + and − for zoom and Home to reset.")}</span>
   </p>
   <p class="studio-caption">{t("Modelo orientativo a partir de los planos del proyecto", "Illustrative model based on the project plans")}</p>

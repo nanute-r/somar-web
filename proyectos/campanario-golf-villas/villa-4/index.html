@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-mobile.webp 620w" imagesizes="100vw"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-800.webp 800w, ../../../img/r4-000.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="../../../assets/site.css?v=05b904eb">
+<link rel="stylesheet" href="../../../assets/site.css?v=5a1a9573">
 <script>
 {
  const root=document.documentElement;
@@ -82,7 +82,7 @@
       <template><span lang="es">Enlace copiado</span><span lang="en">Link copied</span></template>
       <input hidden readonly aria-label="Copiar enlace" data-aria-label-es="Copiar enlace" data-aria-label-en="Copy link">
     </span></div>
-    <div class="studio-levels" role="group" aria-label="Planta" data-aria-label-es="Planta" data-aria-label-en="Floor"><button type="button" data-floor="-1" aria-pressed="false"><span lang="es">Conjunto</span><span lang="en">All floors</span></button><button type="button" data-floor="0" aria-pressed="false"><span lang="es">Sótano</span><span lang="en">Basement</span></button><button type="button" data-floor="1" aria-pressed="true"><span lang="es">Baja</span><span lang="en">Ground</span></button><button type="button" data-floor="2" aria-pressed="false"><span lang="es">Primera</span><span lang="en">First</span></button></div>
+    <div class="studio-levels" role="group" aria-label="Planta" data-aria-label-es="Planta" data-aria-label-en="Floor"><button type="button" data-floor="-1" aria-pressed="true"><span lang="es">Casa completa</span><span lang="en">Whole house</span></button><button type="button" data-floor="0" aria-pressed="false"><span lang="es">Sótano</span><span lang="en">Basement</span></button><button type="button" data-floor="1" aria-pressed="false"><span lang="es">Baja</span><span lang="en">Ground</span></button><button type="button" data-floor="2" aria-pressed="false"><span lang="es">Primera</span><span lang="en">First</span></button></div>
     <button type="button" class="studio-close" autofocus aria-label="Cerrar" data-aria-label-es="Cerrar" data-aria-label-en="Close">×</button>
   </div>
   <div class="model-space">
@@ -108,7 +108,9 @@
     </div>
   </div>
   <p hidden class="studio-fallback"><span lang="es">Vista estática</span><span lang="en">Static view</span> · <a href="#planos"><span lang="es">Ver planos</span><span lang="en">View floor plans</span></a></p>
-  <p id="studio-help"><span lang="es">Arrastra para girar y toca una estancia para ver su superficie.</span><span lang="en">Drag to rotate and tap a room to see its area.</span>
+  <p id="studio-help">
+    <span data-outside><span lang="es">Arrastra para girar. Elige una planta para ver el interior.</span><span lang="en">Drag to rotate. Choose a floor to look inside.</span></span>
+    <span data-inside hidden><span lang="es">Arrastra para girar y toca una estancia para ver su superficie.</span><span lang="en">Drag to rotate and tap a room to see its area.</span></span>
     <span class="sr"><span lang="es">Re Pág y Av Pág eligen estancia. Usa las flechas para girar, Mayús y flechas para desplazar, + y − para el zoom e Inicio para centrar.</span><span lang="en">Use Page Up and Page Down to select a room, arrows to rotate, Shift and arrows to pan, + and − for zoom and Home to reset.</span></span>
   </p>
   <p class="studio-caption"><span lang="es">Modelo orientativo a partir de los planos del proyecto</span><span lang="en">Illustrative model based on the project plans</span></p>
@@ -260,6 +262,6 @@ document.addEventListener('click',e=>{
 });
 smallNav.addEventListener('change',()=>toggleMenu(false));
 }</script>
-<script src="../../../assets/site.js?v=05b904eb" defer></script>
+<script src="../../../assets/site.js?v=5a1a9573" defer></script>
 </body>
 </html>
