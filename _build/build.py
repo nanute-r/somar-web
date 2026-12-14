@@ -193,7 +193,7 @@ def structured_data(route, title, desc, image):
         n = villas[route]
         document["mainEntity"] = {
             "@type": "SingleFamilyResidence", "name": f"Villa {n} · Campanario Golf Villas", "url": url, "image": image,
-            "numberOfBedrooms": 4,
+            "numberOfBedrooms": VILLAS[n]["bed"],
             "floorSize": {"@type": "QuantitativeValue", "value": float(VILLAS[n]["built"].replace(",", ".")), "unitCode": "MTK"},
             "address": {"@type": "PostalAddress", "addressLocality": "Estepona", "addressRegion": "Málaga", "addressCountry": "ES"},
         }
@@ -335,12 +335,12 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 
 # ---------- datos ----------
 VILLAS = {
- 4: dict(hero="r4-000", plot="680,93", built="347,64", ter="121,35", cov="47,40", park="94,30", tot="529,56", bath=t("4", "4"), bathn="4", pool="18,73", base="157,82",
+ 4: dict(hero="r4-000", plot="680,93", built="347,64", ter="121,35", cov="47,40", park="94,30", tot="529,56", bed=4, bath=t("4", "4"), bathn="4", pool="18,73", base="157,82",
    short=t("La parcela más amplia y cuatro baños completos.", "The largest plot and four full bathrooms.")),
- 5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96",
+ 5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96", bed=3,
    short=t('Sótano con luz natural <span class="nw">y garaje para dos coches.</span>',
            'A basement with natural light <span class="nw">and a two-car garage.</span>')),
- 8: dict(hero="r8-000", plot="419,37", built="254,40", ter="79,65", cov="24,06", park="39,62", tot="362,70", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="13,62", base="92,05",
+ 8: dict(hero="r8-000", plot="419,37", built="254,40", ter="79,65", cov="24,06", park="39,62", tot="362,70", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="13,62", base="92,05", bed=5,
    short=t("Compacta, luminosa y con ventanales de suelo a techo.", "Bright and compact, with floor-to-ceiling windows.")),
 }
 ROOMS = ["000", "002", "004", "006", "008", "010", "012", "014"]
@@ -414,7 +414,7 @@ body = f'''
   <div class="head rv"><div><h2>{t("Lo que construimos y lo que cuidamos", "Homes we build and manage")}</h2></div>
   <p class="lead">{t("Ocho villas frente al golf en Estepona y un edificio en propiedad en el centro de Málaga. Ya estudiamos el próximo proyecto.", "Eight villas overlooking the golf course in Estepona and a building we own in central Málaga. We’re already considering our next project.")}</p></div>
   <div class="cards">
-    {card(CAMP, "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("8 villas de 4 dormitorios con piscina privada, frente al golf de El Campanario, Estepona.", "Eight four-bedroom villas with private pools overlooking El Campanario Golf in Estepona."), t("Ver las villas", "View the villas"), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
+    {card(CAMP, "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("8 villas con piscina privada, frente al golf de El Campanario, Estepona.", "Eight villas with private pools overlooking El Campanario Golf in Estepona."), t("Ver las villas", "View the villas"), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
     {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Edificio Museo"), t("14 apartamentos boutique en el centro histórico de Málaga, gestionados por Soho Boutique Hotels.", "Soho Boutique Hotels operates these 14 boutique apartments in Málaga’s old town."), t("Ver el edificio", "Explore the building"))}
   </div>
   <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")}</a></div>
@@ -441,7 +441,7 @@ body = f'''
 '''
 pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
      "Grupo SOMAR Properties · Family property developer on the Costa del Sol"),
-     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
+     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 3 a 5 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
 
 # PROYECTOS
 body = f'''
@@ -456,7 +456,7 @@ body = f'''
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
-    {card("campanario-golf-villas/", "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas de 4 dormitorios.", "El Campanario Golf, Estepona · 8 four-bedroom villas."), t("Ver las villas", "View the villas"), cat="venta", wide=True, sizes="(max-width:760px) 90vw, min(90vw, 1188px)")}
+    {card("campanario-golf-villas/", "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas con piscina privada.", "El Campanario Golf, Estepona · 8 villas with private pools."), t("Ver las villas", "View the villas"), cat="venta", wide=True, sizes="(max-width:760px) 90vw, min(90vw, 1188px)")}
     {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Edificio Museo"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga’s old town · 14 apartments."), t("Ver el edificio", "Explore the building"), cat="gestion")}
     {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Desde el primer estudio de arquitectura en 1965 hasta los proyectos con César Pelli y Rafael Moneo.", "From our first architecture practice in 1965 to projects with César Pelli and Rafael Moneo."), t("Ver trayectoria", "Explore our history"), cat="anterior", off=True)}
     {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We consider land for development and buildings for refurbishment on the Costa del Sol."), t("Proponer un inmueble", "Tell us about your property"), cat="futuro", off=True, ghost=True)}
@@ -477,7 +477,7 @@ def area(value, with_unit=True):
 
 def villa_card(n, v, base):
     return card(f"{base}villa-{n}/", v["hero"], t("Disponible", "Available"), f"Villa {n}",
-                f'{v["short"]}<span class="mini"><span>{area(v["plot"])} {t("parcela","plot")}</span><span>{area(v["tot"])} {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
+                f'{v["short"]}<span class="mini"><span>{area(v["plot"])} {t("parcela","plot")}</span><span>{area(v["tot"])} {t("total","total")}</span><span>{v["bed"]} {t("dorm.","bed")}</span></span>',
                 t("Ver la villa", "View villa"), sizes="(max-width:960px) 90vw, min(29vw, 376px)").replace('class="card rv"', 'class="card villa rv"')
 exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
 exec(open(os.path.join(ROOT, "_build", "explorar.py")).read())
@@ -500,9 +500,9 @@ body = f'''
   <div class="in">
     <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><a href="../">{t("Proyectos","Projects")}</a><span>/</span><span>Campanario Golf Villas</span></nav>
     <h1>Campanario Golf Villas</h1>
-    <p class="lead">{t("Ocho villas de cuatro dormitorios frente a El Campanario Golf, en la Nueva Milla de Oro de Estepona. Quedan las villas 4, 5 y 8.", "Eight contemporary four-bedroom villas overlook El Campanario Golf on Estepona’s New Golden Mile. Villas 4, 5 and 8 are available.")}</p>
+    <p class="lead">{t("Ocho villas con piscina privada frente a El Campanario Golf, en la Nueva Milla de Oro de Estepona. Quedan las villas 4, 5 y 8.", "Eight contemporary villas with private pools overlook El Campanario Golf on Estepona’s New Golden Mile. Villas 4, 5 and 8 are available.")}</p>
     <div class="row on-img"><a class="btn solid" href="#masterplan">{t("Comparar villas", "Compare villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Consultar precio", "Ask about price")}</a></div>
-    {stats([("3 / 8", t("Disponibles", "Available")), ("4", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
+    {stats([("3 / 8", t("Disponibles", "Available")), ("3–5", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
   </div>
 </section>
 <section class="band"><div class="wrap split">
@@ -528,7 +528,7 @@ body = f'''
 '''
 pages.append(page(CAMP + "index.html", ("Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
      "Campanario Golf Villas · Villas for sale in Estepona · Grupo SOMAR"),
-     "Últimas 3 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
+     "Últimas 3 villas de 3 a 5 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
 
 # VILLA (una página por villa)
 ids = list(VILLAS)
@@ -549,7 +549,7 @@ for n, v in VILLAS.items():
       <a class="plans-link" href="#planos">{t("Ver planos", "Floor plans")}</a>
       <a class="visit-link" {villa_whatsapp(n)}>{t("Pedir visita por WhatsApp", "Arrange a viewing via WhatsApp")}</a>
     </div>
-    {stats([(area(v["plot"]), t("Parcela","Plot")), (area(v["tot"]), t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
+    {stats([(area(v["plot"]), t("Parcela","Plot")), (area(v["tot"]), t("Total construido","Total built")), (str(v["bed"]), t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
 {explorer(n, v["pool"], t, localized_attr)}
@@ -574,7 +574,7 @@ for n, v in VILLAS.items():
      interes=f"Villa%20{n}", whatsapp=villa_whatsapp(n))}
 '''
     pages.append(page(f"{CAMP}villa-{n}/index.html", f"Villa {n} · Campanario Golf Villas, Estepona · Grupo SOMAR",
-         f"Villa {n} en El Campanario Golf, Estepona: 4 dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"], contact_bar=villa_contact(n)))
+         f"Villa {n} en El Campanario Golf, Estepona: {v['bed']} dormitorios, parcela de {v['plot']} m², {v['tot']} m² construidos, piscina privada y sótano de {v['base']} m². Fotos y planos.", body, og=v["hero"], contact_bar=villa_contact(n)))
 
 # EDIFICIO MUSEO
 P = "../../"
@@ -749,8 +749,8 @@ def available_homes(lang):
     es = lang == "es"
     numbers = [str(n) for n in VILLAS]
     names = ", ".join(numbers[:-1]) + (" y " if es else " and ") + numbers[-1]
-    lines = [f"Quedan las villas {names}. Todas tienen 4 dormitorios, piscina privada, jardín con vistas al campo de golf y sótano polivalente." if es else
-             f"Villas {names} are available. Each has 4 bedrooms, a private pool, a garden overlooking the golf course and a multi-purpose basement."]
+    lines = [f"Quedan las villas {names}. Tienen de 3 a 5 dormitorios (Villa 4: 4; Villa 5: 3; Villa 8: 5), piscina privada, jardín con vistas al campo de golf y sótano polivalente." if es else
+             f"Villas {names} are available. They have 3 to 5 bedrooms (Villa 4: 4; Villa 5: 3; Villa 8: 5), a private pool, a garden overlooking the golf course and a multi-purpose basement."]
     for n, v in VILLAS.items():
         plot, total, basement = (v[key] for key in ("plot", "tot", "base"))
         if es:
@@ -874,9 +874,9 @@ pages.append(page("datos/index.html", ("SOMAR en datos · Preguntas frecuentes �
 with open("llms.txt", "w") as f:
     f.write("# Grupo SOMAR Properties\n\n> Empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). / Spanish family company that develops, invests in and manages homes on the Costa del Sol.\n\n")
     f.write(f"Marbella, Málaga · Contacto / Contact: WhatsApp y teléfono {PHONE} · {MAIL} · {SITE}/contacto/\n\n## Proyectos / Projects\n\n")
-    f.write(f"- [Campanario Golf Villas]({SITE}/{CAMP}): 8 villas de 4 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Quedan 3 (villas 4, 5 y 8). Precio a consultar.\n")
+    f.write(f"- [Campanario Golf Villas]({SITE}/{CAMP}): 8 villas con piscina privada frente al golf de El Campanario, Estepona. Quedan 3 (villas 4, 5 y 8). Precio a consultar.\n")
     for n, v in VILLAS.items():
-        f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, 4 dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
+        f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, {v['bed']} dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
     f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
     f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Inversión / Investment]({SITE}/inversores/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n")
     f.write("## Trayectoria de la familia / Family track record\n\n")

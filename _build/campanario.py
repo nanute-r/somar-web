@@ -74,7 +74,7 @@ def comparison():
     header = "".join(f'<th scope="col" data-column="{n}"><a href="villa-{n}/">Villa {n}</a></th>' for n in VILLAS)
     rows = "".join(row(LBL[k] + ' (m²)', ((n, area(v[k], with_unit=False)) for n, v in VILLAS.items()))
                    for k in ("plot", "built", "tot", "ter", "base", "pool"))
-    rooms = row(t("Dormitorios", "Bedrooms"), ((n, 4) for n in VILLAS))
+    rooms = row(t("Dormitorios", "Bedrooms"), ((n, v["bed"]) for n, v in VILLAS.items()))
     baths = row(t("Baños", "Bathrooms"), ((n, v["bathn"]) for n, v in VILLAS.items()))
     return (f'<table class="tbl"><caption class="sr">{t("Comparativa de villas disponibles", "Available villas compared")}</caption>'
             f'<thead><tr><td></td>{header}</tr></thead><tbody>{rows}{rooms}{baths}</tbody></table>')
@@ -119,28 +119,28 @@ def masterplan():
 # Una descripción por nivel. Se conserva la distribución publicada de cada vivienda.
 FLOORS = {
     4: [
-        t("El recibidor da paso al salón-comedor, con cocina abierta y lavadero. El porche comunica el salón con la piscina privada. En esta planta hay también un dormitorio de invitados o despacho y un baño.",
-          "The hall leads to the living and dining room, with an open-plan kitchen and a laundry room. A covered porch connects the living area to the private pool. There is also a guest bedroom or study and a bathroom."),
-        t("La suite principal tiene vestidor, baño propio y acceso a una amplia terraza con vistas. Otros dos dormitorios comparten un baño.",
-          "The main bedroom has a dressing room, an en suite bathroom and a large terrace with views. Two more bedrooms share a bathroom."),
-        t("El sótano recibe luz natural y dispone de un baño completo y una sala técnica. Hay espacio para un gimnasio, una sala de cine o una zona de ocio.",
-          "The basement has natural light, a full bathroom and a plant room. It has space for a gym, a cinema or a games room."),
+        t("El recibidor da paso a un gran salón-comedor de 65 m² con cocina abierta e isla. El porche de 38 m² comunica el salón con la piscina privada. En esta planta hay también un despacho, una despensa-lavadero y un baño.",
+          "The hall leads to a 65 m² living and dining room with an open-plan kitchen and island. A 38 m² porch connects the living area to the private pool. This floor also has a study, a pantry and laundry room, and a bathroom."),
+        t("Tres dormitorios. La suite principal tiene vestidor y baño propio; los otros dos comparten un baño. Desde la planta se sale a una terraza de 58 m².",
+          "Three bedrooms. The main bedroom has a dressing room and en suite bathroom; the other two share a bathroom. The floor opens onto a 58 m² terrace."),
+        t("El sótano ampliado, con patios de luz, tiene un dormitorio, un baño completo y una sala de 77 m² con cocina, además de dos estancias auxiliares.",
+          "The extended basement, lit by light wells, has a bedroom, a full bathroom and a 77 m² room with a kitchen, plus two further rooms."),
     ],
     5: [
-        t("Los ventanales del salón-comedor se abren al porche y a la piscina. Junto a la cocina abierta y equipada hay un lavadero. La planta se completa con un dormitorio de invitados o despacho y un baño.",
-          "Wide windows open from the living and dining room onto the porch and pool. A laundry room adjoins the fitted, open-plan kitchen. There is also a guest bedroom or study and a bathroom."),
-        t("La suite principal se abre a una amplia terraza y cuenta con vestidor y baño propio. Otros dos dormitorios comparten un baño.",
-          "The main bedroom opens onto a generous terrace and has a dressing room and en suite bathroom. Two more bedrooms share a bathroom."),
-        t("Junto al garaje para dos coches hay una sala polivalente con luz natural, un aseo, un trastero y una sala técnica. La sala admite distintos usos, como gimnasio, cine o zona de bienestar.",
-          "Alongside the two-car garage is a room with natural light that could be used as a gym, cinema or wellness space. There is also a guest WC, a storeroom and a plant room."),
+        t("Los ventanales del salón-comedor de 61 m², con cocina abierta e isla, se abren a una terraza de 38 m² y a la piscina. La planta se completa con un despacho, un lavadero y un aseo.",
+          "Wide windows open from the 61 m² living and dining room, with an open-plan kitchen and island, onto a 38 m² terrace and the pool. There is also a study, a laundry room and a WC."),
+        t("Tres dormitorios, cada uno con su baño. La suite principal mide 22 m² y tiene vestidor. Desde la planta se sale a una terraza de 38 m².",
+          "Three bedrooms, each with its own bathroom. The 22 m² main bedroom has a dressing room. The floor opens onto a 38 m² terrace."),
+        t("Junto al garaje para dos coches hay una sala de 52 m² con cocina y luz natural, una estancia de 18 m², un aseo y un trastero.",
+          "Alongside the two-car garage is a 52 m² room with a kitchen and natural light, an 18 m² room, a WC and a storeroom."),
     ],
     8: [
-        t("El recibidor conduce al salón-comedor, abierto al porche y a la piscina privada. En esta planta se sitúan la cocina equipada con lavadero, un dormitorio de invitados o despacho y un aseo.",
-          "The entrance hall leads to the living and dining room, which opens onto the porch and private pool. This floor also has a fitted kitchen with a laundry room, a guest bedroom or study and a WC."),
-        t("La suite principal tiene vestidor, baño propio y terraza privada. Otros dos dormitorios comparten un baño.",
-          "The main bedroom has a dressing room, an en suite bathroom and its own terrace. Two more bedrooms share a bathroom."),
-        t("Una sala con luz natural permite habilitar un estudio, un cine, una zona de bienestar o una suite de invitados. La planta cuenta con baño completo, trastero y sala técnica.",
-          "A room with natural light could become a study, a cinema, a wellness space or a guest suite. This floor also has a full bathroom, a storeroom and a plant room."),
+        t("El recibidor conduce al salón, cocina y comedor de 52 m², abierto a un porche de 20 m² y a la piscina privada. En esta planta hay también un despacho y un aseo.",
+          "The entrance hall leads to a 52 m² living room, kitchen and dining area, which opens onto a 20 m² porch and the private pool. This floor also has a study and a WC."),
+        t("Tres dormitorios. La suite principal, de 19 m², tiene vestidor y baño propio; los otros dos comparten un baño. Desde la planta se sale a una terraza de 27 m².",
+          "Three bedrooms. The 19 m² main bedroom has a dressing room and en suite bathroom; the other two share a bathroom. The floor opens onto a 27 m² terrace."),
+        t("El sótano ampliado, con tres patios de luz, tiene dos dormitorios, un salón con cocina y comedor de 31 m², un baño, un lavadero y un cuarto de máquinas.",
+          "The extended basement, lit by three light wells, has two bedrooms, a 31 m² living room with kitchen and dining area, a bathroom, a laundry room and a plant room."),
     ],
 }
 
