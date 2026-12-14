@@ -84,6 +84,14 @@ export function buildFloor(plan,index,villa){
  }
  // Los porches y patios se prolongan sobre losas independientes.
  for(const p of plan.paving||[])slab(shape(p),-.22,.216,0xdbcdb8,'paving');
+ function roomTarget(name,area,path){
+  const pick=new T.Mesh(new T.ShapeGeometry(path).rotateX(-Math.PI/2),
+   new T.MeshBasicMaterial({color:gold,transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide}));
+  pick.position.y=.024;pick.visible=false;
+  pick.userData={name,area,index};
+  group.add(pick);
+  return pick;
+ }
  const rooms=plan.rooms.map(([name,area,...coords])=>{
   const path=shape(coords);
   if(name==='pool'){
@@ -93,13 +101,9 @@ export function buildFloor(plan,index,villa){
   }else if(index===2&&(name==='bath'||name==='wc')){
    coat(path,.003,0xe9e1d6,'tile');
   }
-  const pick=new T.Mesh(new T.ShapeGeometry(path).rotateX(-Math.PI/2),
-   new T.MeshBasicMaterial({color:gold,transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide}));
-  pick.position.y=.024;pick.visible=false;
-  pick.userData={name,area,index};
-  group.add(pick);
-  return pick;
+  return roomTarget(name,area,path);
  });
+ if(plan.court)rooms.push(roomTarget('patio',null,shape(plan.court)));
  // Dos tramos y descansillo. En primera se mira por el hueco hacia abajo.
  const [a,b,c,d]=plan.stair,vertical=d-b>c-a;
  const width=vertical?X(c)-X(a):Z(d)-Z(b),run=vertical?Z(d)-Z(b):X(c)-X(a);

@@ -15,9 +15,10 @@ const size=1536;
 
 export function envelope(solar){
  const faces=[],panes=[];
+ let layer=0;
  // La densidad depende de la escala del detalle, no del dispositivo.
  function face(type,points,n,uv,idx=quad,density=24){
-  const item={type,points,n,uv,idx,density};
+  const item={type,points,n,uv,idx,density,layer};
   if(type==='glass'||type==='rail')panes.push(item);
   else faces.push(item);
  }
@@ -97,9 +98,17 @@ export function envelope(solar){
  }
  function finish(){
   pack();
-  return {solid:mesh(faces,false),windows:mesh(panes,true),uniforms,size};
+  // Ordenar solo después de asignar las UV del atlas. Los rangos anidados
+  // permiten aislar la parcela sin copiar mallas ni cambiar la luz horneada.
+  faces.sort((a,b)=>a.layer-b.layer);
+  const ends=[];
+  let count=0;
+  for(const f of faces)ends[f.layer]=count+=f.idx.length;
+  const solid=mesh(faces,false);
+  const through=last=>solid.geometry.setDrawRange(0,ends[last]??0);
+  return {solid,windows:mesh(panes,true),uniforms,size,through};
  }
- return {block,lid,upright,finish};
+ return {block,lid,upright,finish,set layer(value){layer=value}};
 }
 
 export function daylight(house,id,redraw){

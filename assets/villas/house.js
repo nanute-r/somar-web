@@ -1,6 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildPool} from './model.js?v=12';
-import {envelope} from './envelope.js';
+import {buildPool} from './model.js?v=13';
+import {envelope} from './envelope.js?v=13';
+import {lowerSite} from './lower-site.js';
 import {land} from './land.js';
 import {garden} from './grove.js';
 import {furnish} from './furniture.js?v=11';
@@ -29,6 +30,7 @@ export function house(plans,id,reduced=false){
  const coords=p=>p.map((v,i)=>i%2?Z(v):X(v));
  const solar=new T.Vector3(...(id==='8'?[1,.85,.53]:id==='5'?[1,.72,.24]:[1,.84,.27])).normalize();
  const skin=envelope(solar);
+ const streetLayer=0,gardenLayer=1,deckLayer=2,houseLayer=3;
  const volume=(p,...args)=>skin.block(coords(outline(p)),...args);
  const box=(a,b,c,d,...args)=>volume([a,b,c,d],...args);
  const plane=(p,y,type,density)=>skin.lid([coords(outline(p))],y,type,density);
@@ -103,6 +105,7 @@ export function house(plans,id,reduced=false){
  ground.position.y=base;
  ground.renderOrder=-1;
  group.add(ground);
+ skin.layer=gardenLayer;
  skin.block(plot,base,-.064-base,id==='5'?'rock':'lining',false,10,false);
  skin.lid([plot,...patios.map(p=>coords(outline(p)))],-.064,'lawn',22);
  for(const p of patios){
@@ -142,7 +145,9 @@ export function house(plans,id,reduced=false){
   }
  }
  for(const [i,p] of site.paths.entries())if(!stairwell||i!==0)paving(p);
+ skin.layer=deckLayer;
  for(const p of plans[1].paving||[])paving(p,-.012);
+ skin.layer=gardenLayer;
  for(const p of site.walls)segments(p,(a,b,c,d)=>{
   const k=2.5/Math.hypot(d-b,c-a),dx=(d-b)*k,dz=(a-c)*k;
   volume([a+dx,b+dz,c+dx,d+dz,c-dx,d-dz,a-dx,b-dz],-.075,.28,'rock','stone');
@@ -150,8 +155,10 @@ export function house(plans,id,reduced=false){
  if(stairwell){
   // Acceso al garaje bajo la plataforma y tres tramos de la escalera exterior.
   let z=109,y=-basement;
+  skin.layer=streetLayer;
   for(const [start,end] of [[197,228],[293,325],[373,405]]){
    plane([198,z,244,start],y,'paving');
+   if(start===293)skin.layer=gardenLayer;
    for(let i=0;i<5;i++){
     z=start+i*(end-start)/5;
     box(198,z,244,z+(end-start)/5,y,basement/15,'stone','paving',12);
@@ -170,7 +177,9 @@ export function house(plans,id,reduced=false){
   const place=p=>plus(p,align[i]);
   const y=[-basement,0,rise][i],facade=i===1?'stone':'white';
   const slab=place(plan.slab);
+  skin.layer=i===1?deckLayer:houseLayer;
   volume(slab,y-.27,.27,facade,i===2?'oak':'paving',17);
+  skin.layer=houseLayer;
   const height=[basement,rise,eaves+.575-rise][i];
   for(const p of plan.shell)span(place(p),y,height,.29,facade,.29);
   for(const p of plan.glass){
@@ -187,6 +196,7 @@ export function house(plans,id,reduced=false){
    span(perimeter,eaves-.02,.043,.308,'frame',.31,9);
    span(perimeter,eaves+.568,.027,.32,'graphite',.32,9);
   }
+  if(i===1)skin.layer=deckLayer;
   for(const [name,,...p] of plan.rooms){
    if(name==='terrace'||name==='porch'){
     volume(place(p),y-(i===2?.39:.16),i===2?.39:.16,i===2?'white':'stone','paving',25,'oak');
@@ -201,6 +211,7 @@ export function house(plans,id,reduced=false){
    }
   }
  }
+ skin.layer=houseLayer;
  if(id==='4'){
   entry([114,266,114,301]);
   span([112,301,112,414,166,414],0,2.81,.19,'oak');
@@ -244,7 +255,7 @@ export function house(plans,id,reduced=false){
  group.add(shell.solid,shell.windows);
  // El mobiliario del salón y de los porches procede de la misma planta
  // que la vista seccionada. No se repiten ni los vidrios ni las barandillas.
- const dressing=new T.Group();
+ const dressing=new T.Group(),outdoorPieces=new T.Group();
  // Parejas de tumbonas de las láminas de baja y mesa bajo el vuelo
  // de la Villa 8 (r8-000). Las vistas de sección conservan sus atlas.
  const porch={
@@ -252,10 +263,10 @@ export function house(plans,id,reduced=false){
   '5':[],
   '8':[['lounger',502,413],['table',228,424,1,2.08]]
  };
- for(const index of [1,2]){
-  const plan=plans[index],pieces=batch(dressing);
+ for(const [index,layout,parent] of [[1,plans[1].furniture,dressing],[2,plans[2].furniture,dressing],[1,porch[id],outdoorPieces]]){
+  if(!layout.length)continue;
+  const plan=plans[index],pieces=batch(parent);
   const local={...plan,origin:plus(plans[1].origin,align[index].map(k=>-k))};
-  const layout=index===1?plan.furniture.concat(porch[id]):plan.furniture;
   for(const [kind,x,z,turn=0,length] of layout){
    if(!['sofa','coffee','chair','table','lounger','bed'].includes(kind))continue;
    const [a,b]=plus([x,z],align[index]);
@@ -274,7 +285,7 @@ export function house(plans,id,reduced=false){
   }
   mesh.material.uniforms.draft.value=true;
  }
- group.add(dressing);
+ group.add(dressing,outdoorPieces);
  const points=list=>(list||[]).map(([x,z,h])=>[X(x),Z(z),h]);
  const grove=garden({palm:points(site.palms),tree:points(site.trees),cypress:points(site.cypress),
   hedge:site.hedges.map(coords),shrub:site.shrubs.map(coords)},reduced);
@@ -288,10 +299,48 @@ export function house(plans,id,reduced=false){
  }
  bounds(lot,site.plot,base,1.3);
  for(const [x,z,h] of site.palms)lot.push(new T.Vector3(X(x),h,Z(z)));
+ // Las hojas pueden sobrepasar el lindero, en especial en cenital.
+ // Proyectar las cajas de las copas, una por instancia, solo en sección.
+ const crowns=[],matrix=new T.Matrix4();
+ for(const plants of grove.children){
+  plants.geometry.computeBoundingBox();
+  const {min,max}=plants.geometry.boundingBox;
+  if(max.y<=1.3)continue;
+  for(let i=0;i<plants.count;i++){
+   plants.getMatrixAt(i,matrix);
+   for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+    crowns.push(new T.Vector3(x,y,z).applyMatrix4(matrix).add(grove.position));
+   }
+  }
+ }
  bounds(corners,plans[1].slab,0,rise);
  bounds(corners,plus(plans[2].slab,align[2]),rise,eaves+.6);
  for(const i of [1,2])for(const [name,,...p] of plans[i].rooms){
   if(['pool','terrace','porch'].includes(name))bounds(corners,plus(outline(p),align[i]),0,i===1?0:rise+1);
  }
- return {...shell,group,grove,dressing,solar,corners,lot:lot.concat(corners)};
+ // La baja ya tiene su piscina, porches y pavimentos seccionados y
+ // seleccionables. Solo desde primera se ven los de la envolvente.
+ function section(index,entry){
+  group.visible=index!==0||!!stairwell;
+  ground.visible=grove.visible=index!==0;
+  shell.windows.visible=index<0;
+  shell.through([streetLayer,gardenLayer,deckLayer][index]??houseLayer);
+  // La baja comparte el origen y el mobiliario exterior de Casa completa.
+  (index===1?entry.group:group).add(outdoorPieces);
+  outdoorPieces.visible=index!==0;
+ }
+ function register(entry,index){
+  const [x,z]=plus(plans[index].origin,align[index]);
+  const offset=entry.group.position.set(X(x),[-basement,0,rise][index],Z(z));
+  for(const corner of entry.corners)corner.add(offset);
+  if(index===0){
+   const points=[];
+   for(let i=0;i<site.plot.length;i+=2){
+    points.push(new T.Vector3(X(site.plot[i]),-basement-.25,Z(site.plot[i+1])));
+   }
+   entry.corners.push(...points);
+   lowerSite(entry,plans[0],points,unit);
+  }else entry.corners.push(...lot,...crowns);
+ }
+ return {...shell,group,grove,dressing,solar,corners,lot:lot.concat(corners),section,register};
 }

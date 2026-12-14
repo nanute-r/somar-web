@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildFloor} from './model.js?v=12';
-import {house} from './house.js';
-import {daylight} from './envelope.js';
+import {buildFloor} from './model.js?v=13';
+import {house} from './house.js?v=13';
+import {daylight} from './envelope.js?v=13';
 import {lighting} from './finishes.js';
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
@@ -18,6 +18,19 @@ export function mount(dialog,data,gl){
  const small=navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4;
  const exterior=house(data,villa,small);
  scene.add(exterior.group);
+ renderer.autoClear=false;
+ // Aclarar todo el fondo de primera en una pasada, incluidas las copas y
+ // sus sombras. Conservar el alfa del lienzo y el contorno de la parcela.
+ const veil=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'void main(){gl_FragColor=vec4(vec3(.98,.98,.976)*.64,.64);}',
+  depthWrite:false,depthTest:false,transparent:true,blending:T.CustomBlending,
+  blendSrc:T.DstAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,
+  blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor
+ }));
+ veil.frustumCulled=false;
+ veil.renderOrder=1;
+ exterior.group.add(veil);
  const sun=new T.DirectionalLight(0xfff6e1,1.6);
  sun.position.copy(exterior.solar);
  scene.add(sun,new T.HemisphereLight(0xffffff,0x86765b,1.75));
@@ -32,6 +45,7 @@ export function mount(dialog,data,gl){
  function prepare(index){
   if(index<0||floors[index])return;
   const entry=buildFloor(data[index],index,villa);
+  exterior.register(entry,index);
   floors[index]=entry;
   scene.add(entry.group);
   lighting(entry.mesh,villa,index,requestDraw);
@@ -108,6 +122,20 @@ export function mount(dialog,data,gl){
   tip.style.left=clamp(clientX-rect.left,half+1,width-half-1)+'px';
   tip.style.top=Math.max(tip.offsetHeight+6,clientY-rect.top-18)+'px';
  }
+ // Dibujar la sección sobre la parcela recorta las copas contra la silueta
+ // real de las estancias desde cualquier ángulo, también durante el giro.
+ function render(){
+  renderer.clear();
+  if(floor>0){
+   floors[floor].group.visible=false;
+   exterior.group.visible=true;
+   renderer.render(scene,camera);
+   renderer.clearDepth();
+   exterior.group.visible=false;
+   floors[floor].group.visible=true;
+  }
+  renderer.render(scene,camera);
+ }
  // Ajuste por proyección, también al cambiar de orientación en el móvil.
  function draw(now){
   frame=0;
@@ -140,17 +168,15 @@ export function mount(dialog,data,gl){
   camera.updateMatrixWorld();
   const box=new T.Box3(),vertex=new T.Vector3();
   const outside=floor<0,top=overhead.getAttribute('aria-pressed')==='true';
-  exterior.group.visible=outside;
   exterior.uniforms.draft.value=moving&&(compact||small);
-  exterior.dressing.visible=!(moving&&compact);
-  floors.forEach((entry,i)=>{entry.group.visible=i===floor});
+  exterior.dressing.visible=outside&&!(moving&&compact);
   // En vertical, encuadrar la parcela entera en los dos ejes del lienzo.
   const fitLot=outside&&(top||width<=height);
   const corners=outside?(fitLot?exterior.lot:exterior.corners):floors[floor].corners;
   for(const corner of corners)box.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
   const size=box.getSize(new T.Vector3());
   box.getCenter(center);
-  const margin=outside&&!top?(fitLot?1.115:1.28):1.045;
+  const margin=outside?(top?1.045:fitLot?1.115:1.28):1.085;
   let span=Math.max(size.x/width,size.y/height)*margin;
   if(outside&&!fitLot){
    const plot=new T.Box3();
@@ -166,7 +192,7 @@ export function mount(dialog,data,gl){
   camera.top=camera.bottom+height*unit;
   camera.updateProjectionMatrix();
   if(!outside)floors[floor].mesh.material.uniforms.draft.value=moving&&compact;
-  renderer.render(scene,camera);
+  render();
  }
  function requestDraw(){
   if(!frame&&!events.signal.aborted)frame=requestAnimationFrame(draw);
@@ -187,8 +213,10 @@ export function mount(dialog,data,gl){
     :{4:[1,.65],5:[2.38,.50],8:[.63,.255]};
    [yaw,tilt]=views[villa];
   }else{
-   yaw=width<height&&floor===1?1.29:.37;
-   tilt=width>height?.84:1.01;
+   // Alinear el eje largo de cada parcela con el del lienzo.
+   const portrait=width<height;
+   yaw=({4:portrait?.145:.25,5:Math.PI-.08,8:-.46})[villa]+(portrait?Math.PI/2:0);
+   tilt=width>height?.98:1.12;
   }
  }
  function show(index,animate=true){
@@ -198,7 +226,7 @@ export function mount(dialog,data,gl){
   // Una sola copia del fotograma saliente evita dibujar las dos escenas
   // a la vez o separar las plantas durante el cambio de sección.
   if(changing&&canvas.animate&&width&&height){
-   renderer.render(scene,camera);
+   render();
    const still=document.createElement('canvas');
    still.width=canvas.width;still.height=canvas.height;
    still.style.pointerEvents='none';
@@ -212,6 +240,9 @@ export function mount(dialog,data,gl){
   }
   prepare(index);
   floor=index;
+  exterior.section(index,floors[index]);
+  veil.visible=index===2;
+  floors.forEach((entry,i)=>{entry.group.visible=i===floor});
   dialog.dataset.level=String(floor);
   levels.forEach(button=>button.setAttribute('aria-pressed',+button.dataset.floor===floor));
   if(index!==previous||!animate)pose();
@@ -233,7 +264,7 @@ export function mount(dialog,data,gl){
   if(enable){
    overhead.setAttribute('aria-pressed','true');
    tilt=Math.PI/2-.0001;
-   yaw=width<height&&floor===1?Math.PI/2:0;
+   yaw=width<height&&floor>=0?Math.PI/2:0;
   }
   interact();
  });

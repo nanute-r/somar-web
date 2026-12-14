@@ -194,7 +194,7 @@ if(studio&&studio.showModal){
    const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
    if(!gl||gl.isContextLost()){unavailable();return}
    const [viewer,{default:plan}]=await Promise.all([
-    import('./villas/viewer.js?v=12'),import('./villas/'+studio.dataset.villa+'.js')
+    import('./villas/viewer.js?v=13'),import('./villas/'+studio.dataset.villa+'.js?v=13')
    ]);
    if(!studio.open||id!==session||!fallback.hidden)return;
    status.hidden=true;
