@@ -97,9 +97,88 @@ function enhanceModel(shell,entry){
  window.addEventListener('pageshow',sync);
  window.addEventListener('pagehide',pause);
 }
+/* La fachada y la capa de luz comparten encuadre, incluso en vertical. */
 const sunrise=$('.sun-story');
-if(sunrise)enhanceModel(sunrise,'./scene/day.js');
-
+if(sunrise){
+ const stay=$('.sun-stay',sunrise),slider=$('input',sunrise);
+ const network=navigator.connection;
+ let frame=0;
+ function paint(value){
+  const t=Math.min(1,Math.max(0,value));
+  sunrise.style.setProperty('--dusk',t);
+  sunrise.style.setProperty('--zoom',1+.055*t);
+  slider.value=Math.round(t*100);
+ }
+ function scrollLight(){
+  if(frame||slider.disabled)return;
+  frame=requestAnimationFrame(()=>{
+   frame=0;
+   if(slider.disabled)return;
+   const {top,height}=sunrise.getBoundingClientRect();
+   const travel=height-stay.offsetHeight;
+   paint(-top/(travel>1?travel:stay.offsetHeight*.45));
+  });
+ }
+ function setupLight(){
+  const active=!reducedMotion.matches&&!network?.saveData&&!/2g|3g/.test(network?.effectiveType)
+    &&!(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2);
+  slider.disabled=!active;
+  sunrise.classList.toggle('live',active);
+  sunrise.classList.toggle('fits',active&&stay.offsetHeight<=innerHeight+1);
+  if(active)scrollLight();
+  else paint(0);
+ }
+ slider.addEventListener('input',()=>{
+  cancelAnimationFrame(frame);frame=0;
+  paint(slider.valueAsNumber/100);
+ });
+ window.addEventListener('scroll',scrollLight,{passive:true});
+ window.addEventListener('pageshow',setupLight);
+ window.addEventListener('resize',setupLight);
+ reducedMotion.addEventListener('change',setupLight);
+ network?.addEventListener('change',setupLight);
+ if('ResizeObserver' in window)new ResizeObserver(setupLight).observe(stay);
+ setupLight();
+}
+/* La ficha solo solicita Three.js tras pulsar el botón. El plano en HTML
+   sigue accesible si el dispositivo no ofrece WebGL o falla la descarga. */
+const studio=$('#studio');
+if(studio&&studio.showModal){
+ const trigger=$('[data-explore]'),canvas=$('canvas',studio),tools=$('.studio-tools',studio);
+ const status=$('[role=status]',studio),fallback=$('.studio-fallback',studio);
+ let session=0,dispose;
+ function unavailable(){
+  if(!studio.open)return;
+  dispose?.();dispose=null;
+  status.hidden=canvas.hidden=tools.hidden=true;
+  fallback.hidden=false;
+ }
+ trigger.hidden=false;
+ trigger.addEventListener('click',async()=>{
+  const id=++session;
+  status.hidden=false;
+  fallback.hidden=true;
+  studio.showModal();
+  try{
+   const viewer=await import('./villas/viewer.js');
+   const {default:plan}=await import('./villas/'+studio.dataset.villa+'.js');
+   if(!studio.open||id!==session)return;
+   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
+   if(!gl||gl.isContextLost()){unavailable();return}
+   status.hidden=true;
+   tools.hidden=canvas.hidden=false;
+   dispose=viewer.mount(studio,plan,gl);
+  }catch{unavailable()}
+ });
+ studio.addEventListener('close',()=>{
+  session++;
+  dispose?.();dispose=null;
+  canvas.hidden=tools.hidden=true;
+ });
+ $('.studio-close',studio).addEventListener('click',()=>studio.close());
+ $('a',fallback).addEventListener('click',()=>studio.close());
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();unavailable()});
+}
 
 /* Solo el ratón precisa el aro de la foto y el pequeño desplazamiento del botón.
    El cursor del sistema y las zonas pulsables siguen siendo los nativos. */
@@ -687,7 +766,7 @@ $$('.cmap').forEach(map=>{
  const saved=history.state?.somarMap;
  filter(filters.find(b=>b.dataset.f===saved?.group)||filters[0]);
  if(visible.includes(saved?.index))focusProject(saved.index,saved.detail);
- // La maqueta de portada puede estar suspendida al volver. La altura del
+ // Al volver a la portada puede variar la altura del
  // recorrido solar cambia, de modo que restauramos el punto de lectura local.
  window.addEventListener('pageshow',event=>{
   const state=history.state?.somarMap;

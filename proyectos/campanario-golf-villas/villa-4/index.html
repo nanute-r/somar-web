@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-mobile.webp 620w" imagesizes="100vw"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-800.webp 800w, ../../../img/r4-000.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="../../../assets/site.css?v=c21a0dd2">
+<link rel="stylesheet" href="../../../assets/site.css?v=ff8c4fb0">
 <script>
 {
  const root=document.documentElement;
@@ -50,12 +50,41 @@
     <p class="lead"><span lang="es">La parcela más amplia y cuatro baños completos.</span><span lang="en">The largest plot and four full bathrooms.</span></p>
     <div class="row on-img">
       <a class="btn solid" data-tour href="#recorrido"><span lang="es">Recorrer la villa</span><span lang="en">Tour the villa</span></a>
-      <a class="btn" href="#planos"><span lang="es">Ver planos</span><span lang="en">Floor plans</span></a>
+      <button class="btn" type="button" data-explore hidden aria-haspopup="dialog" aria-controls="studio"><span lang="es">Explorar en 3D</span><span lang="en">Explore in 3D</span></button>
+      <a class="plans-link" href="#planos"><span lang="es">Ver planos</span><span lang="en">Floor plans</span></a>
       <a class="visit-link" href="https://wa.me/34617443029?text=Hola%2C%20quiero%20visitar%20la%20Villa%204%20de%20Campanario%20Golf%20Villas" data-href-en="https://wa.me/34617443029?text=Hello%2C%20I%20would%20like%20to%20view%20Villa%204%20at%20Campanario%20Golf%20Villas"><span lang="es">Pedir visita por WhatsApp</span><span lang="en">Arrange a viewing via WhatsApp</span></a>
     </div>
     <div class="stats"><div><b><span lang="es">680,93 m²</span><span lang="en">680.93 m²</span></b><span><span lang="es">Parcela</span><span lang="en">Plot</span></span></div><div><b><span lang="es">529,56 m²</span><span lang="en">529.56 m²</span></b><span><span lang="es">Total construido</span><span lang="en">Total built</span></span></div><div><b>4</b><span><span lang="es">Dormitorios</span><span lang="en">Bedrooms</span></span></div><div><b>4</b><span><span lang="es">Baños</span><span lang="en">Bathrooms</span></span></div></div>
   </div>
 </section>
+
+<dialog class="studio" id="studio" aria-labelledby="studio-title" data-villa="4" data-pool="18,73">
+  <div class="studio-head">
+    <h2 id="studio-title">Villa 4</h2>
+    <div class="studio-levels" role="group" aria-label="Planta" data-aria-label-es="Planta" data-aria-label-en="Floor"><button type="button" data-floor="-1" aria-pressed="false"><span lang="es">Conjunto</span><span lang="en">All floors</span></button><button type="button" data-floor="0" aria-pressed="false"><span lang="es">Sótano</span><span lang="en">Basement</span></button><button type="button" data-floor="1" aria-pressed="true"><span lang="es">Baja</span><span lang="en">Ground</span></button><button type="button" data-floor="2" aria-pressed="false"><span lang="es">Primera</span><span lang="en">First</span></button></div>
+    <button type="button" class="studio-close" autofocus aria-label="Cerrar" data-aria-label-es="Cerrar" data-aria-label-en="Close">×</button>
+  </div>
+  <div class="model-space">
+    <p role="status"><span lang="es">Preparando la maqueta…</span><span lang="en">Preparing the model…</span></p>
+    <p hidden class="studio-fallback"><span lang="es">Vista 3D no disponible en este dispositivo.</span><span lang="en">3D view unavailable on this device.</span> <a href="#planos"><span lang="es">Ver planos</span><span lang="en">View floor plans</span></a></p>
+    <canvas tabindex="0" hidden aria-describedby="studio-help" aria-label="Maqueta 3D de la Villa 4" data-aria-label-es="Maqueta 3D de la Villa 4" data-aria-label-en="3D model of Villa 4"></canvas>
+    <span class="studio-tip" aria-hidden="true" hidden></span>
+  </div>
+  <div class="studio-tools" hidden>
+    <label class="spread"><span lang="es">Separar plantas</span><span lang="en">Separate floors</span><input type="range" min="0" max="100" value="0"></label>
+    <select aria-label="Seleccionar estancia" data-aria-label-es="Seleccionar estancia" data-aria-label-en="Select room"></select>
+    <div class="magnify">
+      <button type="button" data-zoom="out" aria-label="Alejar" data-aria-label-es="Alejar" data-aria-label-en="Zoom out">−</button>
+      <button type="button" data-zoom="reset"><span lang="es">Centrar</span><span lang="en">Reset</span></button>
+      <button type="button" data-zoom="in" aria-label="Acercar" data-aria-label-es="Acercar" data-aria-label-en="Zoom in">+</button>
+    </div>
+  </div>
+  <p id="studio-help"><span lang="es">Arrastra para girar y toca una estancia para ver su superficie.</span><span lang="en">Drag to rotate and tap a room to see its area.</span>
+    <span class="sr"><span lang="es">Usa las flechas para girar, + y − para acercar o alejar e Inicio para centrar.</span><span lang="en">Use arrow keys to rotate, + and − to zoom and Home to reset.</span></span>
+  </p>
+  <p class="studio-caption"><span lang="es">Modelo orientativo a partir de los planos del proyecto</span><span lang="en">Illustrative model based on the project plans</span></p>
+  <template><span data-room="bed"><span lang="es">Dormitorio</span><span lang="en">Bedroom</span></span><span data-room="main"><span lang="es">Dormitorio principal</span><span lang="en">Main bedroom</span></span><span data-room="closet"><span lang="es">Vestidor</span><span lang="en">Dressing room</span></span><span data-room="study"><span lang="es">Despacho</span><span lang="en">Study</span></span><span data-room="hall"><span lang="es">Distribuidor</span><span lang="en">Hall</span></span><span data-room="bath"><span lang="es">Baño</span><span lang="en">Bathroom</span></span><span data-room="wc"><span lang="es">Aseo</span><span lang="en">WC</span></span><span data-room="living"><span lang="es">Salón, comedor y cocina</span><span lang="en">Living, dining and kitchen</span></span><span data-room="lounge"><span lang="es">Sala con cocina</span><span lang="en">Lounge with kitchen</span></span><span data-room="garage"><span lang="es">Garaje</span><span lang="en">Garage</span></span><span data-room="room"><span lang="es">Estancia</span><span lang="en">Room</span></span><span data-room="utility"><span lang="es">Zona de servicio</span><span lang="en">Utility area</span></span><span data-room="laundry"><span lang="es">Lavadero</span><span lang="en">Laundry</span></span><span data-room="stairs"><span lang="es">Escalera</span><span lang="en">Stairs</span></span><span data-room="plant"><span lang="es">Cuarto de máquinas</span><span lang="en">Plant room</span></span><span data-room="patio"><span lang="es">Patio</span><span lang="en">Courtyard</span></span><span data-room="terrace"><span lang="es">Terraza</span><span lang="en">Terrace</span></span><span data-room="porch"><span lang="es">Porche</span><span lang="en">Porch</span></span><span data-room="pool"><span lang="es">Piscina</span><span lang="en">Pool</span></span><span data-room="choose"><span lang="es">Ver estancias</span><span lang="en">Browse rooms</span></span></template>
+</dialog>
 
 <section class="band" id="recorrido"><div class="wrap">
   <div class="tour-intro">
@@ -197,6 +226,6 @@ document.addEventListener('click',e=>{
 });
 smallNav.addEventListener('change',()=>toggleMenu(false));
 }</script>
-<script src="../../../assets/site.js?v=c21a0dd2" defer></script>
+<script src="../../../assets/site.js?v=ff8c4fb0" defer></script>
 </body>
 </html>

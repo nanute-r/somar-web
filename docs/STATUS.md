@@ -1,10 +1,76 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
-## Estado
+## Hito 9 · Portada y visita en 3D
+
+La portada usa el render exterior original de la Villa 5. El desplazamiento acerca la cámara y cambia la luz sobre ese mismo encuadre. El control manual permite comparar mañana y atardecer. Con movimiento reducido, ahorro de datos, conexión lenta o recursos limitados se conserva la imagen fija. El formulario mantiene sus dos canales de envío.
+
+En las tres fichas, **Explorar en 3D** abre la planta baja. **Conjunto** muestra la relación entre las tres plantas. Se puede ajustar su separación, girar la maqueta, ampliar y consultar cada estancia con el puntero, el dedo o la lista. Con el foco en el dibujo se usan las flechas, +, − e Inicio. Escape cierra el visor. Three.js 0.180.0 se sirve desde `assets/vendor/` solo al abrirlo. Si falta WebGL 2 se ofrece el enlace a los planos.
+
+### Capturas
+
+Cada lámina reúne español a la izquierda e inglés a la derecha. En portada se ven mañana y atardecer. Las filas de cada villa muestran la ficha, el conjunto, el sótano, la baja y la primera.
+
+| Página | Móvil | Tableta | Escritorio |
+| --- | --- | --- | --- |
+| Portada | [390](hito-9/portada-390.webp) | [768](hito-9/portada-768.webp) | [1440](hito-9/portada-1440.webp) |
+| Villa 4 | [390](hito-9/villa-4-390.webp) | [768](hito-9/villa-4-768.webp) | [1440](hito-9/villa-4-1440.webp) |
+| Villa 5 | [390](hito-9/villa-5-390.webp) | [768](hito-9/villa-5-768.webp) | [1440](hito-9/villa-5-1440.webp) |
+| Villa 8 | [390](hito-9/villa-8-390.webp) | [768](hito-9/villa-8-768.webp) | [1440](hito-9/villa-8-1440.webp) |
+
+### Mediciones
+
+Lighthouse 12.8.2, perfil móvil con red simulada, servidor local con compresión. Las notas corresponden a la carga inicial con el visor cerrado.
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Portada | 97 | 100 | 100 | 100 | 2393 ms |
+| Villa 4 | 99 | 100 | 100 | 100 | 2255 ms |
+| Villa 5 | 99 | 100 | 100 | 100 | 2039 ms |
+| Villa 8 | 99 | 100 | 100 | 100 | 2111 ms |
+| Contacto | 100 | 100 | 100 | 100 | 1505 ms |
+
+Chrome 159, WebGL 2 sobre Mesa llvmpipe, sin GPU física. El giro se midió durante 94 intervalos de animación por vista tras el calentamiento. La mediana fue de 60 fps en las doce series. Las medias reflejan las variaciones durante el giro. La maqueta deja de dibujar en reposo y recupera la resolución completa al finalizar la interacción.
+
+| Villa | 390 px emulados · baja / conjunto (fps medios) | 1440 px · baja / conjunto (fps medios) |
+| --- | ---: | ---: |
+| 4 | 58,1 / 58,8 | 57,6 / 53,7 |
+| 5 | 60,0 / 58,8 | 51,3 / 60,0 |
+| 8 | 59,4 / 60,0 | 54,2 / 60,0 |
+
+Se revisaron en español e inglés la portada, las tres fichas y el contacto. Chrome 159 a 390, 768 y 1440 px y Firefox 153 ESR a 390 y 1440 px registraron cero errores de consola. Se comprobó también la apertura en WebKitGTK 2.52.6 a los tres anchos. No se probó Safari en un dispositivo físico. En Chromium se verificaron la carga diferida, las rutas de movimiento reducido y móvil modesto, el enlace alternativo sin WebGL, los controles de teclado y tacto y la presencia de las ocho parcelas en el plano original.
+
+### Cómo se interpretan los dibujos
+
+Los vértices de `assets/villas/{4,5,8}.js` se leen sobre la lámina orientada y se convierten de puntos a metros a escala 1:100. Por ejemplo, 6,00 m de piscina en la 8 corresponden a unos 170,08 puntos. Las plantas se alinean en la escalera. La altura de corte de los muros, las carpinterías, el mobiliario y la separación vertical son recursos de visualización. Los PDF aportan plantas acotadas, sin alzados. Las etiquetas de estancias reproducen las áreas impresas. En la piscina se mantiene la cifra comercial, incluso cuando difiere del rectángulo acotado.
+
+### Contraste con los planos acotados
+
+Los [tres PDF originales](planos/) contienen tres láminas por villa. Se conservan todas las cifras comerciales de `VILLAS` en `_build/build.py`, los planos ya publicados y el comparador. Las medidas de la maqueta proceden de estas láminas. No sustituyen la ficha de venta.
+
+| Villa | Dormitorios en la web | Lectura de las láminas | Para confirmar con la familia |
+| --- | ---: | --- | --- |
+| [4](planos/VILLA%204%20PLANOS%20REALES%20ACOTADOS.pdf) | 4 | Tres camas dobles en primera y una en la estancia de 12,35 m² del sótano ampliado. En baja se dibuja una mesa de trabajo en 7,75 m². | El recuento encaja si se incluye el dormitorio del sótano. La sala de 77,45 m² incluye una cocina. |
+| [5](planos/VILLA%205%20PLANOS%20REALES%20ACOTADOS.pdf) | 4 | Tres dormitorios amueblados en primera. En baja se dibuja una mesa en 8,00 m². En el sótano ampliado hay una estancia de 18,10 m² sin uso rotulado y una sala de 52,05 m² con cocina. | Identificar qué estancia se computa como cuarto dormitorio. En el modelo la de 18,10 m² se identifica como estancia. |
+| [8](planos/VILLA%208%20PLANOS%20REALES%20ACOTADOS.pdf) | 4 | **21-10-2026. Cinco dormitorios rotulados**. En primera hay tres (9,55, 9,30 y 19,00 m²) y en el sótano ampliado otros dos (9,60 m² cada uno), además de pasillo, salón, cocina y comedor (30,90 m²), baño, lavadero y cuarto de máquinas. El despacho de 8,60 m² está en baja. | Confirmar si la distribución de la tercera lámina se ofrece de serie o como variante y qué cómputo comercial corresponde. |
+
+### Superficies en m²
+
+| Villa | Web · construido / sótano / total construido | Suma de rótulos interiores del plano · sótano / baja / primera | Web · terrazas / cubierta | Rótulos exteriores del plano · baja / primera | Piscina web / rectángulo del plano |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 347,64 / 157,82 / 529,56 | 126,00 / 88,45 / 67,10 | 121,35 / 47,40 | 3,90 + 37,75 / 5,00 + 57,60 | 18,73 / ≈18,75 |
+| 5 | 372,15 / 174,96 / 525,97 | 143,45 / 85,60 / 76,35 | 106,20 / 44,97 | 37,50 / 10,35 + 37,55 | 18,75 / ≈18,75 |
+| 8 | 254,40 / 92,05 / 362,70 | 62,50 / 63,25 / 58,40 | 79,65 / 24,06 | 3,60 + 19,80 / 27,15 | 13,62 / **15,00** |
+
+- Se suman solo los rótulos interiores de cada planta, incluidas las escaleras cuando tienen cifra propia y el garaje en la 5. Los patios se cuentan aparte (4, de 5,50 y 6,65 m², y 8, de 1,80, 2,70 y 3,05 m²). Las láminas carecen de cuadro de superficies construidas y de desglose completo de terrazas cubiertas, descubiertas y porches. La diferencia entre estos subtotales y las fichas no equivale a un error de superficie.
+- La plaza doble de la 5 figura como garaje de 48,65 m² en el sótano. La ficha recoge 43,16 m² de aparcamiento. Confirmar perímetros y criterio de cómputo. Las parcelas (680,93 / 567,32 / 419,37) y los aparcamientos de 4 y 8 (94,30 / 39,62) carecen de un total directamente cotejable en estas láminas.
+- El vaso de la 8 está acotado a 6,00 × 2,50 m. El rectángulo supera en 1,38 m² la cifra publicada. Confirmar si se descuenta la escalera o se mide otra superficie. En 4 y 5 se estima el rectángulo a escala (≈7,50 × 2,50 m). Son referencias geométricas, sin descontar peldaños.
+
+
+## Estado al cierre del hito 8
 
 **Hito 8 de 8 completado.** Las ocho ramas están listas para revisión. La primera se creó sobre `main` y las siguientes se encadenaron para que cada PR muestre solo su hito. No se ha modificado la rama de publicación.
 
-## Recorrido de revisión
+## Recorrido de revisión del hito 8
 
 [Ver la luz sobre la maqueta de la Villa 5](../img/revision/dia-en-campanario.webp). Esta secuencia de 4,56 segundos reúne 51 capturas del control de luz a 1440 px y solo se carga al abrir el enlace. En la web, la escena y las sombras se calculan en tiempo real.
 
