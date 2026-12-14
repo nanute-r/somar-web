@@ -627,6 +627,41 @@ $$('[data-tabs]').forEach(box=>{
  });
 });
 
+/* En móvil conservamos tres capítulos abiertos y un índice de los demás.
+   Sin JS la cronología, las fotos y la lista permanecen completas. */
+const archiveToggle=$('.archive-toggle');
+if(archiveToggle){
+ const small=matchMedia('(max-width:740px)');
+ const chapters=$$('.tl .milestone');
+ const archive=$('#archivo');
+ const extra=$$('.acard:nth-child(n+5),.arch',archive);
+ function syncChapter(button){
+  const open=!small.matches||button.getAttribute('aria-expanded')==='true';
+  button.hidden=!small.matches;
+  const row=button.closest('li');
+  if(!small.matches)button.before(...button.childNodes);
+  else if(!button.childNodes.length){
+   const heading=button.parentElement;
+   button.append(...[...heading.childNodes].filter(node=>node!==button));
+  }
+  for(const el of $$('p,.chron-image',row))el.hidden=!open;
+ }
+ function syncArchive(){
+  const open=archiveToggle.getAttribute('aria-expanded')==='true';
+  archiveToggle.hidden=!small.matches;
+  for(const el of extra)el.hidden=small.matches&&!open;
+  for(const button of chapters)syncChapter(button);
+ }
+ for(const button of [...chapters,archiveToggle]){
+  button.addEventListener('click',()=>{
+   button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')!=='true');
+   syncArchive();
+  });
+ }
+ small.addEventListener('change',syncArchive);
+ syncArchive();
+}
+
 /* Cronología. La página sigue desplazándose de forma nativa, sin capturar
    rueda, teclas de página ni gestos. En pantallas bajas se conserva la lista. */
 const historyTrack=$('.chron-track');
@@ -721,9 +756,9 @@ const prints=$$('.hcard,.acard');
 if(prints.length&&'IntersectionObserver' in window){
  const reveal=new IntersectionObserver(entries=>{
   for(const entry of entries){
-   entry.target.classList.toggle('developed',entry.intersectionRatio>=.18);
+   entry.target.classList.toggle('developed',entry.isIntersecting);
   }
- },{rootMargin:'0px 0px -48px',threshold:[0,.18]});
+ },{threshold:0});
  for(const item of prints){item.classList.add('print');reveal.observe(item)}
 }
 

@@ -118,10 +118,12 @@ def history_strip():
             crop = {"h-pelli": "tower", "h-dj-green": "green"}.get(stem, "")
             image = pic(stem, alt, "(max-width:740px) 90vw, min(49vw, 655px)", cls=crop)
         nav.append(f'<button type="button" aria-controls="hito-{i}">{year}</button>')
+        major = i in (0, 4, len(TL) - 1)
+        toggle = "" if major else f'<button class="milestone" hidden aria-expanded="false" aria-controls="text-{i} photo-{i}"></button>'
         items.append(f'''
-          <li id="hito-{i}">
-            <div class="chron-copy"><b>{year}</b><h3>{name}</h3><p>{text}</p></div>
-            <div class="chron-image">{image}</div>
+          <li id="hito-{i}" class="{"major" if major else "minor"}">
+            <div class="chron-copy"><b>{year}</b><h3>{name}{toggle}</h3><p id="text-{i}">{text}</p></div>
+            <div class="chron-image" id="photo-{i}">{image}</div>
           </li>''')
     return f'''
 <section class="history-flow dark" id="historia">
@@ -190,8 +192,12 @@ body = f'''
 </div></section>
 <section class="band" id="archivo" style="padding-top:0"><div class="wrap">
   <div class="head rv"><div><h2>{t("Más promociones y proyectos", "More developments and projects")}</h2></div></div>
-  <div class="agrid rv">{agrid_html}</div>
-  <ul class="arch rv" style="margin-top:40px">{arch_html}</ul>
+  <div class="agrid rv" id="archive-images">{agrid_html}</div>
+  <button hidden type="button" aria-expanded="false" aria-controls="archive-images archive-list" class="btn archive-toggle">
+    <span class="more">{t("Ver todo el archivo", "View the full archive")}</span>
+    <span class="less">{t("Reducir archivo", "Collapse archive")}</span>
+  </button>
+  <ul id="archive-list" class="arch rv" style="margin-top:40px">{arch_html}</ul>
 </div></section>
 
 <section class="band dark"><div class="wrap">

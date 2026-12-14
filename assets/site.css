@@ -301,7 +301,7 @@ html:not(.js) .nav :is(.menu,.lang){display:none}
 .cta h2{max-width:16ch}
 .cta .row{margin-top:30px}
 
-@media(min-width:861px){.specs:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
+@media(min-width:701px){.specs:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
 @media(min-width:621px) and (max-width:860px){.specs:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}.specs div{padding:16px}}
 /* siguiente / anterior */
 .pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -1150,6 +1150,35 @@ html:has(.studio[open]){overflow:hidden}
 .acard img{width:100%;height:100%;object-fit:cover;transition:filter var(--linger)}
 .acard.print img{filter:grayscale(1) contrast(1.04)}
 .acard:is(:hover,:focus-within,.developed) img{filter:none}
+/* Lectura breve en móvil, con cada hito disponible en su propia fila. */
+.archive-toggle[aria-expanded=false] .less,.archive-toggle[aria-expanded=true] .more{display:none}
+@media(max-width:740px){
+ .tl li{gap:14px;padding-block:22px}
+ .tl .major b{font-size:36px}
+ .tl .major h3{font-size:32px}
+ .tl li:has(.milestone:not([hidden])){padding-block:6px}
+ .chron-copy:has(.milestone:not([hidden])){display:grid;grid-template-columns:55px 1fr;align-items:center;gap:0 12px}
+ .chron-copy:has(.milestone:not([hidden])) b{font:400 19px var(--sans);margin:0}
+ .tl .milestone{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;gap:8px;padding:4px 0;color:var(--paper);background:none;border:none;text-align:left;font:400 18px/1.3 var(--sans)}
+ .tl .milestone::after{content:"+";color:var(--acc-glow);font-size:22px}
+ .tl .milestone[aria-expanded=true]::after{content:"−"}
+ .tl .chron-copy p{grid-column:1/-1;font-size:16px;margin-block:8px 10px}
+ .tl .chron-image{max-height:195px;justify-self:center}
+ .tl .chron-image:not([hidden]){width:100%}
+ .tl .chron-image img{object-fit:cover}
+ .tl .chron-image img.plate{object-fit:contain}
+ .archive-toggle{margin:26px auto 0;display:flex}
+ #obra .hcards{gap:24px}
+ #obra .hcard:not(:first-child){display:grid;grid-template-columns:32% 1fr;grid-column:1/-1;gap:16px;align-items:start;padding-top:20px;border-top:1px solid var(--line)}
+ #obra .hcard:not(:first-child) .ph{aspect-ratio:1/1.2}
+ #obra .hcard:not(:first-child) .bd{padding:0}
+ #obra .hcard:not(:first-child) h3{font-size:26px;margin-top:4px}
+ #obra .hcard:not(:first-child) p{font-size:15px;margin-top:6px}
+ #obra .hcard .more{padding-top:10px}
+ .legacy~.band{padding-block:48px}
+ .legacy~.band .head{margin-bottom:24px}
+}
+
 .acard figcaption{padding:12px 2px 0;display:grid;gap:3px;overflow-wrap:anywhere}
 .acard b{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.15}
 .acard b a{text-decoration:none;border-bottom:1px solid rgba(176,141,87,.5)}
