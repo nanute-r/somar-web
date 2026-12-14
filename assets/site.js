@@ -140,6 +140,46 @@ if(sunrise){
  if('ResizeObserver' in window)new ResizeObserver(setupLight).observe(stay);
  setupLight();
 }
+/* La ficha solo solicita Three.js tras pulsar el botón. El plano en HTML
+   sigue accesible si el dispositivo no ofrece WebGL o falla la descarga. */
+const studio=$('#studio');
+if(studio&&studio.showModal){
+ const trigger=$('[data-explore]'),canvas=$('canvas',studio),tools=$('.studio-tools',studio);
+ const status=$('[role=status]',studio),fallback=$('.studio-fallback',studio);
+ let session=0,dispose;
+ function unavailable(){
+  if(!studio.open)return;
+  dispose?.();dispose=null;
+  status.hidden=canvas.hidden=tools.hidden=true;
+  fallback.hidden=false;
+ }
+ trigger.hidden=false;
+ trigger.addEventListener('click',async()=>{
+  const id=++session;
+  status.hidden=false;
+  fallback.hidden=true;
+  studio.showModal();
+  try{
+   const viewer=await import('./villas/viewer.js');
+   const {default:plan}=await import('./villas/'+studio.dataset.villa+'.js');
+   if(!studio.open||id!==session)return;
+   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
+   if(!gl||gl.isContextLost()){unavailable();return}
+   status.hidden=true;
+   tools.hidden=canvas.hidden=false;
+   dispose=viewer.mount(studio,plan,gl);
+  }catch{unavailable()}
+ });
+ studio.addEventListener('close',()=>{
+  session++;
+  dispose?.();dispose=null;
+  canvas.hidden=tools.hidden=true;
+ });
+ $('.studio-close',studio).addEventListener('click',()=>studio.close());
+ $('a',fallback).addEventListener('click',()=>studio.close());
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();unavailable()});
+}
+
 /* Solo el ratón precisa el aro de la foto y el pequeño desplazamiento del botón.
    El cursor del sistema y las zonas pulsables siguen siendo los nativos. */
 const finePointer=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)');

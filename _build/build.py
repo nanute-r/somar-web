@@ -480,6 +480,7 @@ def villa_card(n, v, base):
                 f'{v["short"]}<span class="mini"><span>{area(v["plot"])} {t("parcela","plot")}</span><span>{area(v["tot"])} {t("total","total")}</span><span>4 {t("dorm.","bed")}</span></span>',
                 t("Ver la villa", "View villa"), sizes="(max-width:960px) 90vw, min(29vw, 376px)").replace('class="card rv"', 'class="card villa rv"')
 exec(open(os.path.join(ROOT, "_build", "campanario.py")).read())
+exec(open(os.path.join(ROOT, "_build", "explorar.py")).read())
 
 inside = [("r4-006", ROOM_ALT[3]), ("r5-008", ROOM_ALT[4]), ("r8-006", ROOM_ALT[3]), ("r5-012", ROOM_ALT[6]), ("r4-010", ROOM_ALT[5]), ("r8-008", ROOM_ALT[4]), ("c4-000", ("Bodega acristalada", "Glass wine cellar"))]
 rail = "".join(f'<figure><div class="ph">{gallery_link(s, a, "camp")}</div><figcaption>{t(*a)}</figcaption></figure>' for s, a in inside)
@@ -544,12 +545,14 @@ for n, v in VILLAS.items():
     <p class="lead">{v["short"]}</p>
     <div class="row on-img">
       <a class="btn solid" data-tour href="#recorrido">{t("Recorrer la villa", "Tour the villa")}</a>
-      <a class="btn" href="#planos">{t("Ver planos", "Floor plans")}</a>
+      <button class="btn" type="button" data-explore hidden aria-haspopup="dialog" aria-controls="studio">{t("Explorar en 3D", "Explore in 3D")}</button>
+      <a class="plans-link" href="#planos">{t("Ver planos", "Floor plans")}</a>
       <a class="visit-link" {villa_whatsapp(n)}>{t("Pedir visita por WhatsApp", "Arrange a viewing via WhatsApp")}</a>
     </div>
     {stats([(area(v["plot"]), t("Parcela","Plot")), (area(v["tot"]), t("Total construido","Total built")), ("4", t("Dormitorios","Bedrooms")), (v["bath"], t("Baños","Bathrooms"))])}
   </div>
 </section>
+{explorer(n, v["pool"], t, localized_attr)}
 {tour(n)}
 {drawings(n, data)}
 <section class="band nearby"><div class="wrap">
