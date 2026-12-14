@@ -351,10 +351,9 @@ html:not(.js) .nav :is(.menu,.lang){display:none}
 .nav:has(+main .sun-story.live){backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(250,250,249,.965)}
 .sun-stay{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between}
 .live.fits .sun-stay{position:sticky;top:0;isolation:isolate}
-.model{position:relative;overflow:hidden;background:#e7eaeb;height:clamp(390px,63svh,56vw);min-height:min(33.4vw,820px)}
-.model img,.model canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 58%}
-.model canvas{object-fit:fill;opacity:0;transition:opacity var(--reveal) var(--ease-out)}
-.live .model canvas{opacity:1}
+.facade{position:relative;overflow:hidden;background:#e7eaeb;height:clamp(390px,63svh,56vw);min-height:min(33.4vw,820px)}
+.facade img,.facade::after{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;transform:scale(var(--zoom,1))}
+.live .facade::after{content:"";background:url(../img/atardecer.svg) center/cover no-repeat;opacity:var(--dusk,0);pointer-events:none}
 .welcome,.daylight{max-width:1360px;width:100%;padding-inline:min(var(--pad),72px)}
 .welcome{display:grid;grid-template-columns:1.72fr 1fr;gap:clamp(28px,4vw,68px);align-items:center;padding-block:clamp(26px,4.2svh,72px)}
 .welcome h1{font-size:clamp(48px,4.95vw,67px);letter-spacing:-.024em}
@@ -367,8 +366,8 @@ html:not(.js) .nav :is(.menu,.lang){display:none}
 .daylight a{display:flex;align-items:center;min-height:36px;text-decoration:none}
 .daylight a:hover{text-decoration:underline;text-underline-offset:4px}
 .daylight:has(input:disabled) .sr{display:none}
-.hours{display:flex;align-items:center;gap:14px;visibility:hidden}
-.live .hours{visibility:visible}
+.hours{display:none;align-items:center;gap:14px}
+.live .hours{display:flex}
 .hours input{appearance:none;background:none;width:clamp(120px,16vw,240px);height:44px;cursor:ew-resize;margin:0;accent-color:var(--acc-text);touch-action:pan-y;scroll-margin-bottom:-72px}
 .hours input::-webkit-slider-runnable-track{height:2px;background:#99805a}
 .hours input::-moz-range-track{height:2px;background:#99805a}
@@ -392,7 +391,7 @@ html:not(.js) .nav :is(.menu,.lang){display:none}
  .welcome .row{gap:15px}
 }
 @media(max-width:920px){
- .model{height:min(55svh,104vw)}
+ .facade{height:min(55svh,104vw)}
  .welcome{display:block;padding-block:28px 14px}
  .welcome h1{font-size:clamp(42px,7.6vw,62px)}
  .welcome .lead{max-width:54ch;margin-block:18px}
@@ -416,7 +415,7 @@ html:not(.js) .nav :is(.menu,.lang){display:none}
  .hours input{width:98px}
 }
 @media(max-width:760px) and (max-height:760px){
- .model{height:max(300px,46svh)}
+ .facade{height:max(300px,46svh)}
  .welcome{padding-block:16px 8px}
  .welcome h1{font-size:clamp(33px,9.5vw,46px)}
  .welcome .lead{font-size:16px;margin-block:12px}
@@ -424,7 +423,7 @@ html:not(.js) .nav :is(.menu,.lang){display:none}
 @media(max-height:560px){
  .sun-story.live.fits::after{display:none}
  .live.fits .sun-stay{position:static}
- .model{height:max(338px,44vw)}
+ .facade{height:max(338px,44vw)}
 }
 
 /* Plano de situación y tabla comparten la selección. */

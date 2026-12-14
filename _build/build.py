@@ -63,12 +63,12 @@ def resized(stem, width, kind, quality=80, aspect=None):
 
 def image_sources(stem, sizes, hero, eager):
     w, _ = ensure_webp(stem)
-    if stem == "luz":
-        # Dos encuadres del mismo amanecer. El primero mantiene la villa entera en vertical.
-        yield "(max-aspect-ratio: 4/5)", resized("luz-movil", 780, "inicio", 79), "100vw"
-    if hero:
+    if stem == "r5-000" and eager and not hero and sizes == "100vw":
+        # El recorte centrado cubre el primer plano vertical sin perder la alineación.
+        yield "(max-width: 580px) and (max-aspect-ratio: 2/3)", resized(stem, 680, "jardin", 75, 1.28), sizes
+    elif hero:
         yield "(max-aspect-ratio: 2/3)", resized(stem, 620, "mobile", 76, .62), "100vw"
-    if eager and not hero and stem != "luz":
+    elif eager:
         yield "(max-width: 580px)", resized(stem, 640, "lead", 76), sizes
     choices = []
     if w > 500 and not eager and not hero:
@@ -77,11 +77,7 @@ def image_sources(stem, sizes, hero, eager):
         choices.append(resized(stem, 640, "lead", 76))
     if w > 800:
         choices.append(f"{{P}}img/{stem}-800.webp 800w")
-    if stem == "luz":
-        choices.append(resized(stem, 1200, "medio", 80))
     choices.append(f"{{P}}img/{stem}.webp {min(w, 1600)}w")
-    if stem == "luz":
-        choices.append(resized(stem, 2400, "grande", 83))
     yield "", ", ".join(choices), sizes
 
 
@@ -393,9 +389,8 @@ P = ""
 body = f'''
 <section class="sun-story">
   <div class="sun-stay">
-    <div class="model">
-      {pic("luz", ("Maqueta interpretativa de la Villa 5 de Campanario Golf Villas, con las pérgolas y la piscina", "Study model of Villa 5 at Campanario Golf Villas, showing the pergolas and pool"), eager=True)}
-      <canvas aria-hidden="true"></canvas>
+    <div class="facade">
+      {pic("r5-000", ("Render de la Villa 5 de Campanario Golf Villas desde el jardín, con la terraza y la piscina", "Rendering of Villa 5 at Campanario Golf Villas from the garden, with terrace and pool"), eager=True)}
     </div>
     <div class="wrap welcome">
       <h1>{t("Arquitectura mediterránea, <em>pensada en familia</em>", "Mediterranean architecture, <em>a family tradition</em>")}</h1>
@@ -405,7 +400,7 @@ body = f'''
       </div>
     </div>
     <div class="wrap daylight">
-      <a href="{CAMP}villa-5/">{t("Villa 5 · Maqueta de estudio", "Villa 5 · Study model")}</a>
+      <a href="{CAMP}villa-5/">Villa 5 · Campanario Golf Villas</a>
       <span class="sr" id="light-help">{t("De la mañana al atardecer. También puedes cambiar la luz al desplazarte.", "From morning to sunset. You can also change the light by scrolling.")}</span>
       <label class="hours">
         {t("Mañana", "Morning")}
@@ -733,7 +728,7 @@ body = f'''
     </fieldset>
     <p class="mute" role="status" aria-atomic="true">
       <span id="f-offline">{t("Activa JavaScript para enviar el formulario. También puedes llamarnos o escribirnos por WhatsApp.", "Enable JavaScript to send the form. You can also call us or send a WhatsApp message.")}</span>
-      <span id="f-note" hidden>{t("El email se envía desde aquí a través de FormSubmit. En WhatsApp podrás revisar el mensaje antes de enviarlo.", "Email is sent directly via FormSubmit. On WhatsApp you can review your message before sending it.")}</span>
+      <span id="f-note" hidden>{t("Te llega directamente. En WhatsApp podrás revisar el mensaje antes de enviarlo.", "It comes straight to you. On WhatsApp, you can review your message before sending it.")}</span>
       <span id="f-ok" hidden>{t("✓ Enviado correctamente. Gracias por escribirnos.", "✓ Sent successfully. Thank you for getting in touch.")}</span>
       <span id="f-err" hidden>{t("No pudimos confirmar el envío. Conservamos tu mensaje aquí para que puedas volver a intentarlo o enviarlo por WhatsApp.", "We couldn’t confirm delivery. Your message is still here so you can try again or send it via WhatsApp.")}</span>
       <span id="f-wait" hidden>{t("Enviando…", "Sending…")}</span>

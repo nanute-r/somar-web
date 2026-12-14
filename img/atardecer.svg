@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 843" preserveAspectRatio="xMidYMid slice">
+  <!-- Proyección sobre el encuadre original de r5-000. -->
+  <defs>
+    <linearGradient id="air" x2="0" y2="1">
+      <stop stop-color="#283858" stop-opacity=".63"/>
+      <stop offset=".37" stop-color="#ff9960" stop-opacity=".29"/>
+      <stop offset=".68" stop-color="#2d2441" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#111e31" stop-opacity=".68"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff3bb" stop-opacity=".92"/>
+      <stop offset=".16" stop-color="#ffcb87" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#ff853d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lit" x2=".1" y2="1">
+      <stop stop-color="#ffbb58" stop-opacity=".1"/>
+      <stop offset=".46" stop-color="#ffdc97" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#ff9d44" stop-opacity=".16"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#air)" d="M0 0h1600v843H0z"/>
+  <circle cx="1324" cy="345" r="505" fill="url(#sun)"/>
+  <g fill="url(#lit)">
+    <path d="M575 310l109-9v52l-109 7zM690 301l112-9v51l-112 9zM842 289l76-7v48zM952 280l72-6v125l-72-40zM1046 273l87-7v137l-87 4zM1139 266l92-8v141l-92 4z"/>
+    <path d="M630 461l155-6v195l-155-1zM831 455l36 9v166l-36 5zM875 467l45 12v144l-45 6zM964 487l43 9v121l-43 5z"/>
+    <path d="M778 700l223-39 175 5-65 48z" opacity=".68"/>
+  </g>
+  <ellipse cx="600" cy="565" rx="210" ry="172" fill="url(#sun)" opacity=".36"/>
+</svg>
