@@ -1,6 +1,49 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
-## Hito 9 · Contraste con los planos acotados
+## Hito 9 · Portada y visita en 3D
+
+La portada usa el render exterior original de la Villa 5. El desplazamiento acerca la cámara y cambia la luz sobre ese mismo encuadre. El control manual permite comparar mañana y atardecer. Con movimiento reducido, ahorro de datos, conexión lenta o recursos limitados se conserva la imagen fija. El formulario mantiene sus dos canales de envío.
+
+En las tres fichas, **Explorar en 3D** abre la planta baja. **Conjunto** muestra la relación entre las tres plantas. Se puede ajustar su separación, girar la maqueta, ampliar y consultar cada estancia con el puntero, el dedo o la lista. Con el foco en el dibujo se usan las flechas, +, − e Inicio. Escape cierra el visor. Three.js 0.180.0 se sirve desde `assets/vendor/` solo al abrirlo. Si falta WebGL 2 se ofrece el enlace a los planos.
+
+### Capturas
+
+Cada lámina reúne español a la izquierda e inglés a la derecha. En portada se ven mañana y atardecer. Las filas de cada villa muestran la ficha, el conjunto, el sótano, la baja y la primera.
+
+| Página | Móvil | Tableta | Escritorio |
+| --- | --- | --- | --- |
+| Portada | [390](hito-9/portada-390.webp) | [768](hito-9/portada-768.webp) | [1440](hito-9/portada-1440.webp) |
+| Villa 4 | [390](hito-9/villa-4-390.webp) | [768](hito-9/villa-4-768.webp) | [1440](hito-9/villa-4-1440.webp) |
+| Villa 5 | [390](hito-9/villa-5-390.webp) | [768](hito-9/villa-5-768.webp) | [1440](hito-9/villa-5-1440.webp) |
+| Villa 8 | [390](hito-9/villa-8-390.webp) | [768](hito-9/villa-8-768.webp) | [1440](hito-9/villa-8-1440.webp) |
+
+### Mediciones
+
+Lighthouse 12.8.2, perfil móvil con red simulada, servidor local con compresión. Las notas corresponden a la carga inicial con el visor cerrado.
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Portada | 97 | 100 | 100 | 100 | 2393 ms |
+| Villa 4 | 99 | 100 | 100 | 100 | 2255 ms |
+| Villa 5 | 99 | 100 | 100 | 100 | 2039 ms |
+| Villa 8 | 99 | 100 | 100 | 100 | 2111 ms |
+| Contacto | 100 | 100 | 100 | 100 | 1505 ms |
+
+Chrome 159, WebGL 2 sobre Mesa llvmpipe, sin GPU física. El giro se midió durante 94 intervalos de animación por vista tras el calentamiento. La mediana fue de 60 fps en las doce series. Las medias reflejan las variaciones durante el giro. La maqueta deja de dibujar en reposo y recupera la resolución completa al finalizar la interacción.
+
+| Villa | 390 px emulados · baja / conjunto (fps medios) | 1440 px · baja / conjunto (fps medios) |
+| --- | ---: | ---: |
+| 4 | 58,1 / 58,8 | 57,6 / 53,7 |
+| 5 | 60,0 / 58,8 | 51,3 / 60,0 |
+| 8 | 59,4 / 60,0 | 54,2 / 60,0 |
+
+Se revisaron en español e inglés la portada, las tres fichas y el contacto. Chrome 159 a 390, 768 y 1440 px y Firefox 153 ESR a 390 y 1440 px registraron cero errores de consola. Se comprobó también la apertura en WebKitGTK 2.52.6 a los tres anchos. No se probó Safari en un dispositivo físico. En Chromium se verificaron la carga diferida, las rutas de movimiento reducido y móvil modesto, el enlace alternativo sin WebGL, los controles de teclado y tacto y la presencia de las ocho parcelas en el plano original.
+
+### Cómo se interpretan los dibujos
+
+Los vértices de `assets/villas/{4,5,8}.js` se leen sobre la lámina orientada y se convierten de puntos a metros a escala 1:100. Por ejemplo, 6,00 m de piscina en la 8 corresponden a unos 170,08 puntos. Las plantas se alinean en la escalera. La altura de corte de los muros, las carpinterías, el mobiliario y la separación vertical son recursos de visualización. Los PDF aportan plantas acotadas, sin alzados. Las etiquetas de estancias reproducen las áreas impresas. En la piscina se mantiene la cifra comercial, incluso cuando difiere del rectángulo acotado.
+
+### Contraste con los planos acotados
 
 Los [tres PDF originales](planos/) contienen tres láminas por villa. Se conservan todas las cifras comerciales de `VILLAS` en `_build/build.py`, los planos ya publicados y el comparador. Las medidas de la maqueta proceden de estas láminas. No sustituyen la ficha de venta.
 
@@ -27,7 +70,7 @@ Los [tres PDF originales](planos/) contienen tres láminas por villa. Se conserv
 
 **Hito 8 de 8 completado.** Las ocho ramas están listas para revisión. La primera se creó sobre `main` y las siguientes se encadenaron para que cada PR muestre solo su hito. No se ha modificado la rama de publicación.
 
-## Recorrido de revisión
+## Recorrido de revisión del hito 8
 
 [Ver la luz sobre la maqueta de la Villa 5](../img/revision/dia-en-campanario.webp). Esta secuencia de 4,56 segundos reúne 51 capturas del control de luz a 1440 px y solo se carga al abrir el enlace. En la web, la escena y las sombras se calculan en tiempo real.
 
