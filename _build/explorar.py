@@ -45,7 +45,7 @@ def explorer(n, pool, t, attr):
   </div>
   <div class="studio-tools" hidden>
     <label class="spread">{t("Separar plantas", "Separate floors")}<input type="range" min="0" max="100" value="0"></label>
-    <select {attr("aria-label", ("Seleccionar estancia", "Select room"))}></select>
+    <select hidden aria-hidden="true" tabindex="-1"></select>
     <div class="magnify">
       <button type="button" data-zoom="out" {attr("aria-label", ("Alejar", "Zoom out"))}>−</button>
       <button type="button" data-zoom="reset">{t("Centrar", "Reset")}</button>

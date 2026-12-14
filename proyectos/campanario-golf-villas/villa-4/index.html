@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0e1317">
 <link rel="preload" href="../../../fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-mobile.webp 620w" imagesizes="100vw"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../../img/r4-000-800.webp 800w, ../../../img/r4-000.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="../../../assets/site.css?v=ff8c4fb0">
+<link rel="stylesheet" href="../../../assets/site.css?v=27bf04c9">
 <script>
 {
  const root=document.documentElement;
@@ -72,7 +72,7 @@
   </div>
   <div class="studio-tools" hidden>
     <label class="spread"><span lang="es">Separar plantas</span><span lang="en">Separate floors</span><input type="range" min="0" max="100" value="0"></label>
-    <select aria-label="Seleccionar estancia" data-aria-label-es="Seleccionar estancia" data-aria-label-en="Select room"></select>
+    <select hidden aria-hidden="true" tabindex="-1"></select>
     <div class="magnify">
       <button type="button" data-zoom="out" aria-label="Alejar" data-aria-label-es="Alejar" data-aria-label-en="Zoom out">−</button>
       <button type="button" data-zoom="reset"><span lang="es">Centrar</span><span lang="en">Reset</span></button>
@@ -226,6 +226,6 @@ document.addEventListener('click',e=>{
 });
 smallNav.addEventListener('change',()=>toggleMenu(false));
 }</script>
-<script src="../../../assets/site.js?v=ff8c4fb0" defer></script>
+<script src="../../../assets/site.js?v=27bf04c9" defer></script>
 </body>
 </html>

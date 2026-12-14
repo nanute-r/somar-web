@@ -1301,3 +1301,7 @@ html:not(.js) .form h2{margin-bottom:16px}
  .card:is(:hover,:focus-visible) .ph img,.hcard:hover .ph img,.mosaic [data-gal]:hover img,.btn:hover{transform:none!important}
  @view-transition{navigation:none}
 }
+
+/* Sin desplegable de estancias: control de plantas a la izquierda, zoom a la derecha */
+.studio .studio-tools{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.studio .studio-tools select{display:none}
