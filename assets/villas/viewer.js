@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildFloor} from './model.js';
+import {buildFloor} from './model.js?v=11';
+import {lighting} from './finishes.js';
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -10,7 +11,11 @@ export function mount(dialog,data,gl){
  const levels=[...dialog.querySelectorAll('[data-floor]')];
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,240),scene=new T.Scene();
- const floors=data.map(buildFloor);
+ const villa=dialog.dataset.villa;
+ const floors=data.map((plan,i)=>buildFloor(plan,i,villa));
+ const sun=new T.DirectionalLight(0xfff6e1,1.6);
+ sun.position.set(-5,7,-3);
+ scene.add(sun,new T.HemisphereLight(0xffffff,0x86765b,1.75));
  for(const floor of floors)scene.add(floor.group);
  const events=new AbortController();
  function on(el,type,fn){el.addEventListener(type,fn,{signal:events.signal})}
@@ -46,7 +51,6 @@ export function mount(dialog,data,gl){
   if(selected)selected.visible=false;
   selected=room;
   if(room)room.visible=true;
-
   requestDraw();
  }
  function choose(room){
@@ -69,7 +73,6 @@ export function mount(dialog,data,gl){
    const measure=area==null?'':' · '+units.format(area)+' m²';
    room.userData.description=prefix+label(name)+measure;
   }
-
  }
  function pick(clientX,clientY,commit=false){
   const rect=canvas.getBoundingClientRect();
@@ -100,7 +103,7 @@ export function mount(dialog,data,gl){
   }
   const moving=!!settle||!!transition;
   canvas.classList.toggle('moving',moving);
-  const scale=Math.min(devicePixelRatio,moving?1:1.65,Math.sqrt((moving?310000:1850000)/(width*height)));
+  const scale=Math.min(moving?1:clamp(devicePixelRatio,1.35,2.25),Math.sqrt((moving?370000:1990000)/(width*height)));
   if(quality!==scale){
    renderer.setSize(Math.round(width*scale),Math.round(height*scale),false);
    quality=scale;
@@ -262,6 +265,7 @@ export function mount(dialog,data,gl){
  });
  resize.observe(space);
  show(startLevel,false);
+ for(const [i,entry] of floors.entries())lighting(entry.mesh,villa,i,requestDraw);
  choose(rooms.find(r=>r.userData.key===startRoom));
  return ()=>{
   clearTimeout(settle);
