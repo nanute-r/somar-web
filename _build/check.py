@@ -102,6 +102,7 @@ for p in pages:
             fail(f"{rel(p)}: faltan datos del visor o alguna de sus cuatro vistas")
         else:
             links.extend(f"{base[1]}{key}.webp" for key in ("all", "0", "1", "2"))
+            links.append(f"/assets/villas/light/{villa[1]}-house.webp")
             links.extend(f"/assets/villas/light/{villa[1]}-{i}.webp" for i in range(3))
         for render in re.findall(r'data-image="([^"]+)"', markup):
             if not any(url.endswith(f"/{render}.webp") for url in links):
