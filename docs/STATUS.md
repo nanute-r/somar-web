@@ -1,5 +1,38 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
+## Hito 11 · Visor de las villas 4, 5 y 8
+
+Sobre `a212253`. Se conserva la portada sin control de hora. Se mantienen el plano de las ocho parcelas, los planos de cada villa, las superficies y los datos comerciales.
+
+### Vistas del visor
+
+| Villa | Baja móvil | Conjunto móvil | Baja escritorio | Conjunto escritorio |
+|---|---|---|---|---|
+| 4 | [390 px](hito-11/v4-390-es-baja.webp) | [390 px](hito-11/v4-390-es-conjunto.webp) | [1440 px](hito-11/v4-1440-es-baja.webp) | [1440 px](hito-11/v4-1440-es-conjunto.webp) |
+| 5 | [390 px](hito-11/v5-390-es-baja.webp) | [390 px](hito-11/v5-390-es-conjunto.webp) | [1440 px](hito-11/v5-1440-es-baja.webp) | [1440 px](hito-11/v5-1440-es-conjunto.webp) |
+| 8 | [390 px](hito-11/v8-390-es-baja.webp) | [390 px](hito-11/v8-390-es-conjunto.webp) | [1440 px](hito-11/v8-1440-es-baja.webp) | [1440 px](hito-11/v8-1440-es-conjunto.webp) |
+
+- «Conjunto» calculaba la separación a partir del primer campo del diálogo. Tras añadir «Compartir», ese campo era de texto y su valor numérico era `NaN`. La vista quedaba vacía sin emitir errores. Ahora el visor mide la proyección de cada planta y calcula el espacio entre ellas al girar y al cambiar el tamaño de la pantalla. Se han retirado el deslizador de separación y el selector oculto.
+- La vista cenital permite leer el plano desde arriba. Se puede desplazar con el dedo o con Mayús y flechas. El zoom sigue el puntero o el centro de la pinza. «Centrar» e Inicio restablecen el encuadre. En la ficha móvil se reserva el espacio de los cuatro accesos desde el primer dibujo.
+- Las miniaturas permiten abrir los renders existentes de la planta y volver a la misma cámara. Se mantienen las diez correspondencias de estancias del hito 10. La vista 012 se ofrece para el sótano completo en cada villa. Los baños de las villas 5 y 8 siguen sin asociación individual.
+- Las maquetas incorporan tapicerías, textiles, carpintería, encimeras, vidrio, tarima, pavimento, vegetación y agua con reflejos. El mobiliario, la decoración y la luz son ilustrativos. Para los salones de ocio de las villas 4 y 5 se han usado como referencia los renders 012. La iluminación se ha calculado por trazado de rayos y se guarda por planta. [Preparación opcional de las texturas](../tools/iluminacion/README.md).
+- El visor se carga al solicitarlo, también desde enlaces compartidos. Se dibuja bajo demanda, se reduce la resolución durante el gesto y se simplifican los materiales si el equipo tarda en dibujar. Sin WebGL, con ahorro de datos o con recursos muy limitados, se pueden ver las cuatro vistas estáticas y abrir los planos. La preferencia de movimiento reducido omite la transición de separación.
+
+### Verificación
+
+- Generación con `python3 _build/build.py` y `python3 _build/check.py` antes de cada commit. El comprobador también revisa las cuatro vistas, la presencia de los mapas de luz y las referencias a la galería.
+- Chromium, ES y EN, 390, 768 y 1440 px. Se capturaron las 19 rutas sin errores de consola ni de recursos. En las 18 combinaciones de villa, idioma y ancho se comprobaron píxeles de cada planta, pulsación, teclado, enlaces compartidos y vuelta desde la galería. Se simuló la llamada al menú nativo de compartir. Se probó también la pérdida del contexto gráfico, la ausencia de WebGL y el ahorro de datos.
+- WebKitGTK 2.52.6 mostró el modelo interactivo en las tres villas. Firefox ESR 153.8 sin pantalla mostró la alternativa estática. Se comprobó el cambio entre las cuatro vistas en ambos motores. Queda sin medir la experiencia en Safari de iPhone y en un portátil con GPU física.
+- Medición local orientativa en Chromium a 1440 px, Villa 5, con renderizado por software SwiftShader. El giro dio 14,6 fps en baja y 13,0 en conjunto. El zoom dio 14,8 y 13,1 fps. El objetivo de 60 fps en hardware con aceleración gráfica sigue pendiente de verificación.
+
+Lighthouse móvil 12.8.2 en servidor local con gzip. Al reservar el espacio de las acciones, el CLS de las tres fichas pasó de 0,138 a menos de 0,001.
+
+| Ficha | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP |
+|---|---:|---:|---:|---:|---:|
+| Villa 4 | 95 | 100 | 100 | 100 | 2,34 s |
+| Villa 5 | 99 | 100 | 100 | 100 | 2,04 s |
+| Villa 8 | 98 | 100 | 100 | 100 | 2,04 s |
+
 ## Hito 10 · Compartir la visita y recorrer los proyectos
 
 Rama `mejora/hito-10` a partir de `11cb330`. Se mantienen los dormitorios publicados de las villas 4, 5 y 8 (4, 3 y 5 respectivamente), los precios a consultar y el resto de datos comerciales. Todas las páginas se generan con `_build/build.py`. [Capturas comparadas de las 19 rutas](hito-10/README.md).
