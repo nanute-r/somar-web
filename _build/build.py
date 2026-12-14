@@ -417,12 +417,6 @@ body = f'''
     </div>
     <div class="wrap daylight">
       <a href="{CAMP}villa-5/">Villa 5 · Campanario Golf Villas</a>
-      <span class="sr" id="light-help">{t("De la mañana al atardecer. También puedes cambiar la luz al desplazarte.", "From morning to sunset. You can also change the light by scrolling.")}</span>
-      <label class="hours">
-        {t("Mañana", "Morning")}
-        <input type="range" min="0" max="100" step="1" value="0" aria-describedby="light-help" {localized_attr("aria-label", ("Luz del sol sobre la villa", "Sunlight on the villa"))} disabled>
-        {t("Atardecer", "Sunset")}
-      </label>
     </div>
   </div>
 </section>

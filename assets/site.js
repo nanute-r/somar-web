@@ -97,49 +97,6 @@ function enhanceModel(shell,entry){
  window.addEventListener('pageshow',sync);
  window.addEventListener('pagehide',pause);
 }
-/* La fachada y la capa de luz comparten encuadre, incluso en vertical. */
-const sunrise=$('.sun-story');
-if(sunrise){
- const stay=$('.sun-stay',sunrise),slider=$('input',sunrise);
- const network=navigator.connection;
- let frame=0;
- function paint(value){
-  const t=Math.min(1,Math.max(0,value));
-  sunrise.style.setProperty('--dusk',t);
-  sunrise.style.setProperty('--zoom',1+.055*t);
-  slider.value=Math.round(t*100);
- }
- function scrollLight(){
-  if(frame||slider.disabled)return;
-  frame=requestAnimationFrame(()=>{
-   frame=0;
-   if(slider.disabled)return;
-   const {top,height}=sunrise.getBoundingClientRect();
-   const travel=height-stay.offsetHeight;
-   paint(-top/(travel>1?travel:stay.offsetHeight*.45));
-  });
- }
- function setupLight(){
-  const active=!reducedMotion.matches&&!network?.saveData&&!/2g|3g/.test(network?.effectiveType)
-    &&!(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2);
-  slider.disabled=!active;
-  sunrise.classList.toggle('live',active);
-  sunrise.classList.toggle('fits',active&&stay.offsetHeight<=innerHeight+1);
-  if(active)scrollLight();
-  else paint(0);
- }
- slider.addEventListener('input',()=>{
-  cancelAnimationFrame(frame);frame=0;
-  paint(slider.valueAsNumber/100);
- });
- window.addEventListener('scroll',scrollLight,{passive:true});
- window.addEventListener('pageshow',setupLight);
- window.addEventListener('resize',setupLight);
- reducedMotion.addEventListener('change',setupLight);
- network?.addEventListener('change',setupLight);
- if('ResizeObserver' in window)new ResizeObserver(setupLight).observe(stay);
- setupLight();
-}
 /* La ficha solo solicita Three.js tras pulsar el botón. El plano en HTML
    sigue accesible si el dispositivo no ofrece WebGL o falla la descarga. */
 /* Cada enlace solo contiene el estado público de la visita. */
