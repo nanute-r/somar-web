@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
+import {buildPool} from './model.js?v=12';
 import {envelope} from './envelope.js';
 import {land} from './land.js';
 import {garden} from './grove.js';
@@ -191,13 +192,12 @@ export function house(plans,id,reduced=false){
     volume(place(p),y-(i===2?.39:.16),i===2?.39:.16,i===2?'white':'stone','paving',25,'oak');
    }
    if(name==='pool'){
-    const [a,b,c,d]=p;
-    box(a-6,b-6,c+6,d+6,-.19,.176,'stone','paving');
-    for(const s of [[a-3,b-3,c+3,b-3],[a-3,d+3,c+3,d+3],[a-3,b,a-3,d],[c+3,b,c+3,d]]){
-     beam(...s,-.021,.07,.212,'stone',.2);
-    }
-    plane([a,b,c,d],-.004,'water',32);
-    for(let j=0;j<5;j++)plane([a+j*7.2,d-22,a+(j+1)*7.2,d],.002,'water');
+    buildPool(p,X,Z,(x,z,w,d,base,h,_color,finish)=>{
+     // Igual que BoxGeometry en baja, escalar en Float32 antes de trasladar.
+     const [dx,dy,dz]=[w/2,h/2,d/2].map(Math.fround);
+     const path=rectangle(x-dx,z-dz,x+dx,z+dz);
+     skin.block(path,base+h/2-dy,2*dy,finish,finish,finish==='water'?32:22);
+    });
    }
   }
  }

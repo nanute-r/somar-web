@@ -8,6 +8,22 @@ const unit=72/2.54, cut=1.48, gold=0xb08d57, plaster=0xf8f6f1;
 const square=(x,z,r,b)=>[x,z,r,z,r,b,x,b];
 const outline=p=>p.length===4?square(...p):p;
 const exterior=new Set(['terrace','porch','patio','pool']);
+// En metros y con el origen de la baja. Ambas vistas usan las mismas
+// once piezas de vaso, agua, coronación y escalera, en el mismo orden.
+export function buildPool(coords,X,Z,box){
+ const [a,b,c,d]=coords,x=X(a),z=Z(b),w=X(c)-x,h=Z(d)-z;
+ const cx=x+w/2,cz=z+h/2;
+ box(cx,cz,w+.32,h+.32,-.28,.245,0xe9ded0,'stone');
+ box(cx,cz,w,h,-.035,.039,0x4a939a,'water');
+ for(const sign of [-1,1]){
+  box(cx,cz+sign*(h/2+.065),w+.28,.135,-.035,.072,plaster,'stone');
+  box(cx+sign*(w/2+.065),cz,.135,h,-.035,.072,plaster,'stone');
+ }
+ for(let j=0;j<5;j++){
+  box(x+.13+j*.26,z+h-.40,.25,.79,.005,.004,[0xb7d8d0,0xa7cfc6,0x99c3bd,0x85b6b5,0x74a9aa][j],'water');
+ }
+}
+
 export function buildFloor(plan,index,villa){
  const group=new T.Group(),solid=batch(group),glass=batch(group,true);
  const X=x=>(x-plan.origin[0])/unit,Z=z=>(z-plan.origin[1])/unit;
@@ -71,17 +87,7 @@ export function buildFloor(plan,index,villa){
  const rooms=plan.rooms.map(([name,area,...coords])=>{
   const path=shape(coords);
   if(name==='pool'){
-   const [a,b,c,d]=coords,x=X(a),z=Z(b),w=X(c)-x,h=Z(d)-z;
-   const cx=x+w/2,cz=z+h/2;
-   box(cx,cz,w+.32,h+.32,-.28,.245,0xe9ded0,'stone');
-   box(cx,cz,w,h,-.035,.039,0x4a939a,'water');
-   for(const sign of [-1,1]){
-    box(cx,cz+sign*(h/2+.065),w+.28,.135,-.035,.072,plaster,'stone');
-    box(cx+sign*(w/2+.065),cz,.135,h,-.035,.072,plaster,'stone');
-   }
-   for(let j=0;j<5;j++){
-    box(x+.13+j*.26,z+h-.40,.25,.79,.005,.004,[0xb7d8d0,0xa7cfc6,0x99c3bd,0x85b6b5,0x74a9aa][j],'water');
-   }
+   buildPool(coords,X,Z,box);
   }else if(exterior.has(name)){
    slab(path,-.225,.225,0xe3d6c4,'paving');
   }else if(index===2&&(name==='bath'||name==='wc')){

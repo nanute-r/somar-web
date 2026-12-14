@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildFloor} from './model.js?v=11';
+import {buildFloor} from './model.js?v=12';
 import {house} from './house.js';
 import {daylight} from './envelope.js';
 import {lighting} from './finishes.js';
@@ -144,24 +144,20 @@ export function mount(dialog,data,gl){
   exterior.uniforms.draft.value=moving&&(compact||small);
   exterior.dressing.visible=!(moving&&compact);
   floors.forEach((entry,i)=>{entry.group.visible=i===floor});
-  const corners=outside?(top?exterior.lot:exterior.corners):floors[floor].corners;
+  // En vertical, encuadrar la parcela entera en los dos ejes del lienzo.
+  const fitLot=outside&&(top||width<=height);
+  const corners=outside?(fitLot?exterior.lot:exterior.corners):floors[floor].corners;
   for(const corner of corners)box.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
   const size=box.getSize(new T.Vector3());
   box.getCenter(center);
-  const margin=outside&&!top?(width>height?1.28:1.15):1.045;
+  const margin=outside&&!top?(fitLot?1.115:1.28):1.045;
   let span=Math.max(size.x/width,size.y/height)*margin;
-  if(outside&&!top){
+  if(outside&&!fitLot){
    const plot=new T.Box3();
    for(const corner of exterior.lot)plot.expandByPoint(vertex.copy(corner).applyMatrix4(camera.matrixWorldInverse));
    const extent=plot.getSize(new T.Vector3());
-   if(width>height){
-    span=Math.max(span,1.068*extent.x/width,1.085*extent.y/height);
-    plot.getCenter(center);
-   }else{
-    // En vertical damos prioridad a la casa. La cenital muestra los linderos.
-    span=Math.max(span,1.055*extent.y/height);
-    center.y=clamp(center.y,plot.max.y-span*height*.48,plot.min.y+span*height*.48);
-   }
+   span=Math.max(span,1.068*extent.x/width,1.085*extent.y/height);
+   plot.getCenter(center);
   }
   const unit=span/zoom;
   camera.left=center.x-(width/2+offsetX)*unit;
@@ -184,8 +180,16 @@ export function mount(dialog,data,gl){
  function pose(){
   zoom=1;offsetX=offsetY=0;
   overhead.setAttribute('aria-pressed','false');
-  yaw=floor<0?({4:1.89,5:2,8:width<height?.89:.63})[villa]:width<height&&floor===1?1.29:.37;
-  tilt=floor<0?(width>height?.255:.47):width>height?.84:1.01;
+  if(floor<0){
+   // Evitar mirar a lo largo del vaso a ras de suelo, que acorta la piscina.
+   const views=width<=height
+    ?{4:[1.78,.94],5:[1.77,.94],8:[1.18,.91]}
+    :{4:[1,.65],5:[2.38,.50],8:[.63,.255]};
+   [yaw,tilt]=views[villa];
+  }else{
+   yaw=width<height&&floor===1?1.29:.37;
+   tilt=width>height?.84:1.01;
+  }
  }
  function show(index,animate=true){
   stopTransition();
