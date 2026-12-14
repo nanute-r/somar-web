@@ -2,7 +2,7 @@
 
 Las capturas del visor se muestran junto al material del proyecto. Abre cualquier captura para verla a su tamaño original. Las vistas de interior enseñan la planta completa. El render muestra una estancia de esa planta y sirve para comparar los materiales y la distribución.
 
-[Villa 4](#villa-4) · [Villa 5](#villa-5) · [Villa 8](#villa-8) · [Fuentes y mediciones](../STATUS.md)
+[Piscinas y encuadre](#piscinas-y-encuadre) · [Villa 4](#villa-4) · [Villa 5](#villa-5) · [Villa 8](#villa-8) · [Fuentes y mediciones](../STATUS.md)
 
 ## Villa 4
 
@@ -66,3 +66,31 @@ Las capturas del visor se muestran junto al material del proyecto. Abre cualquie
 | **Primera** | [![Villa 8 · Primera · 390 px · EN](v8-390-en-primera.webp)](v8-390-en-primera.webp) | [![Villa 8 · Primera · 1440 px · EN](v8-1440-en-primera.webp)](v8-1440-en-primera.webp) | [![Villa 8 · dormitorio principal](../../img/r8-008-800.webp)](../../img/r8-008.webp) |
 
 </details>
+
+## Piscinas y encuadre
+
+La columna «Antes» corresponde a `495ffbd`. Las dos vistas usan ahora la misma geometría del vaso, la coronación, el agua y los cinco escalones. Se han comparado las coordenadas de las 88 esquinas por villa con las de la planta baja. Coinciden en los tres ejes. El encuadre inicial en vertical usa el ancho y el alto proyectados de la parcela completa.
+
+### 390 × 844 px
+
+| Villa | Antes | Después |
+|---|---|---|
+| [Villa 4 · Baja](v4-1440-es-baja.webp) | [![Villa 4 antes a 390 px](v4-390-es-casa-antes.webp)](v4-390-es-casa-antes.webp) | [![Villa 4 después a 390 px](v4-390-es-casa.webp)](v4-390-es-casa.webp) |
+| [Villa 5 · Baja](v5-1440-es-baja.webp) | [![Villa 5 antes a 390 px](v5-390-es-casa-antes.webp)](v5-390-es-casa-antes.webp) | [![Villa 5 después a 390 px](v5-390-es-casa.webp)](v5-390-es-casa.webp) |
+| [Villa 8 · Baja](v8-1440-es-baja.webp) | [![Villa 8 antes a 390 px](v8-390-es-casa-antes.webp)](v8-390-es-casa-antes.webp) | [![Villa 8 después a 390 px](v8-390-es-casa.webp)](v8-390-es-casa.webp) |
+
+### 360 × 780 px
+
+| Villa | Antes | Después |
+|---|---|---|
+| [Villa 4 · Baja](v4-1440-es-baja.webp) | [![Villa 4 antes a 360 px](v4-360-es-casa-antes.webp)](v4-360-es-casa-antes.webp) | [![Villa 4 después a 360 px](v4-360-es-casa.webp)](v4-360-es-casa.webp) |
+| [Villa 5 · Baja](v5-1440-es-baja.webp) | [![Villa 5 antes a 360 px](v5-360-es-casa-antes.webp)](v5-360-es-casa-antes.webp) | [![Villa 5 después a 360 px](v5-360-es-casa.webp)](v5-360-es-casa.webp) |
+| [Villa 8 · Baja](v8-1440-es-baja.webp) | [![Villa 8 antes a 360 px](v8-360-es-casa-antes.webp)](v8-360-es-casa-antes.webp) | [![Villa 8 después a 360 px](v8-360-es-casa.webp)](v8-360-es-casa.webp) |
+
+### 1440 × 900 px
+
+| Villa | Antes | Después |
+|---|---|---|
+| [Villa 4 · Baja](v4-1440-es-baja.webp) | [![Villa 4 antes a 1440 px](v4-1440-es-casa-antes.webp)](v4-1440-es-casa-antes.webp) | [![Villa 4 después a 1440 px](v4-1440-es-casa.webp)](v4-1440-es-casa.webp) |
+| [Villa 5 · Baja](v5-1440-es-baja.webp) | [![Villa 5 antes a 1440 px](v5-1440-es-casa-antes.webp)](v5-1440-es-casa-antes.webp) | [![Villa 5 después a 1440 px](v5-1440-es-casa.webp)](v5-1440-es-casa.webp) |
+| [Villa 8 · Baja](v8-1440-es-baja.webp) | [![Villa 8 antes a 1440 px](v8-1440-es-casa-antes.webp)](v8-1440-es-casa-antes.webp) | [![Villa 8 después a 1440 px](v8-1440-es-casa.webp)](v8-1440-es-casa.webp) |
