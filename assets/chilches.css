@@ -12,6 +12,7 @@
 .scale-model details .render-grid{grid-template-columns:repeat(5,1fr);margin-top:20px}
 .scale-model summary{cursor:pointer;width:fit-content;min-height:44px;line-height:44px;color:var(--acc-text);margin-top:14px}
 .concept-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+.concept-plans figcaption p{margin:0;max-width:54ch;font:400 16px/1.52 var(--sans);color:var(--mute)}
 .concept-plans img{aspect-ratio:1.1;object-fit:contain;padding:12px;background:white}
 #lb-photo:has(img[src*="/plantas/"]){background:var(--paper)}
 @media(max-width:1080px){

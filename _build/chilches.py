@@ -26,6 +26,12 @@ CHILCHES = dict(
             "The kitchen pairs light matt timber with travertine. Dark aluminium frames mark the threshold between the house and garden."),
 )
 CHILCHES_PLANS = [("baja", "Planta baja", "Ground floor"), ("alta", "Planta alta", "Upper floor")]
+CHILCHES_LAYOUT = {
+    "baja": ("El salón y dos dormitorios dan al porche. Junto a la cocina y el comedor se sitúa el tercer dormitorio, con baño propio.",
+             "The living room and two bedrooms face the veranda. The third bedroom has its own bathroom beside the kitchen and dining area."),
+    "alta": ("El estudio se abre al porche y la terraza. El aseo queda junto a la escalera.",
+             "The study opens onto a covered veranda and an open terrace. The guest WC is beside the stairs."),
+}
 CHILCHES_URL = "proyectos/casa-chilches/"
 CHILCHES_FAQ = [
     ("¿En qué consiste el proyecto de Casa Chilches?", "What does the Casa Chilches project involve?",

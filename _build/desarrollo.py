@@ -105,11 +105,13 @@ def concept_plans(data):
         return ""
     drawings = []
     for key, es, en in data["plans"]:
+        caption = t(es, en)
         if data["slug"] == "casa-chilches":
             plan = chilches_plan(key, es, en)
+            caption += f'<p>{t(*CHILCHES_LAYOUT[key])}</p>'
         else:
             plan = gallery_link(f'{data["folder"]}/{key}', (es, en), "concept-plans", focus=(.5, .49, .33))
-        drawings.append(f'<figure>{plan}<figcaption>{t(es, en)}</figcaption></figure>')
+        drawings.append(f'<figure>{plan}<figcaption>{caption}</figcaption></figure>')
     return f"""
 <section class="wrap concept-section" id="planos">
   <div class="head"><h2>{t("Planos", "Floor plans")}</h2>
