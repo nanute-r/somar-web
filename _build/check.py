@@ -44,7 +44,7 @@ BANNED = [
     (r"\bconrad\b", "mención al Conrad (decisión 4)"),
     (r"\bhyatt\b", "mención a Hyatt (decisión 4)"),
     (r"abandonad", "mención a abandono (decisión 4)"),
-    (r"600[.,\s]?000\s*(?:€|euros?|EUR)|prompt maestro|master prompt|la casa de tu padre|your father.s house|Dossier_Villa_Los_Almendrales|/_privado/", "material privado (decisión 10b)"),
+    (r"600[.,\s]?000\s*(?:€|euros?|EUR)|prompt\s+maestro|master\s+prompt|la casa de tu\s+padre|your father.s house|Dossier_Villa_Los_Almendrales|/_privado/", "material privado (decisión 10b)"),
     (r"\+?10\.000\s*(viviendas|homes)", "cifra antigua de viviendas (decisión 5)"),
     (r"164\s*M€|€164M", "cifra antigua de facturación (decisión 5)"),
     (r"200\s*(empleados|employees)", "cifra antigua de empleados (decisión 5)"),
@@ -65,8 +65,6 @@ for p in pages:
     raw = open(p, encoding="utf-8").read()
     text = visible_text(raw)
     blob = text + " " + html.unescape(raw)
-    # Solo los dos titulares autorizados, con su fecha y URL exactas.
-    # Incluso en Prensa se comprueban las demás exclusiones.
     restricted = blob
     if rel(p) == "proyectos/los-almendrales/index.html":
         if raw.count('data-gal="concept"') != 12 or raw.count('data-gal="concept-plans"') != 3:
@@ -75,6 +73,8 @@ for p in pages:
             fail("Los Almendrales: faltan los rótulos de proyecto conceptual")
         if re.search(r'geocoordinates|latitude|longitude|streetAddress|/docs/almendrales/', raw, re.I):
             fail("Los Almendrales: no publicar direcciones ni enlazar el dossier")
+    # Solo los dos titulares autorizados, con su fecha y URL exactas.
+    # Incluso en Prensa se comprueban las demás exclusiones.
     if rel(p) == "trayectoria/index.html":
         if raw.count(PRESS) != 1:
             fail("trayectoria: revisa los dos enlaces de Prensa autorizados")
@@ -168,6 +168,8 @@ if os.path.exists(os.path.join(ROOT, "trayectoria", "park-hyatt-casares")):
     fail("existe trayectoria/park-hyatt-casares (decisión 4)")
 
 home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+if not 6 <= home.count('class="work-card"') <= 8:
+    fail("index.html: la selección debe incluir entre seis y ocho proyectos")
 if 'class="invest' in home:
     fail("index.html: tarjeta de inversión en la portada (decisión 11)")
 if not re.search(r'href="inversores/"[^>]*>\s*(<span lang="es">)?Inversión', home):
@@ -204,6 +206,19 @@ if -1 in order or order != sorted(order):
 # Historia familiar. Los hitos no pueden sustituir el nombre ni el alcance del estudio.
 story_path = os.path.join(ROOT, "trayectoria", "index.html")
 story = open(story_path, encoding="utf-8").read()
+# Cada ficha y cada lámina de archivo deben tener un destino en el selector.
+destinations = re.findall(r'<article class="mcard"[^>]*>\s*<a href="../trayectoria/([^"]+)"', story)
+for path in published:
+    if path.startswith(site + "trayectoria/") and path != site + "trayectoria/":
+        if path.removeprefix(site + "trayectoria/") not in destinations:
+            fail(f"mapa: falta la ficha {path}")
+for anchor in re.findall(r'<figure class="acard" id="([^"]+)"', story):
+    if "#" + anchor not in destinations:
+        fail(f"mapa: falta la imagen de archivo {anchor}")
+for folder, slug in [("limonar", "el-limonar"), ("vivienda-inigo", "vivienda-unifamiliar")]:
+    cover = os.path.isfile(os.path.join(ROOT, "img", folder, "portada.jpg"))
+    if (site + "proyectos/" + slug + "/" in published) != cover or (card_pos(slug + "/") >= 0) != cover:
+        fail(f"{slug}: la publicación de la ficha y la tarjeta debe coincidir con su portada")
 entries = re.findall(r"<li\b[^>]*>.*?</li>", story, re.S)
 if not any(all(phrase in visible_text(entry) for phrase in (
         "1965", "Eduardo Ramos Guerbós", "en toda la provincia de Málaga, de la costa a Ronda"
@@ -268,10 +283,11 @@ if "formsubmit.co/ajax/" not in js:
 if "mailto:" in js.lower():
     fail("site.js: el formulario no debe abrir mailto (decisión 18)")
 
-css = open(os.path.join(ROOT, "assets", "site.css"), encoding="utf-8").read()
-for bad, why in [("#46e0d4", "turquesa antiguo"), ("#00a99d", "turquesa antiguo"), ("Geist", "fuente Geist")]:
-    if bad.lower() in css.lower():
-        fail(f"site.css: {why} (decisión 13)")
+for sheet in ("site.css", "portfolio.css"):
+    css = open(os.path.join(ROOT, "assets", sheet), encoding="utf-8").read()
+    for bad, why in [("#46e0d4", "turquesa antiguo"), ("#00a99d", "turquesa antiguo"), ("Geist", "fuente Geist")]:
+        if bad.lower() in css.lower():
+            fail(f"{sheet}: {why} (decisión 13)")
 
 if fails:
     print(f"FALLOS ({len(fails)}):")
