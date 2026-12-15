@@ -5,7 +5,8 @@ Uso:  python3 _build/build.py && python3 _build/check.py
 Comprueba las «Decisiones cerradas» de AGENTS.md y que los enlaces internos existen.
 Termina con «OK» o con la lista de fallos (código de salida 1).
 """
-import html, json, os, re, sys
+import html, json, os, re, struct, sys
+from pathlib import Path
 from urllib.parse import urlparse, unquote
 from xml.etree import ElementTree
 
@@ -17,6 +18,26 @@ PRESS = prensa(lambda es, en: f'<span lang="es">{es}</span><span lang="en">{en}<
 
 def fail(msg):
     fails.append(msg)
+
+# Los GLB públicos son autónomos y no llevan autoría, rutas ni nombres de escena.
+def check_model(path):
+    try:
+        with path.open("rb") as glb:
+            magic, version, total, length, tag = struct.unpack("<4sIII4s", glb.read(20))
+            if (magic, version, total, tag) != (b"glTF", 2, path.stat().st_size, b"JSON") or length > total - 20:
+                raise ValueError
+            model = json.loads(glb.read(length))
+        if re.search(r'"(name|generator|extras|copyright|uri|author|location|address|latitude|longitude)"\s*:', json.dumps(model), re.I):
+            fail(f"{path.name}: revisa los metadatos y enlaces del modelo")
+    except (OSError, ValueError, struct.error):
+        fail(f"{path.name}: falta el modelo o el formato GLB no es válido")
+
+for suffix in ("", "-movil"):
+    check_model(Path(ROOT, "img", "casa-chilches", "modelo", f"vivienda-web{suffix}.glb"))
+for folder in ("docs", "img", "proyectos", "assets"):
+    for item in Path(ROOT, folder).rglob("*"):
+        if item.name.lower() in {"privacidad.md", "ficha.json"} and "_privado" not in item.parts:
+            fail(f"{item.name}: documento de referencia fuera de la carpeta privada")
 
 pages = []
 for d, dirs, files in os.walk(ROOT):
@@ -293,7 +314,7 @@ if "formsubmit.co/ajax/" not in js:
 if "mailto:" in js.lower():
     fail("site.js: el formulario no debe abrir mailto (decisión 18)")
 
-for sheet in ("site.css", "portfolio.css"):
+for sheet in ("site.css", "portfolio.css", "chilches.css"):
     css = open(os.path.join(ROOT, "assets", sheet), encoding="utf-8").read()
     for bad, why in [("#46e0d4", "turquesa antiguo"), ("#00a99d", "turquesa antiguo"), ("Geist", "fuente Geist")]:
         if bad.lower() in css.lower():
