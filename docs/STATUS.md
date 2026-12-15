@@ -1,5 +1,16 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
+## Hito 15 · Casa Chilches
+
+[Capturas ES y EN, Lighthouse móvil y pruebas de interacción](hito-15/README.md) · Base `ba62d7f`
+
+- **Publicación.** La ficha `/proyectos/casa-chilches/` reutiliza la plantilla de proyectos y se genera desde `_build/build.py`. La tarjeta «En obra» aparece en Portada y Proyectos. Se incluyen las preguntas frecuentes, el índice para buscadores y los datos estructurados. La selección municipal de los tres mapas compartidos se sitúa en el recuadro de Andalucía. La ficha no incorpora un mapa.
+- **Fuente y alcance.** La ficha de la familia identifica la reforma y ampliación en obra, con dos plantas, tres dormitorios, tres baños y un aseo. El interior de unos 190 m² y la parcela de unos 690 m² son aproximaciones. La piscina privada mide 9 × 2,75 m. Las imágenes son conceptuales. Se muestran diez en la galería principal y trece en la serie «Maqueta». Los dos planos ampliables conservan los rótulos originales en español y se acompañan de una descripción en cada idioma.
+- **Visor.** Los dos modelos llevan un único nodo. Las vistas de cada planta se obtienen mediante cortes a partir de los niveles del propio modelo, contrastados con los planos. La planta alta se acota para excluir el tejado lateral. El enlace compartido guarda idioma y planta. Solo pulsar «Explorar en 3D» inicia la carga de Three.js r180, GLTFLoader, MeshoptDecoder y el GLB correspondiente. Los controles funcionan con teclado, ratón y gestos táctiles. Sin WebGL o con ahorro de datos se muestran las imágenes estáticas.
+- **Privacidad.** Los 27 originales visuales coinciden por SHA-256 con el material autorizado. Los documentos de referencia se conservan solo en el área local excluida de Git. Se revisaron con `grep` y `strings` los nombres y contenidos del árbol de publicación, incluidos los dos GLB. Se revisaron también el JSON interno, las 52 texturas y los metadatos de las imágenes. No se detectaron identificadores personales ni datos que sitúen la parcela. Las referencias de otros proyectos se contrastaron con la base y se conservaron. Para una sustitución futura, volver a revisar los originales antes de añadirlos.
+- **Familia.** No queda ninguna decisión pendiente para esta ficha. La ubicación pública se limita a Chilches, Málaga y la referencia municipal de Vélez-Málaga en el mapa.
+
+
 ## Hito 14 · Proyectos, Los Almendrales y la familia
 
 [Capturas ES y EN, pruebas y Lighthouse móvil](hito-14/README.md) · Base `c77d8f4`
