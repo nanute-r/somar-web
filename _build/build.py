@@ -66,6 +66,8 @@ def image_sources(stem, sizes, hero, eager):
     if stem == "r5-000" and eager and not hero and sizes == "100vw":
         # El recorte centrado cubre el primer plano vertical sin perder la alineación.
         yield "(max-width: 580px) and (max-aspect-ratio: 2/3)", resized(stem, 680, "jardin", 75, 1.28), sizes
+    elif hero and stem.startswith(("almendrales/", "limonar/", "vivienda-inigo/")):
+        yield "(max-width: 620px)", resized(stem, 720, "vista", 77, 1.14), "100vw"
     elif hero:
         yield "(max-aspect-ratio: 2/3)", resized(stem, 620, "mobile", 76, .62), "100vw"
     elif eager:
@@ -257,7 +259,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
                         if route != "contacto/" else "")
     contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
     sheet = f'<link rel="stylesheet" href="{P}assets/site.css?v={VER}">'
-    if route == "trayectoria/":
+    if route in PORTFOLIO_ROUTES:
         sheet += f'<link rel="stylesheet" href="{P}assets/portfolio.css?v={PORTFOLIO_VER}">'
     resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
                  + "".join(preloads) + "\n" + sheet)
@@ -404,6 +406,10 @@ exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
 pages = []
 PORTFOLIO_VER = hashlib.md5(open("assets/portfolio.css", "rb").read()).hexdigest()[:8]
 
+exec(open(os.path.join(ROOT, "_build", "desarrollo.py")).read())
+ACTIVE = list(active_concepts())
+PORTFOLIO_ROUTES = {"trayectoria/", "proyectos/", *(f'proyectos/{p["slug"]}/' for p in ACTIVE)}
+
 # INICIO
 P = ""
 body = f'''
@@ -461,17 +467,19 @@ pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar e
 body = f'''
 <section class="wrap catalogue">
   <div class="head rv"><h1>{t("Proyectos", "Projects")}</h1>
-  <p class="lead">{t("Conoce las viviendas en venta, el edificio que gestionamos, la trayectoria de la familia y el próximo proyecto.", "Explore our homes for sale, the building we manage, our family history and plans for our next project.")}</p></div>
+  <p class="lead">{t("Viviendas disponibles, patrimonio en gestión y proyectos en desarrollo en la Costa del Sol.", "Explore homes for sale, properties we manage and projects in development on the Costa del Sol.")}</p></div>
   <div class="chips" id="chips" role="group" {localized_attr("aria-label", ("Filtrar proyectos", "Filter projects"))} inert>
-    <button type="button" data-c="all" aria-pressed="true">{t("Todos", "All")}<em>4</em></button>
+    <button type="button" data-c="all" aria-pressed="true">{t("Todos", "All")}<em>{4 + len(ACTIVE)}</em></button>
     <button type="button" data-c="venta" aria-pressed="false">{t("En venta", "For sale")}<em>1</em></button>
     <button type="button" data-c="gestion" aria-pressed="false">{t("En gestión", "Managed")}<em>1</em></button>
+    <button type="button" data-c="desarrollo" aria-pressed="false">{t("En desarrollo", "In development")}<em>{len(ACTIVE)}</em></button>
     <button type="button" data-c="anterior" aria-pressed="false">{t("Trayectoria", "Track record")}<em>1</em></button>
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
     {card("campanario-golf-villas/", "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("El Campanario Golf, Estepona · 8 villas con piscina privada.", "El Campanario Golf, Estepona · 8 villas with private pools."), t("Ver las villas", "View the villas"), cat="venta", wide=True, sizes="(max-width:760px) 90vw, min(90vw, 1188px)")}
     {card("edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Edificio Museo"), t("Centro histórico, Málaga · 14 apartamentos.", "Málaga’s old town · 14 apartments."), t("Ver el edificio", "Explore the building"), cat="gestion")}
+    {"".join(project_card(project) for project in ACTIVE)}
     {card("../trayectoria/", "h-donajulia", t("Trayectoria · desde 1965", "Track record · since 1965"), t("Seis décadas de proyectos", "Six decades of projects"), t("Desde el primer estudio de arquitectura en 1965 hasta los proyectos con César Pelli y Rafael Moneo.", "From our first architecture practice in 1965 to projects with César Pelli and Rafael Moneo."), t("Ver trayectoria", "Explore our history"), cat="anterior", off=True)}
     {card("../nosotros/#oportunidades", "", t("Próximamente", "Coming soon"), t("Próximo proyecto", "Next project"), t("Estudiamos suelo y edificios para rehabilitar en la Costa del Sol.", "We consider land for development and buildings for refurbishment on the Costa del Sol."), t("Proponer un inmueble", "Tell us about your property"), cat="futuro", off=True, ghost=True)}
   </div>
@@ -479,7 +487,7 @@ body = f'''
 {cta("../")}
 '''
 pages.append(page("proyectos/index.html", ("Proyectos · Grupo SOMAR Properties",
-     "Projects · Grupo SOMAR Properties"), "Proyectos de Grupo SOMAR: villas en venta en El Campanario Golf, edificio de apartamentos en Málaga y próximos proyectos.", body))
+     "Projects · Grupo SOMAR Properties"), "Campanario Golf Villas en Estepona, Edificio Museo en Málaga y Los Almendrales, una villa en desarrollo en la Costa del Sol.", body))
 
 # CAMPANARIO GOLF VILLAS
 P = "../../"
@@ -631,6 +639,9 @@ body = f'''
 pages.append(page("proyectos/edificio-museo/index.html", ("Edificio Museo · 14 apartamentos en el centro de Málaga · Grupo SOMAR",
      "Edificio Museo · 14 apartments in central Málaga · Grupo SOMAR"),
      "Edificio de 14 apartamentos boutique en calle Marquesa de Moya, centro histórico de Málaga, explotado por Soho Boutique Hotels.", body, og="museo-fachada"))
+
+for project in ACTIVE:
+    pages.append(concept_page(project))
 
 # NOSOTROS
 P = "../"
@@ -897,7 +908,9 @@ with open("llms.txt", "w") as f:
     for n, v in VILLAS.items():
         f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, {v['bed']} dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
     f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
-    f.write(f"## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Inversión / Investment]({SITE}/inversores/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n")
+    for project in ACTIVE:
+        f.write(f"- [{project['name'][0]}]({SITE}/proyectos/{project['slug']}/) · {state_text(project)} / In development. {project['intro'][0]} Imágenes conceptuales.\n")
+    f.write(f"\n## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Inversión / Investment]({SITE}/inversores/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n")
     f.write("## Trayectoria de la familia / Family track record\n\n")
     for h in HP:
         nm = h["name"] if "<span" not in h["name"] else "Ciudad de la Salud"

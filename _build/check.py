@@ -68,6 +68,13 @@ for p in pages:
     # Solo los dos titulares autorizados, con su fecha y URL exactas.
     # Incluso en Prensa se comprueban las demás exclusiones.
     restricted = blob
+    if rel(p) == "proyectos/los-almendrales/index.html":
+        if raw.count('data-gal="concept"') != 12 or raw.count('data-gal="concept-plans"') != 3:
+            fail("Los Almendrales: revisa las doce imágenes y las tres plantas")
+        if not all(x in text for x in ("Imágenes conceptuales", "Conceptual images", "Costa del Sol")):
+            fail("Los Almendrales: faltan los rótulos de proyecto conceptual")
+        if re.search(r'geocoordinates|latitude|longitude|streetAddress|/docs/almendrales/', raw, re.I):
+            fail("Los Almendrales: no publicar direcciones ni enlazar el dossier")
     if rel(p) == "trayectoria/index.html":
         if raw.count(PRESS) != 1:
             fail("trayectoria: revisa los dos enlaces de Prensa autorizados")
@@ -190,9 +197,9 @@ proj = open(os.path.join(ROOT, "proyectos", "index.html"), encoding="utf-8").rea
 def card_pos(h):
     m = re.search(r'<a class="card[^"]*" href="' + re.escape(h) + '"', proj)
     return m.start() if m else -1
-order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "../trayectoria/", "../nosotros/#oportunidades")]
+order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "los-almendrales/", "../trayectoria/", "../nosotros/#oportunidades")]
 if -1 in order or order != sorted(order):
-    fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Trayectoria, Próximo proyecto (decisión 12)")
+    fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Los Almendrales, Trayectoria, Próximo proyecto (decisión 12)")
 
 # Historia familiar. Los hitos no pueden sustituir el nombre ni el alcance del estudio.
 story_path = os.path.join(ROOT, "trayectoria", "index.html")

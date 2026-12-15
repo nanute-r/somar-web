@@ -30,7 +30,7 @@ Marca y contenido
 
 Inversión (tono discreto)
 11. No debe notarse que se buscan inversores: en el menú se llama **«Inversión»**; no hay tarjeta de inversión en la portada; no usar «Invierte junto a la familia» ni «Solicitar presentación».
-12. En /proyectos/ el orden es: Campanario Golf Villas, Edificio Museo, Trayectoria y, **al final**, Próximo proyecto (también en los filtros).
+12. En /proyectos/ el orden es: Campanario Golf Villas, Edificio Museo, proyectos en desarrollo con portada (Los Almendrales primero), Trayectoria y, **al final**, Próximo proyecto (también en los filtros).
 
 Diseño
 13. Identidad: titulares en Cormorant Garamond, texto en Jost. Fondo blanco #fafaf9, grafito #0e1317, acento champán #b08d57 / #d9bf90. Nada de turquesa, Geist ni fuentes monoespaciadas. Nada de fondo crema #F4F1EA ni acento terracota.
