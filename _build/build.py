@@ -67,7 +67,7 @@ def image_sources(stem, sizes, hero, eager):
         # El recorte centrado cubre el primer plano vertical sin perder la alineación.
         yield "(max-width: 580px) and (max-aspect-ratio: 2/3)", resized(stem, 680, "jardin", 75, 1.28), sizes
     elif hero and stem.startswith(("almendrales/", "limonar/", "vivienda-inigo/")):
-        yield "(max-width: 620px)", resized(stem, 720, "vista", 77, 1.14), "100vw"
+        yield "(max-width: 620px)", resized(stem, 568, "vista", 62, 1.16), "100vw"
     elif hero:
         yield "(max-aspect-ratio: 2/3)", resized(stem, 620, "mobile", 76, .62), "100vw"
     elif eager:

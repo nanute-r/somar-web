@@ -73,10 +73,11 @@ def project_whatsapp(project):
     return f'href="{base}{message}" data-href-en="{base}{english}"'
 
 
-def concept_image(stem, alt, lead=False):
+def concept_image(stem, alt, lead=False, wide=False):
     label = (alt[0] + " · Imagen conceptual", alt[1] + " · Conceptual image")
     thumb = resized(stem, 178, "room", 74).split()[0]
-    size = "100vw" if lead else "(max-width:680px) 90vw, min(54vw, 730px)"
+    mobile = "90vw" if wide else "43vw"
+    size = "100vw" if lead else f"(max-width:760px) {mobile}, min(54vw, 730px)"
     return (f'<a data-gal="concept" data-preview="{thumb}" data-full="{{P}}img/{stem}.webp" '
             f'href="{{P}}img/{stem}.jpg" {localized_attr("aria-label", label)}>'
             f'{pic(stem, label, size, eager=lead, hero=lead)}</a>')
@@ -85,7 +86,8 @@ def concept_image(stem, alt, lead=False):
 def concept_series(data, key, heading, copy):
     if not data[key]:
         return ""
-    photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en)) for stem, es, en in data[key])
+    photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en), wide=(i == 0 and len(data[key]) % 2))
+                     for i, (stem, es, en) in enumerate(data[key]))
     lead = f'<p class="lead">{t(*data[copy])}</p>' if data.get(copy) else ""
     return f"""
 <section class="concept-section wrap">

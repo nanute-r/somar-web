@@ -160,15 +160,17 @@ arch_html = "".join(f'<li{archive_anchor(n)}><span class="n">{aname(n)}</span><s
 agrid_html = "".join(f'<figure class="acard" id="{im}">{gallery_link(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
-preloads.append('<link rel="preload" as="image" type="image/svg+xml" href="{P}img/axonometria.svg" fetchpriority="high">')
+# Incluir el dibujo en el HTML comprimido evita una petición crítica al abrir Trayectoria.
+drawing_label = localized_attr("aria-label", ("Axonometría de la Villa 5 de Campanario Golf Villas",
+                                              "Axonometric drawing of Villa 5 at Campanario Golf Villas"))
+drawing = Path("img/axonometria.svg").read_text().replace("<svg ", f'<svg role="img" {drawing_label} ', 1)
 body = f'''
 <section class="legacy dark"><div class="wrap">
   <nav class="crumbs" {localized_attr("aria-label", ("Ruta", "Breadcrumb"))}><a href="{P}">{t("Inicio","Home")}</a><span>/</span><span>{t("Trayectoria","Track record")}</span></nav>
   <div class="legacy-front">
     <h1>{t("Sesenta años construyendo el sur", "Six decades in southern Spain")}</h1>
     <figure>
-      <img src="{P}img/axonometria.svg" width="1000" height="690" fetchpriority="high"
-           {localized_attr("alt", ("Axonometría de la Villa 5 de Campanario Golf Villas", "Axonometric drawing of Villa 5 at Campanario Golf Villas"))}>
+      {drawing}
       <figcaption>{t("Villa 5 · Dibujo de estudio", "Villa 5 · Study drawing")}</figcaption>
     </figure>
     <div>
