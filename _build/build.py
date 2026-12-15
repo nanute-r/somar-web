@@ -264,6 +264,9 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
                  + "".join(preloads) + "\n" + sheet)
     site_script = f'<script src="{P}assets/site.js?v={VER}" defer></script>'
+    if 'class="cmap"' in body:
+        map_ver = hashlib.md5(Path("assets/portfolio-map.js").read_bytes()).hexdigest()[:8]
+        site_script = f'<script src="{P}assets/portfolio-map.js?v={map_ver}" defer></script>' + site_script
     missing_page_base = ""
     if path == "404.html":
         # La 404 puede responder a cualquier profundidad. El lector de precarga
@@ -408,7 +411,7 @@ PORTFOLIO_VER = hashlib.md5(open("assets/portfolio.css", "rb").read()).hexdigest
 
 exec(open(os.path.join(ROOT, "_build", "desarrollo.py")).read())
 ACTIVE = list(active_concepts())
-PORTFOLIO_ROUTES = {"", "nosotros/", "trayectoria/", "proyectos/", *(f'proyectos/{p["slug"]}/' for p in ACTIVE)}
+PORTFOLIO_ROUTES = {"", "inversores/", "nosotros/", "trayectoria/", "proyectos/", *(f'proyectos/{p["slug"]}/' for p in ACTIVE)}
 
 # Cargar el archivo una sola vez. Mantener el orden público del sitemap.
 exec(open(os.path.join(ROOT, "_build", "portfolio.py")).read())
@@ -437,8 +440,8 @@ body = f'''
 </section>
 {portfolio()}
 <section class="band dark"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Sesenta años sobre el mismo mapa", "Sixty years on the same map")}</h2></div>
-  <p class="lead">{t("Desde 1965, la familia ha trabajado a lo largo de la costa, de Sotogrande a Málaga. Elige un proyecto para conocer su historia.", "Our family has worked along the coast from Sotogrande to Málaga since 1965. Select a project to discover its story.")}</p></div>
+  <div class="head rv"><div><h2>{t("El mapa de la familia", "Our family’s project map")}</h2></div>
+  <p class="lead">{t("Desde Málaga hasta Canarias y Cartagena de Indias. Elige un proyecto para conocer su historia.", "From Málaga to the Canary Islands and Cartagena de Indias. Choose a project to explore its story.")}</p></div>
   {costa_map(P)}
   {portfolio_stats()}
   <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "Explore our history")}</a></div>

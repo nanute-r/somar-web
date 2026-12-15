@@ -173,7 +173,7 @@ body = f'''
     </figure>
     <div>
       <p class="lead">{t("SOMAR es la generación más reciente de una familia de arquitectos y promotores malagueños. Detrás de cada hogar hay seis décadas de oficio.", "SOMAR is the latest generation of a family of architects and developers from Málaga. Behind every home are six decades of craftsmanship.")}</p>
-      <div class="row"><a href="#historia">{t("Recorrer la historia", "Explore the timeline")}</a><a href="#archivo">{t("Ver el archivo", "View the archive")}</a></div>
+      <div class="row"><a href="#historia">{t("Recorrer la historia", "Explore the timeline")}</a><a href="#mapa">{t("Ver mapa", "View map")}</a><a href="#archivo">{t("Ver el archivo", "View the archive")}</a></div>
     </div>
   </div>
   {stats([("1965", t("Primer estudio", "First studio")), ("3", t("Generaciones", "Generations")), ("650 ha", t("Doña Julia, Casares", "Doña Julia, Casares")), ("2", t("Países", "Countries"))])}
@@ -186,6 +186,13 @@ body = f'''
 </div></section>
 
 {history_strip()}
+
+<section class="band dark" id="mapa"><div class="wrap">
+  <div class="head"><h2>{t("Mapa de proyectos", "Project map")}</h2>
+    <p class="lead">{t("Elige un proyecto para situarlo en el mapa y consultar su ficha o su imagen de archivo.",
+                       "Choose a project to see its location and explore the project page or archive image.")}</p></div>
+  {costa_map(P)}
+</div></section>
 
 <section class="band" id="obra"><div class="wrap">
   <div class="head rv"><div><h2>{t("Obra con firma", "Signature work")}</h2></div>

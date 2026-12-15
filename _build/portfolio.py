@@ -43,7 +43,7 @@ def project_index():
     for p in HP:
         key = p["slug"]
         name = ("Ciudad de la Salud", "Health City") if key == "ciudad-de-la-salud" else (p["name"],)*2
-        town = {"hoyo-de-esparteros": "Málaga"}.get(key, p["place"].split(",")[0])
+        town = "Málaga" if key == "hoyo-de-esparteros" else p["place"].split(",")[0]
         yield Project(key, name, town, p["hero"] or "relieve", f"trayectoria/{key}/", p["tag"], p["year"])
 
     for name, where, year, summary, image in ARCH:
@@ -76,7 +76,7 @@ def selection_card(p):
     return f"""
     <a class="work-card" href="{p.link}">
       {photo}
-      <div class="work-meta"><span>{town} · {stamp}</span><span>{state}</span></div>
+      <div class="work-meta"><span>{" · ".join(filter(None, (town, stamp)))}</span><span>{state}</span></div>
       <h3>{title}</h3>
     </a>"""
 

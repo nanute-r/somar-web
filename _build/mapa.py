@@ -24,51 +24,75 @@ COAST = (
 CITIES = [("Sotogrande", -5.27, 36.29), ("Estepona", -5.146, 36.427), ("Marbella", -4.885, 36.51),
           ("Fuengirola", -4.625, 36.54), ("Málaga", -4.42, 36.72)]
 
-def map_pins(P):
-    """Grupo, ubicación, títulos, estado, descripción, destino, foto y llamada en píxeles."""
-    return [
-     ("now", -5.04, 36.485, ("Campanario Golf Villas", "Campanario Golf Villas"), t("En venta · Estepona", "For sale · Estepona"),
-      t("8 villas con piscina privada frente al golf. Quedan 3 disponibles.", "Eight villas with private pools beside the golf course. Three are available."), f"{P}{CAMP}", "r8-002", 0, -28),
-     ("now", -4.414, 36.724, ("Edificio Museo", "Edificio Museo"), t("En gestión · Málaga centro", "Managed · Central Málaga"),
-      t("14 apartamentos junto al Museo Picasso.", "14 apartments next to the Picasso Museum."), f"{P}proyectos/edificio-museo/", "museo-fachada", 0, 0),
-     ("past", -5.228, 36.388, ("Doña Julia Golf Resort", "Doña Julia Golf Resort"), t("2002 · Casares", "2002 · Casares"),
-      t("650 ha, golf de 18 hoyos y ≈ 7.000 viviendas planificadas.", "650 ha, an 18-hole course and ≈ 7,000 planned homes."), f"{P}trayectoria/dona-julia-golf-resort/", "h-dj-lago", 34, 0),
-     ("past", -5.285, 36.44, ("Ciudad de la Salud", "Health City"), t("Casares", "Casares"),
-      t("Hospital universitario, campus y parque tecnológico en ≈ 700 ha.", "University hospital, campus and tech park on ≈ 700 ha."), f"{P}trayectoria/ciudad-de-la-salud/", "relieve", 0, 0),
-     ("past", -5.268, 36.295, ("Isla Carey", "Isla Carey"), t("2005 · Sotogrande", "2005 · Sotogrande"),
-      t("Áticos y dúplex sobre la marina.", "Penthouses and duplexes on the marina."), f"{P}trayectoria/#archivo", "a-islacarey", 0, 0),
-     ("past", -4.70, 36.565, ("La Hacienda de Mijas Golf", "La Hacienda de Mijas Golf"), t("2006 · Mijas", "2006 · Mijas"),
-      t("260 apartamentos y áticos en el Valle del Golf.", "260 apartments and penthouses in the Golf Valley."), f"{P}trayectoria/#archivo", "a-hacienda", -26, -19),
-     ("past", -4.434, 36.714, ("Hoyo de Esparteros", "Hoyo de Esparteros"), t("Málaga centro", "Central Málaga"),
-      t("Hotel y oficinas con anteproyecto de Rafael Moneo.", "Hotel and offices with a preliminary design by Rafael Moneo."), f"{P}trayectoria/hoyo-de-esparteros/", "h-moneo", -53, 6),
-     ("past", -4.372, 36.734, ("Cortijo de Mazas", "Cortijo de Mazas"), t("Málaga", "Málaga"),
-      t("Chalés pareados con jardín y vistas al mar.", "Semi-detached houses with gardens and sea views."), f"{P}trayectoria/cortijo-de-mazas/", "h-mazas", 9, 56),
-    ]
+# Los cuatro minimapas históricos conservan su encuadre anterior.
+MINI_COORDS = {
+    "dona-julia-golf-resort": (-5.228, 36.388), "ciudad-de-la-salud": (-5.285, 36.44),
+    "hoyo-de-esparteros": (-4.434, 36.714), "cortijo-de-mazas": (-4.372, 36.734),
+}
+
+# Andalucía occidental y central. Costa de Natural Earth 1:10m simplificada.
+# Proyección equirectangular local, referencia 6,95° O / 37,8° N.
+ANDALUSIA = (
+    "M0,0 925,0 925,304 912,304 900,291 883,295 830,290 807,293 788,307 774,306 765,299 758,302 "
+    "746,293 717,299 693,291 666,298 645,292 607,302 567,299 561,302 540,338 526,340 520,352 506,361 "
+    "456,359 436,373 420,374 393,386 377,419 370,423 360,448 358,469 353,455 339,450 338,481 298,498 "
+    "281,481 275,483 257,476 230,449 215,451 203,447 188,422 176,415 170,397 142,351 154,357 160,368 "
+    "171,357 161,358 159,340 146,328 123,323 115,291 134,279 136,254 143,248 162,249 168,241 158,246 "
+    "148,242 134,249 133,275 125,275 100,233 12,176 7,162 21,140 10,153 -2,157 4,174 -17,165Z"
+)
+MUNICIPALITIES = {
+    "Estepona": (-5.146, 36.427), "Málaga": (-4.42, 36.72), "Casares": (-5.273, 36.445),
+    "Mijas": (-4.637, 36.595), "Benalmádena": (-4.573, 36.594), "Tolox": (-4.905, 36.687),
+    "San Roque": (-5.386, 36.21), "Jerez de la Frontera": (-6.138, 36.686),
+    "Cenes de la Vega": (-3.536, 37.16),
+}
+INSETS = {"Canarias": "edificio-evemarina-las-palmas", "Colombia": "town-center-cartagena-golf"}
 
 
-def map_entry(i, record):
-    group, lon, lat, names, kind, desc, href, photo, dx, dy = record
-    x, y = _xy(lon, lat)
-    name = t(*names)
-    # Las llamadas separan puntos muy cercanos sin cambiar su origen geográfico.
-    style = f"left:{x/925:.4%};top:{y/600:.4%};--dx:{dx}px;--dy:{dy}px"
-    line = (f'<svg width="1" height="1" aria-hidden="true"><path d="M{-dx},{-dy}L0,0" pathLength="1"/>'
-            f'<circle cx="{-dx}" cy="{-dy}" r="2"/></svg>') if dx or dy else ""
-    point = f'''<a class="mpin {group}" data-g="{group}" href="#lugar-{i}" style="{style}">
-        {line}<i></i><span>{name}</span>
-      </a>'''
-    option = (f'<option value="{i}" data-topic-es="{html.escape(names[0], quote=True)}" '
-              f'data-topic-en="{html.escape(names[1], quote=True)}">{html.escape(names[0])}</option>')
-    image = pic(photo, "", "(max-width:600px) 90vw, (max-width:960px) 37vw, min(28vw, 370px)")
-    link = t("Ver en el archivo", "View in the archive") if "#archivo" in href else t("Ver proyecto", "View project")
-    shared = ' data-share' if photo != "relieve" and "#archivo" not in href else ""
+def marker(town):
+    zone = TOWNS.get(town)
+    if zone in INSETS:
+        return INSETS[zone], OUTSIDE[INSETS[zone]][0]
+    if zone is None:
+        # Centro del lienzo para un rótulo de ámbito regional, nunca una chincheta.
+        return "coast", (462.5, 300)
+    lon, lat = MUNICIPALITIES[town]
+    if zone in ("Cádiz", "Granada"):
+        return "andalucia", ((lon + 6.95) * 223, (37.8 - lat) * 278)
+    return "coast", _xy(lon, lat)
+
+
+def map_entry(i, p, P):
+    group = "now" if p.status else "past"
+    sheet, (x, y) = marker(p.town)
+    regional = p.town not in TOWNS
+    name = t(*p.name)
+    kind = " · ".join(filter(None, (p.status or p.year, p.town)))
+    # Desplazar las dos llamadas próximas sin cambiar su origen.
+    dx = {"Mijas": -15, "Benalmádena": 15}.get(p.town, 0)
+    style = f"left:{x/925:.4%};top:{y/600:.4%};--dx:{dx}px;--dy:0px"
+    line = (f'<svg width="1" height="1" aria-hidden="true"><path d="M{-dx},0L0,0" pathLength="1"/>'
+            f'<circle cx="{-dx}" cy="0" r="2"/></svg>') if dx else ""
+    symbol = f'<strong>{p.town or name}</strong>' if regional else f'{line}<i></i>'
+    point = f'''<a class="mpin {group}{" regional" if regional else ""}" data-g="{group}" href="#lugar-{i}"
+        data-map="{sheet}" data-town="{p.town}" style="{style}">{symbol}<span>{name}</span></a>'''
+    es, en = (html.escape(n, quote=True) for n in p.name)
+    option = f'<option value="{i}" data-topic-es="{es}" data-topic-en="{en}">{es}</option>'
+    if p.photo:
+        image = pic(p.photo, "", "(max-width:600px) 90vw, (max-width:960px) 37vw, min(28vw, 370px)")
+        image = f'<template>{image}</template><noscript>{image}</noscript>'
+    else:
+        image = f'<div class="map-caption">{TOWNS[p.town]}</div>'
+    archive = "#" in p.link
+    link = t("Ver en el archivo", "View in the archive") if archive else t("Ver proyecto", "View project")
+    shared = ' data-share' if p.photo != "relieve" and not archive else ""
     article = f'''<article class="mcard" id="lugar-{i}">
-        <a href="{href}">
-          <div class="mphoto"{shared}><template>{image}</template><noscript>{image}</noscript></div>
+        <a href="{P}{p.link}">
+          <div class="mphoto"{shared}>{image}</div>
           <div class="mcopy">
             <span class="mc-k">{kind}</span>
             <h3 class="mc-t">{name}</h3>
-            <p>{desc}</p>
+            <p>{p.summary}</p>
             <span class="text-link">{link}</span>
           </div>
         </a>
@@ -76,8 +100,29 @@ def map_entry(i, record):
     return point, option, article
 
 
+def map_layers():
+    sheets = [("andalucia", ANDALUSIA)]
+    sheets.extend((key, OUTSIDE[key][1]) for key in INSETS.values())
+    return "".join(f'''<div class="map-layer" data-layer="{sheet}" aria-hidden="true" hidden>
+      <svg viewBox="0 0 925 600" preserveAspectRatio="none"><path d="{land}"/></svg>
+      </div>''' for sheet, land in sheets)
+
+
 def costa_map(P):
-    pins, options, articles = zip(*(map_entry(i, entry) for i, entry in enumerate(map_pins(P))))
+    groups = [(("Actuales y en desarrollo", "Current and in development"), [p for p in PROJECTS.values() if p.status])]
+    groups.extend(((es, en), [p for p in PROJECTS.values() if not p.status and TOWNS[p.town] == es])
+                  for es, en in ZONES.items())
+    pins, options, articles = [], [], []
+    for (es, en), records in groups:
+        if not records:
+            continue
+        options.append(f'<optgroup label="{es}" data-es="{es}" data-en="{en}">')
+        for project in records:
+            point, option, article = map_entry(len(pins), project, P)
+            pins.append(point)
+            options.append(option)
+            articles.append(article)
+        options.append("</optgroup>")
     cities = []
     for name, lon, lat in CITIES:
         x, y = _xy(lon, lat)
@@ -92,8 +137,9 @@ def costa_map(P):
     <label class="mselect">{t("Proyecto", "Project")}<select>{"".join(options)}</select></label>
   </div>
   <div class="mstage">
-    <div class="mplot" role="group" {localized_attr("aria-label", ("Proyectos de la Costa del Sol", "Projects on the Costa del Sol"))}>
+    <div class="mplot" role="group" {localized_attr("aria-label", ("Proyectos por municipio", "Projects by municipality"))}>
       <div class="mworld">
+        <div data-layer="coast">
         {pic("relieve", "", "(max-width:960px) 100vw, min(60vw, 780px)")}
         <svg viewBox="0 0 925 600" aria-hidden="true" preserveAspectRatio="none">
           <polyline points="{COAST}" class="coast" pathLength="1"/>
@@ -102,8 +148,12 @@ def costa_map(P):
           {"".join(cities)}
           <span class="sea">{t("Mar Mediterráneo", "Mediterranean Sea")}</span>
         </div>
+        </div>
+        {map_layers()}
         {"".join(pins)}
       </div>
+      <span class="map-area" data-layer="andalucia" hidden>{t("Andalucía", "Andalusia")}</span>
+      {"".join(f'<span class="map-area" data-layer="{key}" hidden>{t(zone, ZONES[zone])}</span>' for zone, key in INSETS.items())}
       <button type="button" class="mzoom" hidden>
         <span>{t("Acercar", "Zoom in")}</span><span hidden>{t("Vista general", "Overview")}</span>
       </button>
@@ -112,7 +162,7 @@ def costa_map(P):
   </div>
   <details class="msource">
     <summary>{t("Relieve y localización", "Terrain and locations")}</summary>
-    <p>{t("Mapa orientativo. Relieve elaborado con datos de Copernicus DEM GLO-90 a través de Vershiny. Las líneas sitúan los proyectos de forma aproximada.", "Illustrative map. The relief uses Copernicus DEM GLO-90 data via Vershiny. Lines indicate approximate project locations.")}</p>
+    <p>{t("Las marcas indican municipios. Los Almendrales se muestra solo por región. Relieve de Copernicus DEM GLO-90 a través de Vershiny y mapas de situación de Natural Earth.", "Markers indicate municipalities. Los Almendrales is shown by region only. Relief from Copernicus DEM GLO-90 via Vershiny and locator maps from Natural Earth.")}</p>
     <p>{t("Elaborado con Copernicus WorldDEM-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA. Todos los derechos reservados.", "Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.")}</p>
   </details>
 </div>'''
@@ -138,8 +188,7 @@ def mini_map(project):
         caption = t("Ciudad de referencia", "Reference city")
         backdrop = ""
     else:
-        pin = next(p for p in map_pins("") if p[6].endswith(f"/{slug}/"))
-        x, y = _xy(pin[1], pin[2])
+        x, y = _xy(*MINI_COORDS[slug])
         land = f"M0,0 0,600 {COAST} 925,0Z"
         caption = t("Ubicación aproximada", "Approximate location")
         backdrop = pic("relieve", "", "min(85vw, 490px)")
