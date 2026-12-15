@@ -152,8 +152,8 @@ if(studio&&studio.showModal){
  const trigger=$('[data-explore]'),canvas=$('canvas',studio),tools=$('.studio-tools',studio);
  const status=$('.model-space [role=status]',studio),fallback=$('.studio-fallback',studio);
  const still=$('.studio-still',studio),help=$('#studio-help');
- const levels=$$('[data-floor]',studio);
- let session=0,dispose;
+ const levels=$$('[data-floor]',studio),model=studio.dataset.model;
+ let session=0,dispose,load;
  function selectLevel(value){
   studio.dataset.level=value;
   studio.dataset.room='';
@@ -162,7 +162,7 @@ if(studio&&studio.showModal){
  function staticLevel(value){
   selectLevel(value);
   still.alt=$('[data-floor="'+value+'"]',studio).innerText+' · '+$('#studio-title',studio).textContent;
-  still.src=still.dataset.base+(value==='-1'?'all':value)+'.webp';
+  still.src=model?levels.find(b=>b.dataset.floor===value).dataset.still:still.dataset.base+(value==='-1'?'all':value)+'.webp';
   still.hidden=false;
  }
  for(const button of levels)button.addEventListener('click',()=>{
@@ -171,16 +171,19 @@ if(studio&&studio.showModal){
  });
  function unavailable(){
   if(!studio.open)return;
+  load?.abort();load=null;
   dispose?.();dispose=null;
   status.hidden=canvas.hidden=tools.hidden=help.hidden=true;
   fallback.hidden=false;
   staticLevel(studio.dataset.level||'-1');
  }
  trigger.hidden=false;
- if(['-1','0','1','2'].includes(visitParams.get('planta'))){
-  studio.dataset.level=visitParams.get('planta');
-  studio.dataset.room=visitParams.get('estancia')||'';
-  requestAnimationFrame(()=>trigger.click());
+ if(levels.some(b=>b.dataset.floor===visitParams.get('planta'))){
+  selectLevel(visitParams.get('planta'));
+  if(!model){
+   studio.dataset.room=visitParams.get('estancia')||'';
+   requestAnimationFrame(()=>trigger.click());
+  }
  }
  trigger.addEventListener('click',async()=>{
   const id=++session;
@@ -188,11 +191,24 @@ if(studio&&studio.showModal){
   fallback.hidden=still.hidden=true;
   studio.showModal();
   try{
-   if(navigator.connection?.saveData||navigator.deviceMemory<2||navigator.hardwareConcurrency<2){
+   if(navigator.connection?.saveData||(!model&&(navigator.deviceMemory<2||navigator.hardwareConcurrency<2))){
     unavailable();return;
    }
-   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
+   const gl=canvas.getContext('webgl2',{antialias:!model,alpha:true,powerPreference:'low-power'});
    if(!gl||gl.isContextLost()){unavailable();return}
+   if(model){
+    // Un enlace compartido preselecciona la planta. Solo el botón descarga el GLB.
+    load=new AbortController();
+    const {signal}=load;
+    const viewer=await import('./scene/chilches.js?v='+studio.dataset.version);
+    if(signal.aborted)return;
+    const mounted=await viewer.mount(studio,gl,signal);
+    if(signal.aborted||!studio.open||id!==session){mounted?.();return}
+    dispose=mounted;
+    status.hidden=true;
+    tools.hidden=canvas.hidden=false;
+    return;
+   }
    const [viewer,{default:plan}]=await Promise.all([
     import('./villas/viewer.js?v=13'),import('./villas/'+studio.dataset.villa+'.js?v=13')
    ]);
@@ -204,6 +220,7 @@ if(studio&&studio.showModal){
  });
  studio.addEventListener('close',()=>{
   session++;
+  load?.abort();load=null;
   dispose?.();dispose=null;
   canvas.hidden=tools.hidden=true;
  });

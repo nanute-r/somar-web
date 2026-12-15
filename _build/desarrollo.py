@@ -129,6 +129,8 @@ def concept_page(data):
         state = t(*data["work"]) + " · " + t(*data["status"])
         subtitle = f'<p class="house-place">{data["subtitle"]}</p>'
     whatsapp = ("data-intent " if chilches else "") + project_whatsapp(data)
+    explore = (f'<button type="button" class="btn" data-explore hidden aria-haspopup="dialog" aria-controls="studio">'
+               f'{t("Explorar en 3D", "Explore in 3D")}</button>') if chilches else ""
     plans = f'<a class="text-link" href="#planos">{t("Ver planos","Floor plans")}</a>' if data["plans"] else ""
     content = f"""
 <section class="concept-open">
@@ -144,13 +146,14 @@ def concept_page(data):
   <div class="wrap concept-intro">
     <p>{t(*data["intro"])}</p>
     <div class="row">
-      <a class="btn solid" {whatsapp}>{t("Consultar por WhatsApp","Enquire on WhatsApp")}</a>
+      {explore}<a class="btn solid" {whatsapp}>{t("Consultar por WhatsApp","Enquire on WhatsApp")}</a>
       <a class="text-link" href="#galeria" data-tour>{t("Ver galería","View gallery")}</a>
       {plans}
     </div>
   </div>
 </section>
 {chilches_facts() if chilches else ""}
+{chilches_explorer() if chilches else ""}
 {concept_series(data, "exterior", ("Exteriores", "Exteriors"), "landscape")}
 {concept_series(data, "interior", ("Interiores", "Interiors"), "inside")}
 {chilches_renders() if chilches else ""}

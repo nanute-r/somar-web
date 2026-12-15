@@ -114,7 +114,17 @@ for p in pages:
     markup = re.sub(r"(?is)<script\b.*?</script>", " ", raw)
     links = re.findall(r'\s(?:href|src|data-full|data-preview)="([^"#]+)', markup)
     # Las vistas de respaldo y los mapas de luz se piden solo al abrir el visor.
-    if 'id="studio"' in markup:
+    if rel(p) == "proyectos/casa-chilches/index.html":
+        if not all(markup.count(f'data-gal="{group}"') == count for group, count in
+                   (("concept", 10), ("maqueta", 13), ("concept-plans", 2))):
+            fail("Casa Chilches: se requieren 10 imágenes, 13 vistas y 2 planos")
+        if 'id="studio"' not in markup or sorted(re.findall(r'data-floor="(-?\d+)"', markup)) != ["-1", "0", "1"]:
+            fail("Casa Chilches: se requieren las tres vistas de la maqueta")
+        links.extend(re.findall(r'data-still="([^"]+)"', markup))
+        links.extend("/img/casa-chilches/modelo/vivienda-web" + suffix + ".glb" for suffix in ("", "-movil"))
+        if re.search(r'streetAddress|GeoCoordinates|latitude|longitude|catastro|class="cmap"|\.glb', raw, re.I):
+            fail("Casa Chilches: comprueba la privacidad y la carga bajo demanda")
+    elif 'id="studio"' in markup:
         villa = re.search(r'data-villa="(\d+)"', markup)
         base = re.search(r'data-base="([^"]+)"', markup)
         if not villa or not base or sorted(re.findall(r'data-floor="(-?\d+)"', markup)) != ["-1", "0", "1", "2"]:

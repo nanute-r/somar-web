@@ -30,3 +30,23 @@
  .concept-plans{grid-template-columns:1fr}
  .concept-plans figure:last-child img{aspect-ratio:1.9}
 }
+
+@media(min-width:1051px){
+ .concept-intro{display:grid;grid-template-columns:1fr auto}
+ .concept-intro .row{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:0 14px}
+}
+@media(max-width:760px){
+ .concept-intro .row{display:grid;grid-template-columns:43fr 57fr;gap:4px 8px;justify-items:center}
+ .concept-intro .btn{padding-inline:6px;text-align:center;font-size:clamp(14px,3.8vw,16px)}
+}
+@media(max-width:1030px){
+ .studio-head{grid-template-columns:1fr auto;row-gap:10px}
+ .studio .studio-levels{grid-row:2;grid-column:1/-1}
+ .studio-levels button{flex:1;padding-inline:2px;font-size:14px}
+ .studio-head h2{font-size:clamp(24px,5.6vw,32px)}
+}
+@media(max-width:410px){
+ .studio-title .send-link svg{display:none}
+ .studio .overhead{padding-inline:9px}
+ .studio .overhead svg{display:none}
+}

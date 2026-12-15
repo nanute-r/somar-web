@@ -105,3 +105,47 @@ def chilches_plan(key, es, en):
       <img loading="lazy" decoding="async" src="{{P}}{thumb}" width="{w}" height="{h}" {localized_attr("alt",(es,en))}>
       <span class="enlarge">{t("Ampliar plano", "Enlarge plan")}</span>
     </a>'''
+
+def chilches_explorer():
+    levels = [
+        (-1, "Casa completa", "Whole house", "maqueta/render-jardin.webp"),
+        (0, "Planta baja", "Ground floor", "plantas/planta-baja.webp"),
+        (1, "Planta alta", "Upper floor", "plantas/planta-alta.webp"),
+    ]
+    buttons = "".join(
+        f'<button type="button" data-floor="{i}" data-still="{{P}}img/casa-chilches/{still}" '
+        f'aria-pressed="{str(i == -1).lower()}">{t(es,en)}</button>' for i, es, en, still in levels
+    )
+    version = hashlib.md5(Path("assets/scene/chilches.js").read_bytes()).hexdigest()[:8]
+    return f"""
+<dialog class="studio" id="studio" aria-labelledby="studio-title"
+        data-model="{{P}}img/casa-chilches/modelo/" data-version="{version}">
+  <div class="studio-head">
+    <div class="studio-title"><h2 id="studio-title">Casa Chilches</h2>{share_link()}</div>
+    <div class="studio-levels" role="group" {localized_attr("aria-label", ("Planta", "Floor"))}>{buttons}</div>
+    <button type="button" class="studio-close" autofocus {localized_attr("aria-label", ("Cerrar", "Close"))}>×</button>
+  </div>
+  <div class="model-space">
+    <p role="status">{t("Preparando la maqueta…", "Preparing the model…")}</p>
+    <img class="studio-still" alt="" hidden>
+    <canvas hidden tabindex="0" aria-describedby="studio-help" {localized_attr("aria-label", ("Maqueta 3D de Casa Chilches", "Casa Chilches 3D model"))}></canvas>
+  </div>
+  <div class="studio-tools" hidden>
+    <button type="button" class="overhead" aria-pressed="false">
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h16v16H2z M8 2v7H2 M8 18v-4 M13 10h5"/></svg>
+      {t("Vista cenital", "Top view")}
+    </button>
+    <div class="magnify">
+      <button type="button" data-zoom="out" {localized_attr("aria-label", ("Alejar", "Zoom out"))}>−</button>
+      <button type="button" data-zoom="reset">{t("Centrar", "Reset")}</button>
+      <button type="button" data-zoom="in" {localized_attr("aria-label", ("Acercar", "Zoom in"))}>+</button>
+    </div>
+  </div>
+  <p hidden class="studio-fallback">{t("Vista estática", "Static view")} · <a href="#planos">{t("Ver planos", "View floor plans")}</a></p>
+  <p id="studio-help">
+    {t("Arrastra para girar. Usa dos dedos para acercar o desplazar.", "Drag to rotate. Use two fingers to zoom or pan.")}
+    <span class="sr">{t("Flechas para girar, Mayús y flechas para desplazar, + y − para ampliar o reducir, Inicio para centrar.",
+                         "Use arrows to rotate, Shift and arrows to pan, + and − to zoom, Home to reset.")}</span>
+  </p>
+  <p class="studio-caption">{t("Modelo orientativo del proyecto", "Illustrative project model")}</p>
+</dialog>"""
