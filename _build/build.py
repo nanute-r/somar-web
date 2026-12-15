@@ -353,7 +353,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 VILLAS = {
  4: dict(hero="r4-000", plot="680,93", built="347,64", ter="121,35", cov="47,40", park="94,30", tot="529,56", bed=4, bath=t("4", "4"), bathn="4", pool="18,73", base="157,82",
    short=t("La parcela más amplia y cuatro baños completos.", "The largest plot and four full bathrooms.")),
- 5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96", bed=3,
+ 5: dict(hero="r5-000", plot="567,32", built="372,15", ter="106,20", cov="44,97", park="43,16", tot="525,97", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="18,75", base="174,96", bed=4,
    short=t('Sótano con luz natural <span class="nw">y garaje para dos coches.</span>',
            'A basement with natural light <span class="nw">and a two-car garage.</span>')),
  8: dict(hero="r8-000", plot="419,37", built="254,40", ter="79,65", cov="24,06", park="39,62", tot="362,70", bath=t("3 + aseo", "3 + WC"), bathn="3½", pool="13,62", base="92,05", bed=5,
@@ -451,7 +451,7 @@ body = f'''
 '''
 pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
      "Grupo SOMAR Properties · Family property developer on the Costa del Sol"),
-     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 3 a 5 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
+     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 y 5 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
 
 # PROYECTOS
 body = f'''
@@ -512,7 +512,7 @@ body = f'''
     <h1>Campanario Golf Villas</h1>
     <p class="lead">{t("Ocho villas con piscina privada frente a El Campanario Golf, en la Nueva Milla de Oro de Estepona. Quedan las villas 4, 5 y 8.", "Eight contemporary villas with private pools overlook El Campanario Golf on Estepona’s New Golden Mile. Villas 4, 5 and 8 are available.")}</p>
     <div class="row on-img"><a class="btn solid" href="#masterplan">{t("Comparar villas", "Compare villas")}</a><a class="btn" href="{P}contacto/?interes=Campanario">{t("Consultar precio", "Ask about price")}</a></div>
-    {stats([("3 / 8", t("Disponibles", "Available")), ("3–5", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
+    {stats([("3 / 8", t("Disponibles", "Available")), ("4–5", t("Dormitorios", "Bedrooms")), ("363–530 m²", t("Construidos", "Built")), ("50′", t("Al aeropuerto", "To the airport"))])}
   </div>
 </section>
 <section class="band"><div class="wrap split">
@@ -538,7 +538,7 @@ body = f'''
 '''
 pages.append(page(CAMP + "index.html", ("Campanario Golf Villas · Villas en venta en Estepona · Grupo SOMAR",
      "Campanario Golf Villas · Villas for sale in Estepona · Grupo SOMAR"),
-     "Últimas 3 villas de 3 a 5 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
+     "Últimas 3 villas de 4 y 5 dormitorios con piscina privada frente al golf de El Campanario, Estepona. Fotos, planos, superficies y precio a consultar.", body, og="r8-002"))
 
 # VILLA (una página por villa)
 ids = list(VILLAS)
@@ -764,8 +764,8 @@ def available_homes(lang):
     es = lang == "es"
     numbers = [str(n) for n in VILLAS]
     names = ", ".join(numbers[:-1]) + (" y " if es else " and ") + numbers[-1]
-    lines = [f"Quedan las villas {names}. Tienen de 3 a 5 dormitorios (Villa 4: 4; Villa 5: 3; Villa 8: 5), piscina privada, jardín con vistas al campo de golf y sótano polivalente." if es else
-             f"Villas {names} are available. They have 3 to 5 bedrooms (Villa 4: 4; Villa 5: 3; Villa 8: 5), a private pool, a garden overlooking the golf course and a multi-purpose basement."]
+    lines = [f"Quedan las villas {names}. Tienen 4 o 5 dormitorios (Villa 4: 4; Villa 5: 4; Villa 8: 5), piscina privada, jardín con vistas al campo de golf y sótano polivalente." if es else
+             f"Villas {names} are available. They have 4 or 5 bedrooms (Villa 4: 4; Villa 5: 4; Villa 8: 5), a private pool, a garden overlooking the golf course and a multi-purpose basement."]
     for n, v in VILLAS.items():
         plot, total, basement = (v[key] for key in ("plot", "tot", "base"))
         if es:

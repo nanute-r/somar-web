@@ -132,8 +132,8 @@ FLOORS = {
           "Wide windows open from the 61 m² living and dining room, with an open-plan kitchen and island, onto a 38 m² terrace and the pool. There is also a study, a laundry room and a WC."),
         t("Tres dormitorios, cada uno con su baño. La suite principal mide 22 m² y tiene vestidor. Desde la planta se sale a una terraza de 38 m².",
           "Three bedrooms, each with its own bathroom. The 22 m² main bedroom has a dressing room. The floor opens onto a 38 m² terrace."),
-        t("Junto al garaje para dos coches hay una sala de 52 m² con cocina y luz natural, una estancia de 18 m², un aseo y un trastero.",
-          "Alongside the two-car garage is a 52 m² room with a kitchen and natural light, an 18 m² room, a WC and a storeroom."),
+        t("Junto al garaje para dos coches hay una sala de 52 m² con cocina y luz natural, un dormitorio de 18 m², un aseo y un trastero.",
+          "Alongside the two-car garage is a 52 m² room with a kitchen and natural light, an 18 m² bedroom, a WC and a storeroom."),
     ],
     8: [
         t("El recibidor conduce al salón, cocina y comedor de 52 m², abierto a un porche de 20 m² y a la piscina privada. En esta planta hay también un despacho y un aseo.",
