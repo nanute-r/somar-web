@@ -19,7 +19,7 @@ class Project:
 
 # Referencias municipales, independientes de la ubicación de cada parcela.
 TOWNS = {
-    "Estepona": "Costa del Sol", "Málaga": "Costa del Sol", "Casares": "Costa del Sol",
+    "Chilches, Málaga": "Axarquía", "Estepona": "Costa del Sol", "Málaga": "Costa del Sol", "Casares": "Costa del Sol",
     "Mijas": "Costa del Sol", "Benalmádena": "Costa del Sol", "Tolox": "Málaga interior",
     "San Roque": "Cádiz", "Jerez de la Frontera": "Cádiz", "Cenes de la Vega": "Granada",
     "Las Palmas de Gran Canaria": "Canarias", "Cartagena de Indias": "Colombia",
@@ -38,7 +38,7 @@ def project_index():
                   status=t("En gestión", "Under management"))
     for p in ACTIVE:
         yield Project(p["slug"], p["name"], p.get("place", ""), p["image"], f'proyectos/{p["slug"]}/',
-                      t(*p["intro"]) + " " + t(*CONCEPT_LABEL) + ".", status=t(*DEVELOPMENT))
+                      t(*p["intro"]) + " " + t(*CONCEPT_LABEL) + ".", status=t(*p["status"]))
 
     for p in HP:
         key = p["slug"]
@@ -64,7 +64,7 @@ def selection_card(p):
         photo = (f'<div class="ph slides">{pic(p.photo, "", sizes, cls="on")}'
                  f'<template>{pic("r5-014", "", sizes)}{pic("r4-000", "", sizes)}</template></div>')
     else:
-        label = f'<span>{t(*CONCEPT_LABEL)}</span>' if p.status == t(*DEVELOPMENT) else ""
+        label = f'<span>{t(*CONCEPT_LABEL)}</span>' if p.key in {c["slug"] for c in ACTIVE} else ""
         photo = f'<div class="ph">{pic(p.photo, "", sizes)}{label}</div>'
     state = p.status or t("Realizado", "Completed")
     title = t(*p.name)

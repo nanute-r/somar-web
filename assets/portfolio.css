@@ -161,3 +161,9 @@
  .mworld .city:nth-child(2){transform:scale(var(--fixed,1)) translate(8px,20px)}
  .mworld .city:nth-child(1){transform:scale(var(--fixed,1)) translate(-33%,1px)}
 }
+
+/* Siete filtros, con una fila propia para volver al catálogo completo. */
+@media(max-width:650px){
+ .catalogue .chips [data-c=all]{grid-column:1/-1}
+ .catalogue .chips [data-c=obra]{line-height:1.1}
+}

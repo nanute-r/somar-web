@@ -210,6 +210,8 @@ def structured_data(route, title, desc, image):
             "floorSize": {"@type": "QuantitativeValue", "value": float(VILLAS[n]["built"].replace(",", ".")), "unitCode": "MTK"},
             "address": {"@type": "PostalAddress", "addressLocality": "Estepona", "addressRegion": "Málaga", "addressCountry": "ES"},
         }
+    elif route == CHILCHES_URL:
+        document["mainEntity"] = chilches_schema(url, image)
     elif route == "proyectos/edificio-museo/":
         document["mainEntity"] = {
             "@type": "ApartmentComplex", "name": "Edificio Museo", "url": url, "image": image,
@@ -261,6 +263,8 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     sheet = f'<link rel="stylesheet" href="{P}assets/site.css?v={VER}">'
     if route in PORTFOLIO_ROUTES:
         sheet += f'<link rel="stylesheet" href="{P}assets/portfolio.css?v={PORTFOLIO_VER}">'
+    if route == CHILCHES_URL:
+        sheet += f'<link rel="stylesheet" href="{P}assets/chilches.css?v={hashlib.md5(Path("assets/chilches.css").read_bytes()).hexdigest()[:8]}">'
     resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
                  + "".join(preloads) + "\n" + sheet)
     site_script = f'<script src="{P}assets/site.js?v={VER}" defer></script>'
@@ -409,6 +413,7 @@ exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
 pages = []
 PORTFOLIO_VER = hashlib.md5(open("assets/portfolio.css", "rb").read()).hexdigest()[:8]
 
+exec(open(os.path.join(ROOT, "_build", "chilches.py")).read())
 exec(open(os.path.join(ROOT, "_build", "desarrollo.py")).read())
 ACTIVE = list(active_concepts())
 PORTFOLIO_ROUTES = {"", "inversores/", "nosotros/", "trayectoria/", "proyectos/", *(f'proyectos/{p["slug"]}/' for p in ACTIVE)}
@@ -462,12 +467,13 @@ pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar e
 body = f'''
 <section class="wrap catalogue">
   <div class="head rv"><h1>{t("Proyectos", "Projects")}</h1>
-  <p class="lead">{t("Viviendas disponibles, patrimonio en gestión y proyectos en desarrollo en la Costa del Sol.", "Explore homes for sale, properties we manage and projects in development on the Costa del Sol.")}</p></div>
+  <p class="lead">{t("Viviendas disponibles, patrimonio en gestión y proyectos en desarrollo y en obra en la Costa del Sol.", "Explore homes for sale, properties we manage and projects in development or under construction on the Costa del Sol.")}</p></div>
   <div class="chips" id="chips" role="group" {localized_attr("aria-label", ("Filtrar proyectos", "Filter projects"))} inert>
     <button type="button" data-c="all" aria-pressed="true">{t("Todos", "All")}<em>{4 + len(ACTIVE)}</em></button>
     <button type="button" data-c="venta" aria-pressed="false">{t("En venta", "For sale")}<em>1</em></button>
     <button type="button" data-c="gestion" aria-pressed="false">{t("En gestión", "Managed")}<em>1</em></button>
-    <button type="button" data-c="desarrollo" aria-pressed="false">{t("En desarrollo", "In development")}<em>{len(ACTIVE)}</em></button>
+    <button type="button" data-c="desarrollo" aria-pressed="false">{t("En desarrollo", "In development")}<em>{sum(p["category"]=="desarrollo" for p in ACTIVE)}</em></button>
+    <button type="button" data-c="obra" aria-pressed="false">{t("En obra", "Under construction")}<em>{sum(p["category"]=="obra" for p in ACTIVE)}</em></button>
     <button type="button" data-c="anterior" aria-pressed="false">{t("Trayectoria", "Track record")}<em>1</em></button>
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
@@ -482,7 +488,7 @@ body = f'''
 {cta("../")}
 '''
 pages.append(page("proyectos/index.html", ("Proyectos · Grupo SOMAR Properties",
-     "Projects · Grupo SOMAR Properties"), "Campanario Golf Villas en Estepona, Edificio Museo en Málaga y Los Almendrales, una villa en desarrollo en la Costa del Sol.", body))
+     "Projects · Grupo SOMAR Properties"), "Campanario Golf Villas, Edificio Museo, Los Almendrales y Casa Chilches. Proyectos de Grupo SOMAR en la Costa del Sol.", body))
 
 # CAMPANARIO GOLF VILLAS
 P = "../../"
@@ -822,8 +828,8 @@ FAQ_GROUP = [
      "Es una empresa familiar española con sede en Marbella. Promueve, invierte y gestiona vivienda en la Costa del Sol. Desarrolla viviendas para crear valor a largo plazo e invierte en inmuebles que gestiona con socios profesionales.",
      "It is a Spanish family company based in Marbella. It develops, invests in and manages homes on the Costa del Sol. It builds homes for long-term value and works with professional partners to manage its investments."),
     ("¿Cuáles son sus proyectos actuales?", "What are its current projects?",
-     "Campanario Golf Villas es una promoción propia de 8 villas en El Campanario Golf, Estepona. Quedan 3 a la venta. SOMAR también es propietaria del Edificio Museo, con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels.",
-     "Campanario Golf Villas is SOMAR’s own development of 8 villas at El Campanario Golf in Estepona. Three are still for sale. SOMAR also owns Edificio Museo, a building with 14 holiday apartments in Málaga’s old town, operated by Soho Boutique Hotels."),
+     "Campanario Golf Villas es una promoción propia de 8 villas en El Campanario Golf, Estepona. Quedan 3 a la venta. SOMAR también es propietaria del Edificio Museo, con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels. Los Almendrales está en desarrollo y Casa Chilches está en obra.",
+     "Campanario Golf Villas is SOMAR’s own development of 8 villas at El Campanario Golf in Estepona. Three are still for sale. SOMAR also owns Edificio Museo, a building with 14 holiday apartments in Málaga’s old town, operated by Soho Boutique Hotels. Los Almendrales is in development and Casa Chilches is under construction."),
     ("¿Qué experiencia tiene la familia?", "What is the family’s background?",
      "La familia lleva tres generaciones en la arquitectura y la promoción inmobiliaria en Málaga. Eduardo Ramos Guerbós abrió su estudio en 1965. Le siguieron Ramos y Ramos Arquitectos en 1992 y Grupo Evemarina en 2001. Fundado por Borja Ramos, Grupo Evemarina desarrolló Doña Julia Golf Resort en Casares (650 ha, con campo de golf abierto en 2005) y proyectos con César Pelli en Las Palmas y Rafael Moneo en Málaga. Hoy Grupo SOMAR trabaja en pocos proyectos con capital propio.",
      "Three generations of the family have worked in architecture and property development in Málaga. Eduardo Ramos Guerbós opened his practice in 1965, followed by Ramos y Ramos Arquitectos in 1992 and Grupo Evemarina in 2001. Founded by Borja Ramos, Grupo Evemarina developed Doña Julia Golf Resort in Casares (650 ha, with a golf course opened in 2005) and undertook projects with César Pelli in Las Palmas and Rafael Moneo in Málaga. Today Grupo SOMAR focuses on a small number of projects funded with its own capital."),
@@ -839,6 +845,7 @@ P = "../"
 FAQ_SECTIONS = [
     ("villas", "Campanario Golf Villas", FAQ_VILLAS, CAMP + "#masterplan", t("Comparar las villas", "Compare the villas")),
     ("museo", "Edificio Museo", FAQ_MUSEO, "proyectos/edificio-museo/", t("Conocer el edificio", "Explore the building")),
+    ("casa-chilches", "Casa Chilches", CHILCHES_FAQ, CHILCHES_URL, t("Ver Casa Chilches", "Explore Casa Chilches")),
     ("grupo", "Grupo SOMAR", FAQ_GROUP, "nosotros/", t("Conocer a la familia", "Meet the family")),
 ]
 FAQ = [item for _, _, entries, _, _ in FAQ_SECTIONS for item in entries]
@@ -848,7 +855,7 @@ facts = [
     (t("Sede", "Head office"), "Marbella · Málaga"),
     (t("Zona", "Area"), "Costa del Sol"),
     (t("Actividad", "Activity"), t("Promover, invertir y gestionar", "Development, investment and management")),
-    (t("Cartera actual", "Current portfolio"), t("2 proyectos", "2 projects")),
+    (t("Cartera actual", "Current portfolio"), t(f"{2 + len(ACTIVE)} proyectos", f"{2 + len(ACTIVE)} projects")),
     (t("Trayectoria familiar", "Family history"), t("Desde 1965", "Since 1965")),
     ("WhatsApp", f'<a href="https://wa.me/{WA}">{PHONE}</a>'),
 ]
@@ -895,7 +902,7 @@ body = f"""
 """
 pages.append(page("datos/index.html", ("SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
      "SOMAR at a glance · Frequently asked questions · Grupo SOMAR Properties"),
-     "Datos clave y preguntas frecuentes sobre Grupo SOMAR Properties: Campanario Golf Villas en Estepona (villas 4, 5 y 8 disponibles) y el Edificio Museo en Málaga.", body))
+     "Datos y preguntas frecuentes sobre Grupo SOMAR, Campanario Golf Villas, Edificio Museo y Casa Chilches.", body))
 
 # llms.txt (resumen en Markdown para asistentes de IA; mismo contenido que la web)
 with open("llms.txt", "w") as f:
@@ -906,7 +913,7 @@ with open("llms.txt", "w") as f:
         f.write(f"  - [Villa {n}]({SITE}/{CAMP}villa-{n}/): parcela {v['plot']} m², {v['tot']} m² construidos, {v['bed']} dormitorios, sótano {v['base']} m², piscina {v['pool']} m².\n")
     f.write(f"- [Edificio Museo]({SITE}/proyectos/edificio-museo/): edificio en propiedad con 14 apartamentos turísticos en el centro histórico de Málaga (calle Marquesa de Moya), explotado por Soho Boutique Hotels.\n\n")
     for project in ACTIVE:
-        f.write(f"- [{project['name'][0]}]({SITE}/proyectos/{project['slug']}/) · {state_text(project)} / In development. {project['intro'][0]} Imágenes conceptuales.\n")
+        f.write(f"- [{project['name'][0]}]({SITE}/proyectos/{project['slug']}/) · {state_text(project)} / {project['status'][1]}. {project['intro'][0]} Imágenes conceptuales.\n")
     f.write(f"\n## Más información / More\n\n- [SOMAR en datos y preguntas frecuentes]({SITE}/datos/)\n- [Nosotros]({SITE}/nosotros/)\n- [Trayectoria de la familia desde 1965]({SITE}/trayectoria/)\n- [Inversión / Investment]({SITE}/inversores/)\n- [Todos los proyectos]({SITE}/proyectos/)\n\n")
     f.write("## Trayectoria de la familia / Family track record\n\n")
     for h in HP:

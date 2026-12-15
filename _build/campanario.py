@@ -237,7 +237,7 @@ def share_link():
     </span>'''
 
 
-def intent_dialog(n):
+def intent_dialog(n, project=None):
     options = [
         (("Más información", "More information"), "me gustaría recibir más información sobre la", "I'd like more information about"),
         (("Concertar visita privada", "Arrange a private viewing"), "me gustaría concertar una visita privada a la", "I'd like to arrange a private viewing of"),
@@ -246,12 +246,14 @@ def intent_dialog(n):
     links = []
     for label, es, en in options:
         url = f"https://wa.me/{WA}?text="
-        spanish = quote(f"Hola, {es} Villa {n} de Campanario Golf Villas.")
-        english = quote(f"Hello, {en} Villa {n} at Campanario Golf Villas.")
+        if project:
+            es = es.removesuffix(" la")
+        spanish = quote(f"Hola, {es} {project or f'Villa {n} de Campanario Golf Villas'}.")
+        english = quote(f"Hello, {en} {project or f'Villa {n} at Campanario Golf Villas'}.")
         links.append(f'<a class="btn" href="{url}{spanish}" data-href-en="{url}{english}">{t(*label)}</a>')
     return f'''<dialog class="intent" aria-labelledby="intent-title">
       <form method="dialog"><button {localized_attr("aria-label", ("Cerrar","Close"))}>×</button></form>
-      <h2 id="intent-title">Villa {n}</h2><p>WhatsApp · {PHONE}</p>
+      <h2 id="intent-title">{project or f"Villa {n}"}</h2><p>WhatsApp · {PHONE}</p>
       {"".join(links)}
     </dialog>'''
 

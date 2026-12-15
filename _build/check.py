@@ -199,9 +199,9 @@ proj = open(os.path.join(ROOT, "proyectos", "index.html"), encoding="utf-8").rea
 def card_pos(h):
     m = re.search(r'<a class="card[^"]*" href="' + re.escape(h) + '"', proj)
     return m.start() if m else -1
-order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "los-almendrales/", "../trayectoria/", "../nosotros/#oportunidades")]
+order = [card_pos(h) for h in ("campanario-golf-villas/", "edificio-museo/", "los-almendrales/", "casa-chilches/", "../trayectoria/", "../nosotros/#oportunidades")]
 if -1 in order or order != sorted(order):
-    fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Los Almendrales, Trayectoria, Próximo proyecto (decisión 12)")
+    fail("proyectos/index.html: orden de tarjetas debe ser Campanario, Museo, Los Almendrales, Casa Chilches, Trayectoria, Próximo proyecto (decisión 12)")
 
 # Historia familiar. Los hitos no pueden sustituir el nombre ni el alcance del estudio.
 story_path = os.path.join(ROOT, "trayectoria", "index.html")

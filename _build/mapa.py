@@ -51,6 +51,9 @@ INSETS = {"Canarias": "edificio-evemarina-las-palmas", "Colombia": "town-center-
 
 def marker(town):
     zone = TOWNS.get(town)
+    if zone == "Axarquía":
+        # Referencia municipal de Vélez-Málaga en el recuadro de Andalucía.
+        return "andalucia", (635, 280)
     if zone in INSETS:
         return INSETS[zone], OUTSIDE[INSETS[zone]][0]
     if zone is None:
