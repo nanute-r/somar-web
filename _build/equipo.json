@@ -1,0 +1,32 @@
+[
+  {
+    "nombre": "Eduardo Ramos Guerbós",
+    "año": 1965,
+    "foto": "",
+    "cargo": {"es": "Arquitecto", "en": "Architect"},
+    "texto": {
+      "es": "Abrió su estudio de arquitectura en Málaga en 1965. Proyectó colegios, hoteles, oficinas y viviendas en toda la provincia, de la costa a Ronda.",
+      "en": "He opened his architecture practice in Málaga in 1965. He designed schools, hotels, offices and homes across the province, from the coast to Ronda."
+    }
+  },
+  {
+    "nombre": "Borja Ramos",
+    "año": 1992,
+    "foto": "",
+    "cargo": {"es": "", "en": ""},
+    "texto": {
+      "es": "En 1992 tomó el relevo del estudio junto a Luis Enrique Ramos. En 2001 fundó Grupo Evemarina, que reunía arquitectura, construcción y venta.",
+      "en": "He took over the practice with Luis Enrique Ramos in 1992. In 2001 he founded Grupo Evemarina, bringing architecture, construction and sales together."
+    }
+  },
+  {
+    "nombre": "Luis Enrique Ramos",
+    "año": 1992,
+    "foto": "",
+    "cargo": {"es": "", "en": ""},
+    "texto": {
+      "es": "En 1992 tomó el relevo del estudio familiar junto a Borja Ramos. El estudio pasó a llamarse Ramos y Ramos Arquitectos.",
+      "en": "He took over the family practice with Borja Ramos in 1992. The studio became Ramos y Ramos Arquitectos."
+    }
+  }
+]

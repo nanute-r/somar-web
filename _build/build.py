@@ -408,7 +408,12 @@ PORTFOLIO_VER = hashlib.md5(open("assets/portfolio.css", "rb").read()).hexdigest
 
 exec(open(os.path.join(ROOT, "_build", "desarrollo.py")).read())
 ACTIVE = list(active_concepts())
-PORTFOLIO_ROUTES = {"trayectoria/", "proyectos/", *(f'proyectos/{p["slug"]}/' for p in ACTIVE)}
+PORTFOLIO_ROUTES = {"", "nosotros/", "trayectoria/", "proyectos/", *(f'proyectos/{p["slug"]}/' for p in ACTIVE)}
+
+# Cargar el archivo una sola vez. Mantener el orden público del sitemap.
+exec(open(os.path.join(ROOT, "_build", "portfolio.py")).read())
+exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
+history_pages, pages = pages, []
 
 # INICIO
 P = ""
@@ -430,25 +435,12 @@ body = f'''
     </div>
   </div>
 </section>
-<section class="band homes"><div class="wrap">
-  <div class="head rv"><div><h2>{t("Lo que construimos y lo que cuidamos", "Homes we build and manage")}</h2></div>
-  <p class="lead">{t("Ocho villas frente al golf en Estepona y un edificio en propiedad en el centro de Málaga. Ya estudiamos el próximo proyecto.", "Eight villas overlooking the golf course in Estepona and a building we own in central Málaga. We’re already considering our next project.")}</p></div>
-  <div class="cards">
-    {card(CAMP, "r8-002", t("3 de 8 disponibles", "3 of 8 available"), "Campanario Golf Villas", t("8 villas con piscina privada, frente al golf de El Campanario, Estepona.", "Eight villas with private pools overlooking El Campanario Golf in Estepona."), t("Ver las villas", "View the villas"), sizes="(max-width:760px) 90vw, min(54vw, 710px)", slides=("r5-014", "r4-000"))}
-    {card("proyectos/edificio-museo/", "museo-fachada", t("En gestión", "Under management"), t("Edificio Museo", "Edificio Museo"), t("14 apartamentos boutique en el centro histórico de Málaga, gestionados por Soho Boutique Hotels.", "Soho Boutique Hotels operates these 14 boutique apartments in Málaga’s old town."), t("Ver el edificio", "Explore the building"))}
-  </div>
-  <div class="row rv" style="margin-top:28px"><a class="btn" href="proyectos/">{t("Todos los proyectos", "All projects")}</a></div>
-</div></section>
+{portfolio()}
 <section class="band dark"><div class="wrap">
   <div class="head rv"><div><h2>{t("Sesenta años sobre el mismo mapa", "Sixty years on the same map")}</h2></div>
   <p class="lead">{t("Desde 1965, la familia ha trabajado a lo largo de la costa, de Sotogrande a Málaga. Elige un proyecto para conocer su historia.", "Our family has worked along the coast from Sotogrande to Málaga since 1965. Select a project to discover its story.")}</p></div>
   {costa_map(P)}
-  <div class="kpis on-dark">
-    <div class="rv"><b>1965</b><span>{t("Primer estudio de arquitectura", "First architecture studio")}</span></div>
-    <div class="rv"><b><span data-count="3">3</span></b><span>{t("Generaciones de arquitectos y promotores", "Generations of architects and developers")}</span></div>
-    <div class="rv"><b><span data-count="2">2</span></b><span>{t("Proyectos actuales con capital propio", "Current projects funded with family capital")}</span></div>
-    <div class="rv"><b>Pelli, Moneo</b><span>{t("Arquitectos con los que ha trabajado la familia", "Architects the family has worked with")}</span></div>
-  </div>
+  {portfolio_stats()}
   <div class="row rv" style="margin-top:30px"><a class="btn solid" href="trayectoria/">{t("Ver trayectoria", "Explore our history")}</a></div>
 </div></section>
 <section class="band dark home-family"><div class="wrap split">
@@ -680,16 +672,18 @@ body = f'''
 <section class="practice dark">
   <div class="wrap split">
     <div>
-      <h2>{t("Promover, invertir, gestionar", "Development, investment and management")}</h2>
-      <p class="lead">{t("Grupo SOMAR es la empresa de nuestra familia. Tras la experiencia de Grupo Evemarina y Doña Julia Golf Resort, hoy promovemos las villas de El Campanario Golf y gestionamos, junto a socios profesionales, el Edificio Museo en el centro de Málaga.",
-          "Grupo SOMAR is our family business. Our work on Grupo Evemarina and Doña Julia Golf Resort informs what we do today. We develop the villas at El Campanario Golf and work with professional partners to manage Edificio Museo in central Málaga.")}</p>
-      <p class="lead">{t("Buscamos preservar el capital, obtener rentabilidades sensatas a lo largo del ciclo inmobiliario y construir viviendas de las que estemos orgullosos.",
-          "We aim to preserve capital, earn sound returns throughout the property cycle and build homes we are proud of.")}</p>
+      <h2>{t("Tres generaciones en Málaga", "Three generations in Málaga")}</h2>
+      <p class="lead">{t("En Grupo SOMAR reunimos tres generaciones de una familia malagueña dedicada a la arquitectura, la promoción, la construcción y la gestión inmobiliaria.",
+          "Grupo SOMAR brings together three generations of a Málaga family working in architecture, property development, construction and management.")}</p>
+      <p class="lead">{t("Invertimos nuestro propio capital en las viviendas que promovemos. Trabajar en familia nos permite seguir de cerca tanto el diseño de cada casa como su cuidado a lo largo del tiempo.",
+          "We invest our own capital in the homes we develop. Working as a family lets us stay closely involved in the design of each home and its care over the years.")}</p>
       <a class="text-link" href="{P}proyectos/">{t("Ver proyectos", "View projects")}</a>
     </div>
     <dl>{"".join(f'<div><dt>{h}</dt><dd>{p}</dd></div>' for h, p in VALS)}</dl>
   </div>
+  <div class="wrap">{portfolio_stats()}</div>
 </section>
+{family_sections()}
 <section class="wrap split opportunity" id="oportunidades">
   <div class="ph">{pic("r5-002", ("Villa 5 con muro de piedra natural", "Villa 5 with a natural stone wall"), "(max-width:860px) 95vw, min(42vw, 570px)")}</div>
   <div><h2>{t("¿Tienes un solar o un edificio?", "Own a plot or a building?")}</h2>
@@ -701,7 +695,7 @@ body = f'''
 pages.append(page("nosotros/index.html", ("Nosotros · Grupo SOMAR Properties",
      "About us · Grupo SOMAR Properties"), "Grupo SOMAR es una empresa familiar que promueve, invierte y gestiona vivienda en la Costa del Sol.", body, og="r5-000"))
 
-exec(open(os.path.join(ROOT, "_build", "trayectoria.py")).read())
+pages.extend(history_pages)
 exec(open(os.path.join(ROOT, "_build", "inversores.py")).read())
 
 # CONTACTO

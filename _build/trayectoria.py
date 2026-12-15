@@ -80,6 +80,8 @@ COS = [
  ("2007", "Antrasa", t("Traviesas de hormigón para ferrocarril, con planta en Jaén.", "Concrete railway sleepers, with a plant in Jaén.")),
 ]
 
+PROJECTS = {p.key: p for p in project_index()}
+
 P = "../"
 def feature_card(i, project):
     img, tag, name, where, text, alt = project
@@ -150,8 +152,12 @@ ALINK = {"Viñas del Golf": "dona-julia-golf-resort", "Marina de Doña Julia": "
 def aname(n):
     if "Ciudad de la Salud" in n: return f'<a href="ciudad-de-la-salud/">{n}</a>'
     return f'<a href="{ALINK[n]}/">{n}</a>' if n in ALINK else n
-arch_html = "".join(f'<li><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d, im in ARCH if not im)
-agrid_html = "".join(f'<figure class="acard">{gallery_link(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
+def archive_anchor(name):
+    return ' id="cenes-de-la-vega"' if name == "Cenes de la Vega" else ""
+
+
+arch_html = "".join(f'<li{archive_anchor(n)}><span class="n">{aname(n)}</span><span class="w">{w}</span><span class="d">{d}</span><span class="y">{y}</span></li>' for n, w, y, d, im in ARCH if not im)
+agrid_html = "".join(f'<figure class="acard" id="{im}">{gallery_link(im, (n if "<span" not in n else "Proyecto", n if "<span" not in n else "Project"), "arch", "")}<figcaption><b>{aname(n)}</b><span>{w}{" · " + y if y else ""}</span><em>{d}</em></figcaption></figure>' for n, w, y, d, im in ARCH if im)
 cos_html = "".join(f'<div class="rv"><span class="label">{y}</span><h3>{n}</h3><p>{d}</p></div>' for y, n, d in COS)
 
 preloads.append('<link rel="preload" as="image" type="image/svg+xml" href="{P}img/axonometria.svg" fetchpriority="high">')
