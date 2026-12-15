@@ -215,7 +215,7 @@ for path in published:
 for anchor in re.findall(r'<figure class="acard" id="([^"]+)"', story):
     if "#" + anchor not in destinations:
         fail(f"mapa: falta la imagen de archivo {anchor}")
-for folder, slug in [("limonar", "el-limonar"), ("vivienda-inigo", "vivienda-unifamiliar")]:
+for folder, slug in [("limonar", "el-limonar")]:
     cover = os.path.isfile(os.path.join(ROOT, "img", folder, "portada.jpg"))
     if (site + "proyectos/" + slug + "/" in published) != cover or (card_pos(slug + "/") >= 0) != cover:
         fail(f"{slug}: la publicación de la ficha y la tarjeta debe coincidir con su portada")

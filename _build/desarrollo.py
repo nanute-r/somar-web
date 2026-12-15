@@ -27,7 +27,6 @@ CONCEPTS = [
             ("sala", "Sala polivalente del sótano", "Multipurpose room in the basement"),
             ("garaje", "Garaje en el sótano", "Basement garage")]),
     dict(slug="el-limonar", folder="limonar", name=("El Limonar",)*2),
-    dict(slug="vivienda-unifamiliar", folder="vivienda-inigo", name=("Vivienda unifamiliar", "Single-family home")),
 ]
 
 DEVELOPMENT = ("En desarrollo", "In development")

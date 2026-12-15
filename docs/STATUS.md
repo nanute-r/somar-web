@@ -24,7 +24,7 @@
 | Proyecto | Carpeta de imágenes | Archivo que activa la ficha y su tarjeta | Ruta generada |
 |---|---|---|---|
 | El Limonar | `img/limonar/` | `portada.jpg` | `/proyectos/el-limonar/` |
-| Vivienda unifamiliar | `img/vivienda-inigo/` | `portada.jpg` | `/proyectos/vivienda-unifamiliar/` |
+| Casa Chilches · activada en el hito 15 | `img/casa-chilches/` | `anochecer.jpg` | `/proyectos/casa-chilches/` |
 
 Usar JPEG autorizados y sin metadatos de ubicación. Se pueden añadir `exterior-01.jpg`, `exterior-02.jpg`, `interior-01.jpg`, etc., con dos dígitos, y planos `baja.jpg`, `primera.jpg` y `sotano.jpg`. Preparar los textos y descripciones de imagen en [desarrollo.py](../_build/desarrollo.py) sin dirección particular. Publicar la portada solo cuando se haya aprobado el conjunto. Tras ejecutar `python3 _build/build.py && python3 _build/check.py`, revisar también los WebP generados. Sin portada, el generador retira la ficha y sus referencias públicas.
 
