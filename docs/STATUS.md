@@ -1,5 +1,34 @@
 # Estado de la revisión de Grupo SOMAR Properties
 
+## Hito 14 · Proyectos, Los Almendrales y la familia
+
+[Capturas ES y EN, pruebas y Lighthouse móvil](hito-14/README.md) · Base `c77d8f4`
+
+### Criterio de publicación
+
+- **Portada.** Ocho proyectos después de la apertura original. «Cartera» indica el año de generación para los tres proyectos activos, sin atribuirles fecha de inicio o entrega. Los años históricos son los del archivo. En Doña Julia, 2002 corresponde al inicio del proyecto y el estado realizado se refiere a la primera fase.
+- **Los Almendrales.** La [edición visual](almendrales/Los-Almendrales-Visual.pdf) reúne cinco exteriores, siete interiores y tres plantas comerciales. El original se conserva solo en la copia de trabajo local, dentro de `docs/almendrales/_privado/`, excluido de Git. Mantener el original en el archivo privado de la familia. La ficha pública se genera a partir de los quince JPEG de `img/almendrales/`. Los planos conservan las leyendas impresas originales. La navegación, las leyendas de la web, la galería y WhatsApp funcionan en ambos idiomas.
+- **Mapa.** Portada, Trayectoria e Inversión comparten el selector de 22 proyectos. Primero se muestran los dos actuales y el que está en desarrollo. El resto procede de las seis fichas históricas y las doce imágenes del archivo, más la entrada de Cenes de la Vega. Los dos edificios reservados a filas de archivo siguen fuera del mapa. Los puntos representan municipios y las obras del mismo municipio comparten marca. Los Almendrales solo tiene un rótulo regional. El mapa de situación de Andalucía usa la costa simplificada de Natural Earth 1:10m. Gran Canaria y Cartagena de Indias reutilizan los contornos de las fichas. Cartagena corresponde a Colombia. El archivo consultado no identifica una promoción en Murcia.
+- **Nosotros.** Los años se calculan desde el primer hito de 1965. Los otros dos recuentos son los proyectos históricos localizables y sus seis zonas. Se mantienen Pelli y Moneo. Las referencias a Pamasa y Antrasa proceden de `TL` y `COS` en `_build/trayectoria.py`.
+- **Alcance.** La apertura y el comportamiento de luz de la portada, las fichas de las tres villas, el 3D y los formularios se mantienen como en la base. Se ejecutaron el generador y la comprobación en cada commit.
+
+### Material y decisiones pendientes de la familia
+
+1. Confirmar si se puede precisar la zona de Los Almendrales. Hasta entonces, solo Costa del Sol. Si se quieren fechas de proyecto en lugar del año de cartera, aportar años y significado para Campanario, Museo y Los Almendrales.
+2. Aportar retratos con permiso para web de Eduardo Ramos Guerbós, Borja Ramos y Luis Enrique Ramos. Faltan los cargos de Borja y Luis Enrique y la validación de las reseñas breves basadas en los hitos de 1965, 1992 y 2001. Guardar las fotos en `img/equipo/`, escribir el nombre de cada JPEG en `foto` y completar `cargo` y `texto` en ES y EN en [equipo.json](../_build/equipo.json). Cada perfil requiere foto existente y los cuatro textos. Si no hay perfiles completos se omite la sección.
+3. Aportar fuentes de las participaciones en cementeras y constructoras, con el nombre de las empresas y el vínculo de la familia. Se han omitido al no constar en las fuentes indicadas. En `docs/` no hay un dossier de Evemarina para contrastar otras noticias.
+4. Cotejar los dos titulares de Prensa con los recortes originales. Ambos medios impidieron el acceso automatizado. Se usan titulares abreviados a partir de los enlaces facilitados, con fecha y medio, sin reproducir el cuerpo de las noticias.
+
+### Cómo activar las fichas en preparación
+
+| Proyecto | Carpeta de imágenes | Archivo que activa la ficha y su tarjeta | Ruta generada |
+|---|---|---|---|
+| El Limonar | `img/limonar/` | `portada.jpg` | `/proyectos/el-limonar/` |
+| Vivienda unifamiliar | `img/vivienda-inigo/` | `portada.jpg` | `/proyectos/vivienda-unifamiliar/` |
+
+Usar JPEG autorizados y sin metadatos de ubicación. Se pueden añadir `exterior-01.jpg`, `exterior-02.jpg`, `interior-01.jpg`, etc., con dos dígitos, y planos `baja.jpg`, `primera.jpg` y `sotano.jpg`. Preparar los textos y descripciones de imagen en [desarrollo.py](../_build/desarrollo.py) sin dirección particular. Publicar la portada solo cuando se haya aprobado el conjunto. Tras ejecutar `python3 _build/build.py && python3 _build/check.py`, revisar también los WebP generados. Sin portada, el generador retira la ficha y sus referencias públicas.
+
+
 ## Hito 13 · Cada planta en su parcela
 
 [Comparar las 72 capturas antes y después en ES y EN](hito-13/README.md) · Base `9a4bff4`
