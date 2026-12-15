@@ -19,7 +19,7 @@ class Project:
 
 # Referencias municipales, independientes de la ubicación de cada parcela.
 TOWNS = {
-    "Chilches, Málaga": "Axarquía", "Estepona": "Costa del Sol", "Málaga": "Costa del Sol", "Casares": "Costa del Sol",
+    "Chilches, Málaga": "Axarquía", "Estepona": "Costa del Sol", "Málaga": "Costa del Sol", "Montes de Málaga": "Costa del Sol", "Casares": "Costa del Sol",
     "Mijas": "Costa del Sol", "Benalmádena": "Costa del Sol", "Tolox": "Málaga interior",
     "San Roque": "Cádiz", "Jerez de la Frontera": "Cádiz", "Cenes de la Vega": "Granada",
     "Las Palmas de Gran Canaria": "Canarias", "Cartagena de Indias": "Colombia",

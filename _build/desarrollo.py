@@ -4,11 +4,11 @@ from urllib.parse import quote
 
 CONCEPTS = [
     dict(slug="los-almendrales", folder="almendrales", name=("Los Almendrales",)*2,
-         place="Costa del Sol", cover="jardin",
+         place="Montes de Málaga", cover="jardin",
          alt=("La villa entre jardines de piedra seca, con la piscina frente al porche",
               "The villa among dry stone garden walls, with a pool facing the veranda"),
-         intro=("Una villa rural mediterránea contemporánea con piscina y pista de pádel.",
-                "A contemporary Mediterranean country villa with a swimming pool and a padel court."),
+         intro=("Una villa rural mediterránea contemporánea con piscina y pista de pádel, en las laderas de los Montes de Málaga, a unos 15 minutos del centro de la ciudad.",
+                "A contemporary Mediterranean country villa with a swimming pool and a padel court, on the slopes of the Montes de Málaga, about 15 minutes from the city centre."),
          landscape=("La terraza se abre a la piscina bajo la sombra de la madera. Los muros de piedra seca acompañan la llegada a la casa y el camino hacia la pista de pádel.",
                     "Timber shades the terrace beside the pool. Dry stone walls line the approach to the house and the path to the padel court."),
          inside=("La cal blanca, la piedra clara y la madera natural dan continuidad al salón, el comedor y la terraza. En la planta alta, los dormitorios se distribuyen alrededor de un estar común.",

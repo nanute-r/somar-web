@@ -41,7 +41,7 @@ ANDALUSIA = (
     "148,242 134,249 133,275 125,275 100,233 12,176 7,162 21,140 10,153 -2,157 4,174 -17,165Z"
 )
 MUNICIPALITIES = {
-    "Estepona": (-5.146, 36.427), "Málaga": (-4.42, 36.72), "Casares": (-5.273, 36.445),
+    "Estepona": (-5.146, 36.427), "Málaga": (-4.42, 36.72), "Montes de Málaga": (-4.40, 36.77), "Casares": (-5.273, 36.445),
     "Mijas": (-4.637, 36.595), "Benalmádena": (-4.573, 36.594), "Tolox": (-4.905, 36.687),
     "San Roque": (-5.386, 36.21), "Jerez de la Frontera": (-6.138, 36.686),
     "Cenes de la Vega": (-3.536, 37.16),
@@ -165,7 +165,7 @@ def costa_map(P):
   </div>
   <details class="msource">
     <summary>{t("Relieve y localización", "Terrain and locations")}</summary>
-    <p>{t("Las marcas indican municipios. Los Almendrales se muestra solo por región. Relieve de Copernicus DEM GLO-90 a través de Vershiny y mapas de situación de Natural Earth.", "Markers indicate municipalities. Los Almendrales is shown by region only. Relief from Copernicus DEM GLO-90 via Vershiny and locator maps from Natural Earth.")}</p>
+    <p>{t("Las marcas indican municipios. Relieve de Copernicus DEM GLO-90 a través de Vershiny y mapas de situación de Natural Earth.", "Markers indicate municipalities. Relief from Copernicus DEM GLO-90 via Vershiny and locator maps from Natural Earth.")}</p>
     <p>{t("Elaborado con Copernicus WorldDEM-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA. Todos los derechos reservados.", "Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.")}</p>
   </details>
 </div>'''
