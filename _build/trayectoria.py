@@ -206,6 +206,8 @@ body = f'''
   <div class="specs cos">{cos_html}</div>
 </div></section>
 
+{prensa(t)}
+
 <section class="band"><div class="wrap split">
   <div class="rv"><h2 style="margin-top:16px">{t("La siguiente generación", "The next generation")}</h2>
   <p class="lead" style="margin-top:22px">{t("Hoy aplicamos la misma forma de trabajar en las villas frente al golf en Estepona y en el edificio histórico junto al Museo Picasso de Málaga.", "Today, the same approach guides our work on the villas beside the golf course in Estepona and the historic building next to Málaga’s Picasso Museum.")}</p>

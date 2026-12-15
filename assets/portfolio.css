@@ -1,0 +1,13 @@
+/* Prensa */
+.coverage{padding-top:clamp(56px,7vw,106px)}
+.coverage h2{margin-bottom:32px}
+.coverage a{display:grid;grid-template-columns:26% 1fr;gap:28px;align-items:baseline;text-decoration:none;border-top:1px solid var(--line);padding:26px 0}
+.coverage a:last-child{border-bottom:1px solid var(--line)}
+.coverage a>div{font-weight:450}
+.coverage time{display:block;color:var(--mute);font-size:15px;font-weight:350}
+.coverage h3{font-size:clamp(26px,2.45vw,36px);line-height:1.14;text-wrap:pretty}
+.coverage a:is(:hover,:focus-visible) h3{text-decoration:underline 1px var(--acc);text-underline-offset:.18em}
+@media(max-width:680px){
+ .coverage a{grid-template-columns:1fr;gap:12px;padding:21px 0}
+ .coverage time{display:inline-block;margin-left:12px}
+}

@@ -166,6 +166,7 @@ OG_ALT = {
 }
 
 HIST_NAMES = {}
+exec(open(os.path.join(ROOT, "_build", "prensa.py")).read())
 def structured_data(route, title, desc, image):
     url = f"{SITE}/{route}"
     company = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Grupo SOMAR Properties",
@@ -256,6 +257,8 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
                         if route != "contacto/" else "")
     contact_current = ' aria-current="page"' if path == "contacto/index.html" else ""
     sheet = f'<link rel="stylesheet" href="{P}assets/site.css?v={VER}">'
+    if route == "trayectoria/":
+        sheet += f'<link rel="stylesheet" href="{P}assets/portfolio.css?v={PORTFOLIO_VER}">'
     resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
                  + "".join(preloads) + "\n" + sheet)
     site_script = f'<script src="{P}assets/site.js?v={VER}" defer></script>'
@@ -399,6 +402,7 @@ exec(open(os.path.join(ROOT, "_build", "mapa.py")).read())
 
 # ---------- páginas ----------
 pages = []
+PORTFOLIO_VER = hashlib.md5(open("assets/portfolio.css", "rb").read()).hexdigest()[:8]
 
 # INICIO
 P = ""

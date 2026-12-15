@@ -19,13 +19,14 @@ Marca y contenido
 1. Nunca usar el nombre «ATTA» ni «Atta Villas». Las villas son **Campanario Golf Villas** (El Campanario Golf, Estepona).
 2. Precios siempre **«precio a consultar» / «price on request»**. No publicar cifras de precio.
 3. La sede de la empresa es **Marbella** (pie, contacto, datos estructurados). Estepona solo como ubicación de las villas.
-4. **Nada negativo** en ningún sitio: ni crisis, ni 2008/2009, ni concurso, ni deuda, ni obras paradas o abandonadas, ni el hotel Conrad. No mencionar Hyatt. No recuperar la ficha «Park Hyatt Casares» (se eliminó a propósito).
+4. **Nada negativo** en ningún sitio. Siguen excluidos crisis, concurso, deuda, obras paradas o abandonadas y el hotel Conrad. No recuperar la ficha «Park Hyatt Casares». Las menciones a Hyatt y 2008 se limitan a la excepción de Prensa de la decisión 6. No publicar 2009.
 5. Sin cifras antiguas de Evemarina: ni «+10.000 viviendas», ni «164 M€», ni «200 empleados».
-6. No añadir recortes de prensa ni noticias antiguas de Evemarina.
+6. En Prensa de Trayectoria se permiten los dos enlaces del 30 de enero de 2008 sobre la venta del hotel Hyatt por Grupo Evemarina. Solo titular, medio, fecha y enlace. Sin reproducir los artículos. Se permiten Pamasa, Antrasa y Ramos y Ramos Arquitectos con datos documentados.
 7. Fundador del estudio: **Eduardo Ramos Guerbós** (con tilde). El hito de 1965 dice «en toda la provincia de Málaga, de la costa a Ronda».
 8. En Trayectoria: «Detrás de cada **hogar** hay seis décadas de oficio» (no «villa»).
 9. Edificio Bahía y Edificio San Juan Bosco: solo como filas del archivo, sin ficha propia (relación familiar sin confirmar).
 10. Nada inventado: ni personas, ni testimonios, ni reseñas, ni cifras sin fuente. Los datos de mercado llevan fuente al pie. La página de inversión lleva el aviso «no constituye una oferta de inversión».
+10b. Los Almendrales figura en desarrollo, con «Imágenes conceptuales» y ubicación limitada a Costa del Sol. No publicar presupuestos, instrucciones creativas, notas familiares, coordenadas de la finca ni el dossier privado. No publicar la dirección de la vivienda unifamiliar.
 
 Inversión (tono discreto)
 11. No debe notarse que se buscan inversores: en el menú se llama **«Inversión»**; no hay tarjeta de inversión en la portada; no usar «Invierte junto a la familia» ni «Solicitar presentación».

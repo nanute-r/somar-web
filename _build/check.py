@@ -12,6 +12,8 @@ from xml.etree import ElementTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {"fonts", "img", ".git", "_build", "docs", "node_modules"}
 fails = []
+exec(open(os.path.join(ROOT, "_build", "prensa.py"), encoding="utf-8").read())
+PRESS = prensa(lambda es, en: f'<span lang="es">{es}</span><span lang="en">{en}</span>')
 
 def fail(msg):
     fails.append(msg)
@@ -38,10 +40,11 @@ BANNED = [
     (r"\b200[89]\b", "fecha excluida (decisión 4)"),
     (r"\batta\b", "nombre ATTA (decisión 1)"),
     (r"\bcrisis\b", "mención a la crisis (decisión 4)"),
-    (r"\bconcurso\b", "mención a concurso (decisión 4)"),
+    (r"\b(concurso|deudas?|insolvency|bankruptcy|debts?)\b|obras? (parada|paralizada)|abandoned", "contenido excluido (decisión 4)"),
     (r"\bconrad\b", "mención al Conrad (decisión 4)"),
     (r"\bhyatt\b", "mención a Hyatt (decisión 4)"),
     (r"abandonad", "mención a abandono (decisión 4)"),
+    (r"600[.,\s]?000\s*(?:€|euros?|EUR)|prompt maestro|master prompt|la casa de tu padre|your father.s house|Dossier_Villa_Los_Almendrales|/_privado/", "material privado (decisión 10b)"),
     (r"\+?10\.000\s*(viviendas|homes)", "cifra antigua de viviendas (decisión 5)"),
     (r"164\s*M€|€164M", "cifra antigua de facturación (decisión 5)"),
     (r"200\s*(empleados|employees)", "cifra antigua de empleados (decisión 5)"),
@@ -62,8 +65,17 @@ for p in pages:
     raw = open(p, encoding="utf-8").read()
     text = visible_text(raw)
     blob = text + " " + html.unescape(raw)
+    # Solo los dos titulares autorizados, con su fecha y URL exactas.
+    # Incluso en Prensa se comprueban las demás exclusiones.
+    restricted = blob
+    if rel(p) == "trayectoria/index.html":
+        if raw.count(PRESS) != 1:
+            fail("trayectoria: revisa los dos enlaces de Prensa autorizados")
+        rest = raw.replace(PRESS, "", 1)
+        restricted = visible_text(rest) + " " + html.unescape(rest)
     for pat, why in BANNED:
-        m = re.search(pat, blob, re.I if pat != r"Guerbos\b" else 0)
+        scope = restricted if pat in (r"\b200[89]\b", r"\bhyatt\b") else blob
+        m = re.search(pat, scope, re.I if pat != r"Guerbos\b" else 0)
         if m:
             fail(f"{rel(p)}: {why} → «{m.group(0)}»")
     if "slide-toggle" in raw:
