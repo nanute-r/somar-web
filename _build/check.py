@@ -326,3 +326,7 @@ if fails:
         print(" -", f)
     sys.exit(1)
 print(f"OK · {len(pages)} páginas revisadas")
+
+# Verificación de Google Search Console: no borrar.
+if not os.path.isfile(os.path.join(ROOT, "google579d9c370d34b9f9.html")):
+    fail("falta el archivo de verificación de Google Search Console (google579d9c370d34b9f9.html)")
