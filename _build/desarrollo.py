@@ -13,12 +13,12 @@ CONCEPTS = [
          alt=("Vista aérea de la finca desde el suroeste", "Aerial view of the estate from the south-west"),
          intro=("Una villa mediterránea sobre la plataforma existente, con la piscina al sureste y la pista de pádel al norte.",
                 "A Mediterranean villa on the existing hillside platform, with a pool to the south-east and a padel court to the north."),
-         landscape=("Se llega por un camino de adoquín entre olivos hasta una glorieta con un pozo antiguo; la piscina queda reservada al sureste, abierta a las vistas.",
-                    "A cobbled drive leads between olive trees to a turning circle around an old well. The pool is tucked away to the south-east, open to the views."),
+         landscape=("Desde el portón, la avenida de adoquines sube entre olivos hasta la glorieta del pozo. Tras un muro encalado, la terraza se abre al sur, hacia la piscina desbordante y las colinas.",
+                    "From the gate, a cobbled drive climbs through the olive grove to a turning circle around the stone well. Beyond a whitewashed wall, the terrace opens south towards the infinity pool and the hills."),
          inside=("La cal, la piedra clara y la madera acompañan el paso del salón al porche. En la planta alta, el dormitorio principal se abre a la terraza.",
                  "Limewash, pale stone and timber carry through from the living room to the veranda. Upstairs, the main bedroom opens onto the terrace."),
          exterior=[
-            ("cenital", "Vista cenital de la parcela", "Overhead view of the grounds"),
+            ("cenital", "Vista cenital con el norte arriba", "Overhead view, north at the top"),
             ("acceso", "Portón de madera y pinos junto al muro de caliza", "Timber gate and pines along the limestone wall"),
             ("olivar", "Avenida de adoquín entre olivos hacia la casa", "Cobbled drive lined with olive trees leading to the house"),
             ("glorieta", "Pozo de piedra frente a la puerta principal", "Stone well outside the front door"),
@@ -30,7 +30,9 @@ CONCEPTS = [
             ("salon", "El salón abierto al porche", "Living room opening onto the veranda"),
             ("cocina", "La cocina y el comedor", "Kitchen and dining area"),
             ("dormitorio", "Dormitorio principal en la planta alta", "Main bedroom on the upper floor")],
-         plans=[("implantacion", "Implantación", "Site plan"), *STOREYS]),
+         plans=[("implantacion", "Implantación", "Site plan"),
+                ("explanacion", "Explanación", "Grading plan"),
+                ("secciones", "Secciones del terreno", "Site sections"), *STOREYS]),
     CHILCHES,
     dict(slug="el-limonar", folder="limonar", name=("Villas El Limonar",)*2,
          place="El Limonar, Málaga", cover="portada",
@@ -143,6 +145,8 @@ def concept_image(stem, alt, lead=False, wide=False, group="concept", camera=Non
         label = tuple(f"{camera:02d} · {text}" for text in label)
         if lead:
             size = "(min-width:1051px) min(65vw, 900px), 100vw"
+        elif stem == "almendrales/noche":
+            size = "min(90vw, 1340px)"
         elif wide:
             size = "(max-width:900px) 90vw, min(30vw, 430px)"
         else:
@@ -183,8 +187,8 @@ def concept_plans(data):
     title = ("Planos", "Floor plans")
     if data["slug"] == "los-almendrales":
         title = ("Planos", "Site and floor plans")
-        hint = ("Los números del plano de implantación señalan el punto de vista de cada imagen. Amplía el plano para localizar las plazas de visitas y la rampa al garaje.",
-                "Each number on the site plan marks a viewpoint in the gallery. Enlarge the plan to see the visitor parking and the garage ramp.")
+        hint = ("Los números del plano de implantación corresponden a las vistas de la galería. Las cotas del terreno, referidas a la planta baja, son estimaciones que deberán confirmarse con un levantamiento topográfico.",
+                "The numbers on the site plan match the views in the gallery. Ground levels are estimates relative to the ground floor and need to be confirmed by a topographical survey.")
     for key, es, en in data["plans"]:
         caption = t(es, en)
         if data["slug"] == "casa-chilches":
