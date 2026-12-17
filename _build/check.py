@@ -43,7 +43,7 @@ pages = []
 for d, dirs, files in os.walk(ROOT):
     dirs[:] = [x for x in dirs if x not in SKIP and not x.startswith(".")]
     for f in files:
-        if f.endswith(".html"):
+        if f.endswith(".html") and not (d == ROOT and f.startswith("google") and len(f) == 27):
             pages.append(os.path.join(d, f))
 if not pages:
     print("No hay páginas generadas: ejecuta antes python3 _build/build.py"); sys.exit(1)
