@@ -103,8 +103,15 @@ for p in pages:
         if (raw.count('data-gal="concept"') != len(cameras) or renders != cameras
                 or captions != [f"{n:02d}" for n in range(1, len(cameras) + 1)]):
             fail("Los Almendrales: comprueba el orden y los pies de las doce cámaras del plano")
-        if raw.count('data-gal="concept-plans"') != 4 or "almendrales/implantacion.jpg" not in raw:
-            fail("Los Almendrales: revisa la implantación y las tres plantas")
+        plans = ["implantacion.jpg", "explanacion.jpg", "secciones.jpg", "baja.webp", "primera.webp", "sotano.webp"]
+        sheets = re.findall(r'data-gal="concept-plans"[^>]*data-full="[^"]*/almendrales/([^"]+)"', raw)
+        if raw.count('data-gal="concept-plans"') != len(plans) or sheets != plans:
+            fail("Los Almendrales: revisa las tres láminas de la parcela y las tres plantas")
+        vertical = re.search(r'<img src="[^"]*/almendrales/cenital\.jpg"[^>]*width="(\d+)" height="(\d+)"', raw)
+        if not vertical or int(vertical[1]) >= int(vertical[2]):
+            fail("Los Almendrales: la cámara 02 debe mostrar la parcela en vertical")
+        if not all(x in text for x in ("levantamiento topográfico", "topographical survey")):
+            fail("Los Almendrales: falta la nota sobre las cotas orientativas")
         if not all(x in text for x in ("Imágenes conceptuales", "Conceptual images", "Montes de Málaga")):
             fail("Los Almendrales: faltan los rótulos de proyecto conceptual")
         if re.search(r'geocoordinates|latitude|longitude|streetAddress|/docs/almendrales/|catastro|\.glb\b|class="cmap"', raw, re.I):

@@ -40,9 +40,9 @@ def ensure_webp(stem):
             out = f"img/{stem}{suffix}.webp"
             if not os.path.exists(out):
                 image = original if width == w else original.resize((width, round(h * width / w)), Image.Resampling.LANCZOS)
-                # Las miniaturas de los renders de 2560 px no necesitan
-                # la misma calidad que los planos ni la imagen ampliada.
-                preview = suffix == "-800" and stem.startswith("almendrales/") and w == 2560
+                # Conservar el detalle de las láminas y aligerar solo las vistas previas.
+                preview = (suffix == "-800" and stem.startswith("almendrales/")
+                           and (w == 2560 or stem == "almendrales/cenital"))
                 image.save(out, quality=76 if preview else 86, method=6)
     return w, h
 
@@ -117,7 +117,7 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
     elif gal == "camp":
         sizes = "min(80vw, 620px)"
     elif gal == "concept-plans" and stem.startswith("almendrales/"):
-        sizes = "(max-width:760px) 90vw, min(44vw, 640px)"
+        sizes = "(max-width:760px) 90vw, (max-width:1100px) 44vw, min(30vw, 430px)"
     elif focus:
         sizes = "(max-width:700px) 145vw, (max-width:900px) 90vw, min(59vw, 770px)"
     elif gal.startswith("v"):
@@ -153,7 +153,7 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
         photo = pic(stem, alt, sizes).replace("<picture>", "<picture>" + source, 1)
     else:
         photo = pic(stem, alt, sizes)
-    full = "jpg" if stem == "almendrales/implantacion" else "webp"
+    full = "jpg" if stem in ("almendrales/implantacion", "almendrales/explanacion", "almendrales/secciones") else "webp"
     return (f'<a href="{{P}}img/{stem}.jpg" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.{full}"{preview} '
             f'{localized_attr("aria-label", label)}>{photo}{cue}</a>')
 

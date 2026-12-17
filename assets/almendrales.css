@@ -9,6 +9,9 @@
 .concept-label{flex:none;margin-left:auto;color:var(--mute);font-size:14px}
 /* La galería conserva el encuadre horizontal también en pantallas verticales. */
 .lb[open]:has(.film:not([hidden])){grid-template-rows:auto minmax(0,80vw) auto auto;align-content:space-evenly}
+/* La cámara 02 es vertical. Aprovechar toda la altura sin recortar sus extremos. */
+.lb[open]:has(.film button:nth-child(2)[aria-pressed=true]){grid-template-rows:auto minmax(0,1fr) auto auto}
+.film button:nth-child(2) img{object-fit:contain}
 #lb-title{display:block;text-wrap:balance;font:400 clamp(18px,2.1vw,24px)/1.25 var(--sans)}
 .film{counter-reset:camera}
 .film button{position:relative;counter-increment:camera}
@@ -17,6 +20,19 @@
 .concept-intro .row{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:4px 14px}
 .concept-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
 .concept-plans img{aspect-ratio:1.39;object-fit:contain;background:white}
+.concept-plans figure:nth-child(-n+3) img{aspect-ratio:5120/3394}
+.concept-plans figcaption{display:flex;align-items:center;min-height:46px;line-height:1.1;padding-right:116px}
+@media(min-width:1101px){
+ .concept-plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:621px){
+ /* La cenital acompaña las dos vistas de llegada. La noche cierra la serie. */
+ .concept-photos.exterior{grid-template-columns:45fr 4fr 50fr}
+ .concept-photos.exterior figure:first-child{grid-row:span 2}
+ .concept-photos.exterior figure:is(:nth-child(2),:nth-child(3)){grid-column:2/-1}
+ .concept-photos.exterior figure:is(:nth-child(4),:nth-child(6)){grid-column:1/3}
+ .concept-photos.exterior figure:last-child{grid-column:1/-1}
+}
 @media(min-width:1051px){
  .concept-open,.concept-section,.concept-contact{max-width:1480px}
  .concept-open{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,376px);column-gap:clamp(28px,3.5vw,58px);margin:auto;padding-inline:var(--pad)}
