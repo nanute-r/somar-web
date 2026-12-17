@@ -326,7 +326,9 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
 <script>
 {{
  const root=document.documentElement;
- let lang=(navigator.language||'es').startsWith('es')?'es':'en';
+ // Los buscadores leen siempre la versión española (la del HTML); las personas, la de su navegador.
+ const crawler=/bot|crawl|spider|slurp|google-|lighthouse|headless/i.test(navigator.userAgent||'');
+ let lang=crawler?'es':(navigator.language||'es').startsWith('es')?'es':'en';
  try{{
   const saved=localStorage.getItem('somar-lang');
   if(saved==='es'||saved==='en')lang=saved;
