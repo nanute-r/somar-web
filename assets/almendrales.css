@@ -23,7 +23,7 @@
  .concept-open figure a{height:clamp(270px,81vw,440px)}
  .concept-intro .row{grid-template-columns:43fr 57fr;gap:4px 8px}
  .concept-intro .btn{font-size:clamp(14px,3.8vw,16px);padding-inline:6px;text-align:center}
- .concept-section .concept-photos.exterior a:is(:first-child,:last-child):nth-child(n){grid-column:1/-1;aspect-ratio:1.6}
+ .concept-section .concept-photos.exterior a[data-wide]{grid-column:1/-1;aspect-ratio:1.6}
  .concept-plans{grid-template-columns:1fr}
  .studio-levels button:first-child{flex-grow:1.35}
 }

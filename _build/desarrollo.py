@@ -14,14 +14,16 @@ CONCEPTS = [
               "Aerial view of Los Almendrales with the house and pool above the olive grove"),
          intro=("Una villa mediterránea sobre la plataforma existente, con la piscina al sur y la pista de pádel al norte.",
                 "A Mediterranean villa on the existing hillside platform, with a pool to the south and a padel court to the north."),
-         landscape=("Los muros de piedra seca siguen la pendiente. Desde el porche, la vista se abre sobre la piscina y el olivar que se conserva.",
-                    "Dry stone walls follow the slope. The veranda looks out over the pool and the existing olive grove, which will be preserved."),
+         landscape=("Desde el portón sur, un camino de adoquines atraviesa el olivar y rodea la casa por el oeste, junto al muro de caliza. Un pozo de piedra preside la glorieta de entrada. Al sur, la terraza se abre a la piscina desbordante y al olivar que se conserva.",
+                    "From the south gate, a cobbled drive winds through the olive grove and along the limestone wall west of the house. A stone well sits at the centre of the entrance courtyard. The south-facing terrace overlooks the infinity pool and the existing olive grove."),
          inside=("La cal, la piedra clara y la madera acompañan el paso del salón al porche. En la planta alta, el dormitorio principal se abre a la terraza.",
                  "Limewash, pale stone and timber carry through from the living room to the veranda. Upstairs, the main bedroom opens onto the terrace."),
          exterior=[
             ("horizonte", "La villa y las laderas al atardecer", "The villa and surrounding hills at sunset"),
-            ("acceso", "Camino de entrada entre muros de piedra seca", "Approach to the house between dry stone walls"),
-            ("piscina", "La piscina desde la terraza en la luz de la tarde", "Pool seen from the terrace in the afternoon light"),
+            ("acceso", "Portón de madera entre pilares de piedra caliza en el acceso sur", "Timber gate between limestone pillars at the southern entrance"),
+            ("olivar", "Camino de adoquines de piedra entre los olivos", "Stone-paved drive through the olive grove"),
+            ("glorieta", "Pozo de piedra y arco de forja en la glorieta de entrada", "Stone well with a wrought-iron arch in the entrance courtyard"),
+            ("piscina", "Piscina desbordante desde la terraza a la luz de la tarde", "Infinity pool seen from the terrace in the afternoon light"),
             ("porche", "El comedor del porche al anochecer", "Outdoor dining on the veranda at dusk"),
             ("padel", "Pista de pádel entre olivos", "Padel court among olive trees"),
             ("noche", "Fachada sur de noche desde el olivar", "South façade at night from the olive grove")],
@@ -134,7 +136,8 @@ def concept_image(stem, alt, lead=False, wide=False, group="concept"):
     mobile = "90vw" if wide else "43vw"
     size = "100vw" if lead else f"(max-width:760px) {mobile}, min(54vw, 730px)"
     full = "jpg" if stem.startswith("almendrales/") else "webp"
-    return (f'<a data-gal="{group}" data-preview="{thumb}" data-full="{{P}}img/{stem}.{full}" '
+    span = " data-wide" if wide and stem.startswith("almendrales/") else ""
+    return (f'<a data-gal="{group}"{span} data-preview="{thumb}" data-full="{{P}}img/{stem}.{full}" '
             f'href="{{P}}img/{stem}.jpg" {localized_attr("aria-label", label)}>'
             f'{pic(stem, label, size, eager=lead, hero=lead)}</a>')
 
@@ -144,7 +147,9 @@ def concept_series(data, key, heading, copy):
         return ""
     wide = {0} if len(data[key]) % 2 else set()
     if data["slug"] == "los-almendrales" and key == "exterior":
-        wide = {0, len(data[key]) - 1}
+        # Mantener completos los pilares del portón y el frente de la piscina en móvil.
+        wide = {i for i, (stem, *_) in enumerate(data[key])
+                if stem in {"horizonte", "acceso", "piscina", "noche"}}
     photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en), wide=i in wide)
                      for i, (stem, es, en) in enumerate(data[key]))
     lead = f'<p class="lead">{t(*data[copy])}</p>' if data.get(copy) else ""
@@ -163,7 +168,8 @@ def concept_plans(data):
     title = ("Planos", "Floor plans")
     if data["slug"] == "los-almendrales":
         title = ("Planos", "Site and floor plans")
-        hint = ("Amplía la implantación o una de las tres plantas.", "Select the site plan or a floor plan for a closer look.")
+        hint = ("El proyecto prevé aparcamiento exterior para visitas y una rampa al garaje del sótano. Amplía el plano de implantación o cualquiera de las tres plantas.",
+                "The design includes outdoor visitor parking and a ramp to the basement garage. Select the site plan or any of the three floor plans for a closer look.")
     for key, es, en in data["plans"]:
         caption = t(es, en)
         if data["slug"] == "casa-chilches":

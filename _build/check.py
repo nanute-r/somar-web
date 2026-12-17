@@ -97,9 +97,9 @@ for p in pages:
     blob = text + " " + html.unescape(raw)
     restricted = blob
     if rel(p) == "proyectos/los-almendrales/index.html":
-        if (raw.count('data-gal="concept"') != 10 or raw.count('data-gal="concept-plans"') != 4
+        if (raw.count('data-gal="concept"') != 12 or raw.count('data-gal="concept-plans"') != 4
                 or "almendrales/implantacion.jpg" not in raw):
-            fail("Los Almendrales: revisa las diez imágenes, la implantación y las tres plantas")
+            fail("Los Almendrales: revisa las doce imágenes, la implantación y las tres plantas")
         if not all(x in text for x in ("Imágenes conceptuales", "Conceptual images", "Montes de Málaga")):
             fail("Los Almendrales: faltan los rótulos de proyecto conceptual")
         if re.search(r'geocoordinates|latitude|longitude|streetAddress|/docs/almendrales/|catastro|\.glb\b|class="cmap"', raw, re.I):
