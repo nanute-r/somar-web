@@ -1,17 +1,45 @@
-/* Los Almendrales · conservar el olivar en el encuadre de la portada. */
-.concept-open figure a{height:clamp(410px,min(56vw,63svh),820px)}
-.concept-open figure img{object-position:50% 39%}
+/* Los Almendrales · las imágenes completas remiten a las cámaras del plano. */
+.concept-open figure a{height:auto}
+.concept-open figure img,.concept-photos figure img{position:static;height:auto}
+.concept-photos.exterior,.concept-photos.interior{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(20px,2vw,34px)}
+.concept-photos figure{margin:0}
+.concept-section .concept-photos:is(.exterior,.interior) figure a:first-child{aspect-ratio:auto}
+:is(.concept-photos,.concept-open) figcaption{position:static;display:flex;align-items:baseline;gap:9px;padding:10px 0 0;background:none;color:var(--ink);font:400 clamp(15px,1.17vw,17px)/1.32 var(--sans)}
+.camera{flex:none;color:var(--acc-text);font-weight:500;font-variant-numeric:tabular-nums;padding-right:9px;border-right:1px solid var(--acc)}
+.concept-label{flex:none;margin-left:auto;color:var(--mute);font-size:14px}
+/* La galería conserva el encuadre horizontal también en pantallas verticales. */
+.lb[open]:has(.film:not([hidden])){grid-template-rows:auto minmax(0,80vw) auto auto;align-content:space-evenly}
+#lb-title{display:block;text-wrap:balance;font:400 clamp(18px,2.1vw,24px)/1.25 var(--sans)}
+.film{counter-reset:camera}
+.film button{position:relative;counter-increment:camera}
+.film button::after{content:counter(camera,decimal-leading-zero);position:absolute;bottom:2px;left:2px;padding:2px 5px;font:450 13px/1.2 var(--sans);background:#0e1317e0;color:white}
+.film button[aria-pressed=true]::after{background:var(--acc-glow);color:var(--ink)}
 .concept-intro .row{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:4px 14px}
 .concept-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
 .concept-plans img{aspect-ratio:1.39;object-fit:contain;background:white}
 @media(min-width:1051px){
- .concept-open figure a{height:clamp(370px,54svh,810px)}
- .concept-intro{padding-block:24px 32px}
- .concept-intro p{font-size:clamp(27px,2.25vw,35px);max-width:44ch}
+ .concept-open,.concept-section,.concept-contact{max-width:1480px}
+ .concept-open{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,376px);column-gap:clamp(28px,3.5vw,58px);margin:auto;padding-inline:var(--pad)}
+ .concept-open .wrap{width:100%;padding-inline:0}
+ .concept-open .wrap:first-child{grid-column:1/-1}
+ .concept-intro{flex-direction:column;align-self:center;align-items:stretch;border-block:1px solid var(--line);padding-block:clamp(22px,2.2vw,36px)}
+ .concept-intro p{font-size:clamp(29px,2.4vw,36px)}
+ .concept-intro .row{grid-template-columns:43fr 57fr;gap:4px 10px}
+ .concept-intro .btn{width:100%;text-align:center;padding-inline:8px;font-size:clamp(14px,1.1vw,16px)}
 }
-@media(min-width:761px){
- .concept-section .concept-photos.interior a:first-child{grid-column:span 8;grid-row:span 2;aspect-ratio:1.57}
- .concept-section .concept-photos.interior a:nth-child(n+2){grid-column:span 4;aspect-ratio:auto}
+@media(min-width:901px){
+ .concept-photos.interior{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1050px){
+ .concept-open figcaption{padding-inline:var(--pad)}
+}
+@media(min-width:621px) and (max-width:900px){
+ .concept-photos.interior figure:first-child{grid-column:1/-1}
+}
+@media(max-width:620px){
+ .concept-photos:is(.exterior,.interior){grid-template-columns:1fr}
+ .concept-open figcaption{display:grid;grid-template-columns:auto 1fr;row-gap:3px}
+ .concept-label{grid-column:2;margin-left:0}
 }
 @media(max-width:1170px){
  .studio-head{grid-template-columns:1fr auto;row-gap:10px}
@@ -20,10 +48,8 @@
  .studio-head h2{font-size:clamp(24px,5.6vw,32px)}
 }
 @media(max-width:760px){
- .concept-open figure a{height:clamp(270px,81vw,440px)}
  .concept-intro .row{grid-template-columns:43fr 57fr;gap:4px 8px}
  .concept-intro .btn{font-size:clamp(14px,3.8vw,16px);padding-inline:6px;text-align:center}
- .concept-section .concept-photos.exterior a[data-wide]{grid-column:1/-1;aspect-ratio:1.6}
  .concept-plans{grid-template-columns:1fr}
  .studio-levels button:first-child{flex-grow:1.35}
 }

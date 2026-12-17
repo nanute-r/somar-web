@@ -97,9 +97,9 @@ export async function mount(dialog,gl,signal){
  }
  function orient(top){
   const portrait=space.clientWidth<space.clientHeight;
-  // La parcela y la casa tienen sus ejes largos perpendiculares.
-  yaw=full?(portrait ? .22 : 1.01):(portrait?zenith:.09);
-  tilt=full?(portrait ? .92 : .46):1.25;
+  // Desde el suroeste, como en la portada. En vertical se mira más hacia el norte.
+  yaw=full?(portrait ? -.17 : -1.15):(portrait?zenith:.09);
+  tilt=full?(portrait ? 1.01 : .57):1.25;
   if(top){yaw=portrait===full?0:zenith;tilt=zenith}
   overhead.setAttribute('aria-pressed',top);
  }

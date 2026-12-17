@@ -10,26 +10,25 @@ STOREYS = [("baja", "Planta baja", "Ground floor"), ("primera", "Planta alta", "
 CONCEPTS = [
     dict(slug="los-almendrales", folder="almendrales", name=("Los Almendrales",)*2,
          place="Montes de Málaga", cover="aerea",
-         alt=("Vista aérea de Los Almendrales con la casa y la piscina sobre el olivar",
-              "Aerial view of Los Almendrales with the house and pool above the olive grove"),
-         intro=("Una villa mediterránea sobre la plataforma existente, con la piscina al sur y la pista de pádel al norte.",
-                "A Mediterranean villa on the existing hillside platform, with a pool to the south and a padel court to the north."),
-         landscape=("Desde el portón sur, un camino de adoquines atraviesa el olivar y rodea la casa por el oeste, junto al muro de caliza. Un pozo de piedra preside la glorieta de entrada. Al sur, la terraza se abre a la piscina desbordante y al olivar que se conserva.",
-                    "From the south gate, a cobbled drive winds through the olive grove and along the limestone wall west of the house. A stone well sits at the centre of the entrance courtyard. The south-facing terrace overlooks the infinity pool and the existing olive grove."),
+         alt=("Vista aérea de la finca desde el suroeste", "Aerial view of the estate from the south-west"),
+         intro=("Una villa mediterránea sobre la plataforma existente, con la piscina al sureste y la pista de pádel al norte.",
+                "A Mediterranean villa on the existing hillside platform, with a pool to the south-east and a padel court to the north."),
+         landscape=("Se llega por un camino de adoquín entre olivos hasta una glorieta con un pozo antiguo; la piscina queda reservada al sureste, abierta a las vistas.",
+                    "A cobbled drive leads between olive trees to a turning circle around an old well. The pool is tucked away to the south-east, open to the views."),
          inside=("La cal, la piedra clara y la madera acompañan el paso del salón al porche. En la planta alta, el dormitorio principal se abre a la terraza.",
                  "Limewash, pale stone and timber carry through from the living room to the veranda. Upstairs, the main bedroom opens onto the terrace."),
          exterior=[
-            ("horizonte", "La villa y las laderas al atardecer", "The villa and surrounding hills at sunset"),
-            ("acceso", "Portón de madera entre pilares de piedra caliza en el acceso sur", "Timber gate between limestone pillars at the southern entrance"),
-            ("olivar", "Camino de adoquines de piedra entre los olivos", "Stone-paved drive through the olive grove"),
-            ("glorieta", "Pozo de piedra y arco de forja en la glorieta de entrada", "Stone well with a wrought-iron arch in the entrance courtyard"),
-            ("piscina", "Piscina desbordante desde la terraza a la luz de la tarde", "Infinity pool seen from the terrace in the afternoon light"),
-            ("porche", "El comedor del porche al anochecer", "Outdoor dining on the veranda at dusk"),
+            ("cenital", "Vista cenital de la parcela", "Overhead view of the grounds"),
+            ("acceso", "Portón de madera y pinos junto al muro de caliza", "Timber gate and pines along the limestone wall"),
+            ("olivar", "Avenida de adoquín entre olivos hacia la casa", "Cobbled drive lined with olive trees leading to the house"),
+            ("glorieta", "Pozo de piedra frente a la puerta principal", "Stone well outside the front door"),
+            ("piscina", "Piscina desbordante con vistas al sur", "Infinity pool looking south"),
+            ("porche", "Terraza y comedor del porche al atardecer", "Terrace and outdoor dining on the veranda at sunset"),
             ("padel", "Pista de pádel entre olivos", "Padel court among olive trees"),
-            ("noche", "Fachada sur de noche desde el olivar", "South façade at night from the olive grove")],
+            ("noche", "Casa y jardín de noche desde el sur-suroeste", "House and garden at night from the south-south-west")],
          interior=[
             ("salon", "El salón abierto al porche", "Living room opening onto the veranda"),
-            ("cocina", "Cocina y comedor", "Kitchen and dining area"),
+            ("cocina", "La cocina y el comedor", "Kitchen and dining area"),
             ("dormitorio", "Dormitorio principal en la planta alta", "Main bedroom on the upper floor")],
          plans=[("implantacion", "Implantación", "Site plan"), *STOREYS]),
     CHILCHES,
@@ -130,27 +129,43 @@ def project_whatsapp(project):
     return f'href="{base}{message}" data-href-en="{base}{english}"'
 
 
-def concept_image(stem, alt, lead=False, wide=False, group="concept"):
+def camera_caption(number, alt):
+    return f'<span class="camera">{number:02d}</span>{t(*alt)}'
+
+
+def concept_image(stem, alt, lead=False, wide=False, group="concept", camera=None):
     label = (alt[0] + " · Imagen conceptual", alt[1] + " · Conceptual image")
     thumb = resized(stem, 178, "room", 74).split()[0]
     mobile = "90vw" if wide else "43vw"
     size = "100vw" if lead else f"(max-width:760px) {mobile}, min(54vw, 730px)"
-    full = "jpg" if stem.startswith("almendrales/") else "webp"
-    span = " data-wide" if wide and stem.startswith("almendrales/") else ""
-    return (f'<a data-gal="{group}"{span} data-preview="{thumb}" data-full="{{P}}img/{stem}.{full}" '
+    if camera:
+        # La galería ampliada lee el pie en el idioma activo desde el alt.
+        label = tuple(f"{camera:02d} · {text}" for text in label)
+        if lead:
+            size = "(min-width:1051px) min(65vw, 900px), 100vw"
+        elif wide:
+            size = "(max-width:900px) 90vw, min(30vw, 430px)"
+        else:
+            size = "(max-width:620px) 90vw, min(45vw, 650px)"
+    full = "jpg" if camera else "webp"
+    link = (f'<a data-gal="{group}" data-preview="{thumb}" data-full="{{P}}img/{stem}.{full}" '
             f'href="{{P}}img/{stem}.jpg" {localized_attr("aria-label", label)}>'
             f'{pic(stem, label, size, eager=lead, hero=lead)}</a>')
+    if camera and not lead:
+        return f'<figure>{link}<figcaption>{camera_caption(camera, alt)}</figcaption></figure>'
+    return link
 
 
 def concept_series(data, key, heading, copy):
     if not data[key]:
         return ""
     wide = {0} if len(data[key]) % 2 else set()
-    if data["slug"] == "los-almendrales" and key == "exterior":
-        # Mantener completos los pilares del portón y el frente de la piscina en móvil.
-        wide = {i for i, (stem, *_) in enumerate(data[key])
-                if stem in {"horizonte", "acceso", "piscina", "noche"}}
-    photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en), wide=i in wide)
+    start = None
+    if data["slug"] == "los-almendrales":
+        # La cámara 01 es la portada. Las demás siguen el plano de implantación.
+        start = 2 if key == "exterior" else 2 + len(data["exterior"])
+    photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en), wide=i in wide,
+                                   camera=start + i if start else None)
                      for i, (stem, es, en) in enumerate(data[key]))
     lead = f'<p class="lead">{t(*data[copy])}</p>' if data.get(copy) else ""
     return f"""
@@ -168,15 +183,16 @@ def concept_plans(data):
     title = ("Planos", "Floor plans")
     if data["slug"] == "los-almendrales":
         title = ("Planos", "Site and floor plans")
-        hint = ("El proyecto prevé aparcamiento exterior para visitas y una rampa al garaje del sótano. Amplía el plano de implantación o cualquiera de las tres plantas.",
-                "The design includes outdoor visitor parking and a ramp to the basement garage. Select the site plan or any of the three floor plans for a closer look.")
+        hint = ("Los números del plano de implantación señalan el punto de vista de cada imagen. Amplía el plano para localizar las plazas de visitas y la rampa al garaje.",
+                "Each number on the site plan marks a viewpoint in the gallery. Enlarge the plan to see the visitor parking and the garage ramp.")
     for key, es, en in data["plans"]:
         caption = t(es, en)
         if data["slug"] == "casa-chilches":
             plan = chilches_plan(key, es, en)
             caption += f'<p>{t(*CHILCHES_LAYOUT[key])}</p>'
         else:
-            plan = gallery_link(f'{data["folder"]}/{key}', (es, en), "concept-plans", focus=(.5, .49, .33))
+            focus = (.55, .51, .24) if key == "implantacion" else (.5, .49, .33)
+            plan = gallery_link(f'{data["folder"]}/{key}', (es, en), "concept-plans", focus=focus)
         drawings.append(f'<figure>{plan}<figcaption>{caption}</figcaption></figure>')
     return f"""
 <section class="wrap concept-section" id="planos">
@@ -204,6 +220,9 @@ def concept_page(data):
     explore = (f'<button type="button" class="btn" data-explore hidden aria-haspopup="dialog" aria-controls="studio">'
                f'{t("Explorar en 3D", "Explore in 3D")}</button>') if explorer else ""
     plans = f'<a class="text-link" href="#planos">{t("Ver planos","Floor plans")}</a>' if data["plans"] else ""
+    caption = t(*CONCEPT_LABEL)
+    if almendrales:
+        caption = camera_caption(1, data["alt"]) + f'<span class="concept-label">{caption}</span>'
     content = f"""
 <section class="concept-open">
   <div class="wrap">
@@ -212,8 +231,8 @@ def concept_page(data):
     </nav>
     <div class="concept-title"><div><h1>{name}</h1>{subtitle}</div><p>{state}</p></div>
   </div>
-  <figure id="galeria">{concept_image(data["image"], data["alt"], True)}
-    <figcaption>{t(*CONCEPT_LABEL)}</figcaption>
+  <figure id="galeria">{concept_image(data["image"], data["alt"], True, camera=1 if almendrales else None)}
+    <figcaption>{caption}</figcaption>
   </figure>
   <div class="wrap concept-intro">
     <p>{t(*data["intro"])}</p>

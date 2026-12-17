@@ -70,7 +70,7 @@ def image_sources(stem, sizes, hero, eager):
         # El recorte centrado cubre el primer plano vertical sin perder la alineación.
         yield "(max-width: 580px) and (max-aspect-ratio: 2/3)", resized(stem, 680, "jardin", 75, 1.28), sizes
     elif hero and stem == "almendrales/aerea":
-        yield "(max-width: 620px)", resized(stem, 608, "vista", 66, 1.16), "100vw"
+        yield "(max-width: 620px)", resized(stem, 672, "vista", 68), "100vw"
     elif hero and stem.startswith(("limonar/", "casa-chilches/")):
         yield "(max-width: 620px)", resized(stem, 568, "vista", 62, 1.16), "100vw"
     elif hero:
@@ -247,7 +247,8 @@ def structured_data(route, title, desc, image):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, _, r, _ in FAQ]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
 
-def gallery_dialog():
+def gallery_dialog(route):
+    film = ("Vistas", "Views") if route == ALMENDRALES_URL else ("Estancias", "Rooms")
     version = hashlib.md5(open("assets/gallery.js", "rb").read()).hexdigest()[:8]
     return f'''<dialog class="lb" id="lb" {localized_attr("aria-label", ("Galería", "Gallery"))}>
   <div class="lb-tools">
@@ -266,7 +267,7 @@ def gallery_dialog():
     <div role="status" aria-atomic="true"><span class="sr"></span><span id="lb-title"></span></div>
     <button type="button" id="lb-nx">{t("Siguiente", "Next")}</button>
   </div>
-  <div class="film" role="group" {localized_attr("aria-label", ("Estancias", "Rooms"))} hidden></div>
+  <div class="film" role="group" {localized_attr("aria-label", film)} hidden></div>
 </dialog>
 <script src="{{P}}assets/gallery.js?v={version}" defer></script>'''
 
@@ -375,7 +376,7 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
     <div class="base"><span>© <span id="yr">2026</span> Grupo SOMAR Properties</span><span>Marbella, Málaga</span></div>
   </div>
 </footer>
-{gallery_dialog() if "data-gal=" in body else ""}
+{gallery_dialog(route) if "data-gal=" in body else ""}
 <script>{NAVIGATION_JS}</script>
 {site_script}
 </body>
