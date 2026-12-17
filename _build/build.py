@@ -474,7 +474,7 @@ body = f'''
     <button type="button" data-c="gestion" aria-pressed="false">{t("En gestión", "Managed")}<em>1</em></button>
     <button type="button" data-c="desarrollo" aria-pressed="false">{t("En desarrollo", "In development")}<em>{sum(p["category"]=="desarrollo" for p in ACTIVE)}</em></button>
     <button type="button" data-c="obra" aria-pressed="false">{t("En obra", "Under construction")}<em>{sum(p["category"]=="obra" for p in ACTIVE)}</em></button>
-    <button type="button" data-c="anterior" aria-pressed="false">{t("Trayectoria", "Track record")}<em>1</em></button>
+    <button type="button" data-c="anterior" aria-pressed="false">{t("Trayectoria", "Track record")}<em>{1 + sum(p["category"]=="anterior" for p in ACTIVE)}</em></button>
     <button type="button" data-c="futuro" aria-pressed="false">{t("Futuros", "Upcoming")}<em>1</em></button>
   </div>
   <div class="cards">
