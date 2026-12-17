@@ -35,11 +35,11 @@ CHILCHES_LAYOUT = {
 CHILCHES_URL = "proyectos/casa-chilches/"
 CHILCHES_FAQ = [
     ("¿En qué consiste el proyecto de Casa Chilches?", "What does the Casa Chilches project involve?",
-     "Es la reforma y ampliación de una casa en Chilches, Málaga. Está en obra. La parcela tiene unos 690 m² y la piscina privada mide 9 × 2,75 m.",
-     "Casa Chilches is a renovation and extension in Chilches, Málaga. Work is underway. The plot is approximately 690 m² and the private pool measures 9 × 2.75 m."),
+     "Es la reforma y ampliación de una casa en Chilches, Málaga. Está en obra. La parcela tiene unos 700 m² y la piscina privada mide 9 × 2,75 m.",
+     "Casa Chilches is a renovation and extension in Chilches, Málaga. Work is underway. The plot is approximately 700 m² and the private pool measures 9 × 2.75 m."),
     ("¿Cómo se distribuye la casa?", "How is the house laid out?",
-     "Tiene unos 190 m² interiores en dos plantas, con tres dormitorios, tres baños y un aseo.",
-     "Approximately 190 m² of interior space spans two floors, with three bedrooms, three bathrooms and a guest WC."),
+     "Tiene unos 270 m² interiores en dos plantas, con tres dormitorios, tres baños y un aseo.",
+     "Approximately 270 m² of interior space spans two floors, with three bedrooms, three bathrooms and a guest WC."),
 ]
 
 
@@ -49,16 +49,16 @@ def chilches_schema(url, image):
         "address": {"@type": "PostalAddress", "addressLocality": "Chilches",
                     "addressRegion": "Málaga", "addressCountry": "ES"},
         "numberOfBedrooms": 3, "numberOfFullBathrooms": 3, "numberOfPartialBathrooms": 1,
-        "floorSize": {"@type": "QuantitativeValue", "value": 190, "unitCode": "MTK",
+        "floorSize": {"@type": "QuantitativeValue", "value": 270, "unitCode": "MTK",
                       "description": "Superficie interior aproximada"},
-        "description": "Reforma y ampliación en obra. Dos plantas sobre una parcela de unos 690 m².",
+        "description": "Reforma y ampliación en obra. Dos plantas sobre una parcela de unos 700 m².",
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Piscina privada de 9 × 2,75 m", "value": True}],
     }
 
 
 def chilches_facts():
     fields = [
-        ("≈ 190 m²", "Interiores", "Interior"), ("≈ 690 m²", "Parcela", "Plot"),
+        ("≈ 270 m²", "Interiores", "Interior"), ("≈ 700 m²", "Parcela", "Plot"),
         ("2", "Plantas", "Floors"), ("3", "Dormitorios", "Bedrooms"),
         (t("3 + aseo", "3 + WC"), "Baños", "Bathrooms"),
         (t("9 × 2,75 m", "9 × 2.75 m"), "Piscina privada", "Private pool"),
