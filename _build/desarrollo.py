@@ -27,7 +27,34 @@ CONCEPTS = [
             ("sala", "Sala polivalente del sótano", "Multipurpose room in the basement"),
             ("garaje", "Garaje en el sótano", "Basement garage")]),
     CHILCHES,
-    dict(slug="el-limonar", folder="limonar", name=("El Limonar",)*2),
+    dict(slug="el-limonar", folder="limonar", name=("Villas El Limonar",)*2,
+         place="El Limonar, Málaga", cover="portada",
+         alt=("Villa de El Limonar con piscina, porche y jardín", "El Limonar villa with pool, veranda and garden"),
+         intro=("Tres villas contemporáneas en las colinas de El Limonar, el barrio residencial al este de Málaga donde la familia ya promovió La Alcabaleta. Cada una con jardín, piscina, solárium y sótano con garaje.",
+                "Three contemporary villas on the hills of El Limonar, the residential area east of Málaga where the family previously developed La Alcabaleta. Each has a garden, pool, roof terrace and basement garage."),
+         landscape=("Volúmenes blancos con lamas oscuras, porches de madera y piscina frente al jardín. Desde la calle, un muro de piedra protege la intimidad de las tres casas.",
+                    "White volumes with dark louvres, timber verandas and a pool facing the garden. From the street, a stone wall keeps the three homes private."),
+         inside=("Salón, comedor y cocina con isla forman un único espacio abierto al porche. Arriba, tres dormitorios con baño; en la cubierta, un solárium con cocina exterior.",
+                 "The living room, dining area and kitchen island share one open space facing the veranda. Upstairs are three bedrooms with bathrooms, and on the roof a terrace with an outdoor kitchen."),
+         exterior=[
+            ("exterior-01", "Las tres villas desde la calle", "The three villas from the street"),
+            ("exterior-02", "Porche y piscina de la villa 1", "Villa 1 veranda and pool"),
+            ("exterior-03", "La villa 2 al atardecer", "Villa 2 at dusk"),
+            ("exterior-04", "Zona de estar exterior junto al jardín", "Outdoor lounge beside the garden"),
+            ("exterior-05", "Pérgola y comedor exterior de la villa 2", "Villa 2 pergola and outdoor dining"),
+            ("exterior-06", "Llegada a las villas", "Arriving at the villas")],
+         interior=[
+            ("interior-01", "Comedor y cocina abiertos al jardín", "Dining area and kitchen facing the garden"),
+            ("interior-02", "Salón, comedor y cocina con isla", "Living room, dining area and kitchen island"),
+            ("interior-03", "Dormitorio principal", "Main bedroom"),
+            ("interior-04", "Dormitorio con salida a la terraza", "Bedroom with terrace access")],
+         plans=[("parcela-1", "Villa 1 · Parcela", "Villa 1 · Plot"),
+                ("parcela-2", "Villa 2 · Parcela", "Villa 2 · Plot"),
+                ("parcela-3", "Villa 3 · Parcela", "Villa 3 · Plot"),
+                ("sotano", "Villa 2 · Sótano", "Villa 2 · Basement"),
+                ("baja", "Villa 2 · Planta baja", "Villa 2 · Ground floor"),
+                ("primera", "Villa 2 · Planta alta", "Villa 2 · Upper floor"),
+                ("solarium", "Villa 2 · Solárium", "Villa 2 · Roof terrace")]),
 ]
 
 DEVELOPMENT = ("En desarrollo", "In development")
@@ -51,7 +78,7 @@ def active_concepts():
             if key not in data:
                 data[key] = [(p.stem, f"{es} de {entry['name'][0]}", f"{entry['name'][1]} · {en}")
                              for p in sorted(directory.glob(key + "-[0-9][0-9].jpg"))]
-        data["plans"] = [row for row in STOREYS if (directory / (row[0] + ".jpg")).is_file()]
+        data["plans"] = entry.get("plans") or [row for row in STOREYS if (directory / (row[0] + ".jpg")).is_file()]
         if entry is CHILCHES:
             data["plans"] = CHILCHES_PLANS
         data.setdefault("status", DEVELOPMENT)
