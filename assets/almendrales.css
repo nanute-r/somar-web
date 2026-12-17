@@ -1,0 +1,44 @@
+/* Los Almendrales · conservar el olivar en el encuadre de la portada. */
+.concept-open figure a{height:clamp(410px,min(56vw,63svh),820px)}
+.concept-open figure img{object-position:50% 39%}
+.concept-intro .row{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:4px 14px}
+.concept-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+.concept-plans img{aspect-ratio:1.39;object-fit:contain;background:white}
+@media(min-width:1051px){
+ .concept-open figure a{height:clamp(370px,54svh,810px)}
+ .concept-intro{padding-block:24px 32px}
+ .concept-intro p{font-size:clamp(27px,2.25vw,35px);max-width:44ch}
+}
+@media(min-width:761px){
+ .concept-section .concept-photos.interior a:first-child{grid-column:span 8;grid-row:span 2;aspect-ratio:1.57}
+ .concept-section .concept-photos.interior a:nth-child(n+2){grid-column:span 4;aspect-ratio:auto}
+}
+@media(max-width:1170px){
+ .studio-head{grid-template-columns:1fr auto;row-gap:10px}
+ .studio .studio-levels{grid-row:2;grid-column:1/-1}
+ .studio-levels button{flex:1;padding-inline:2px}
+ .studio-head h2{font-size:clamp(24px,5.6vw,32px)}
+}
+@media(max-width:760px){
+ .concept-open figure a{height:clamp(270px,81vw,440px)}
+ .concept-intro .row{grid-template-columns:43fr 57fr;gap:4px 8px}
+ .concept-intro .btn{font-size:clamp(14px,3.8vw,16px);padding-inline:6px;text-align:center}
+ .concept-section .concept-photos.exterior a:is(:first-child,:last-child):nth-child(n){grid-column:1/-1;aspect-ratio:1.6}
+ .concept-plans{grid-template-columns:1fr}
+ .studio-levels button:first-child{flex-grow:1.35}
+}
+@media(max-width:440px){
+ .concept-title h1{font-size:min(12.8vw,50px)}
+ .concept-intro p{font-size:clamp(24px,7vw,27px)}
+ .studio-title .send-link svg,.studio .overhead svg{display:none}
+ .studio .overhead{padding-inline:9px}
+ .studio .studio-levels button{flex:1 1 auto;font-size:clamp(13px,3.5vw,14px)}
+}
+@media(min-width:760px) and (max-height:530px){
+ .studio-head{grid-template-columns:1fr auto 1fr}
+ .studio .studio-levels{grid-row:1;grid-column:2}
+ .studio .studio-levels button{flex:1 1 auto;padding-inline:8px}
+ .studio-head h2{font-size:23px}
+ .studio-title{gap:4px}
+ .studio-title .send-link svg{display:none}
+}

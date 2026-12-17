@@ -29,11 +29,20 @@ def check_model(path):
             model = json.loads(glb.read(length))
         if re.search(r'"(name|generator|extras|copyright|uri|author|location|address|latitude|longitude)"\s*:', json.dumps(model), re.I):
             fail(f"{path.name}: revisa los metadatos y enlaces del modelo")
+        return model
     except (OSError, ValueError, struct.error):
         fail(f"{path.name}: falta el modelo o el formato GLB no es válido")
 
 for suffix in ("", "-movil"):
     check_model(Path(ROOT, "img", "casa-chilches", "modelo", f"vivienda-web{suffix}.glb"))
+    path = Path(ROOT, "img", "almendrales", "modelo", f"vivienda-web{suffix}.glb")
+    model = check_model(path)
+    if model is not None:
+        if path.stat().st_size > (5 if suffix else 12) * 1_000_000:
+            fail(f"Los Almendrales: {path.name} supera su límite de descarga")
+        scenes = model.get("scenes", [])
+        if len(scenes) != 1 or len(scenes[0].get("nodes", [])) != 5:
+            fail(f"Los Almendrales: {path.name} debe separar parcela, sótano, baja, alta y cubierta")
 for folder in ("docs", "img", "proyectos", "assets"):
     for item in Path(ROOT, folder).rglob("*"):
         if item.name.lower() in {"privacidad.md", "ficha.json"} and "_privado" not in item.parts:
@@ -88,12 +97,13 @@ for p in pages:
     blob = text + " " + html.unescape(raw)
     restricted = blob
     if rel(p) == "proyectos/los-almendrales/index.html":
-        if raw.count('data-gal="concept"') != 12 or raw.count('data-gal="concept-plans"') != 3:
-            fail("Los Almendrales: revisa las doce imágenes y las tres plantas")
-        if not all(x in text for x in ("Imágenes conceptuales", "Conceptual images", "Costa del Sol")):
+        if (raw.count('data-gal="concept"') != 10 or raw.count('data-gal="concept-plans"') != 4
+                or "almendrales/implantacion.jpg" not in raw):
+            fail("Los Almendrales: revisa las diez imágenes, la implantación y las tres plantas")
+        if not all(x in text for x in ("Imágenes conceptuales", "Conceptual images", "Montes de Málaga")):
             fail("Los Almendrales: faltan los rótulos de proyecto conceptual")
-        if re.search(r'geocoordinates|latitude|longitude|streetAddress|/docs/almendrales/', raw, re.I):
-            fail("Los Almendrales: no publicar direcciones ni enlazar el dossier")
+        if re.search(r'geocoordinates|latitude|longitude|streetAddress|/docs/almendrales/|catastro|\.glb\b|class="cmap"', raw, re.I):
+            fail("Los Almendrales: comprueba la privacidad y la carga bajo demanda del modelo")
     # Solo los dos titulares autorizados, con su fecha y URL exactas.
     # Incluso en Prensa se comprueban las demás exclusiones.
     if rel(p) == "trayectoria/index.html":
@@ -135,7 +145,14 @@ for p in pages:
     markup = re.sub(r"(?is)<script\b.*?</script>", " ", raw)
     links = re.findall(r'\s(?:href|src|data-full|data-preview)="([^"#]+)', markup)
     # Las vistas de respaldo y los mapas de luz se piden solo al abrir el visor.
-    if rel(p) == "proyectos/casa-chilches/index.html":
+    if rel(p) == "proyectos/los-almendrales/index.html":
+        stills = re.findall(r'data-still="([^"]+)"', markup)
+        if ('id="studio"' not in markup or len(stills) != 4 or 'img/almendrales/modelo/' not in markup
+                or sorted(re.findall(r'data-floor="(-?\d+)"', markup)) != ["-1", "0", "1", "2"]):
+            fail("Los Almendrales: revisa las cuatro vistas de la maqueta y sus alternativas estáticas")
+        links.extend(stills)
+        links.append("/assets/scene/almendrales.js")
+    elif rel(p) == "proyectos/casa-chilches/index.html":
         if not all(markup.count(f'data-gal="{group}"') == count for group, count in
                    (("concept", 10), ("maqueta", 13), ("concept-plans", 2))):
             fail("Casa Chilches: se requieren 10 imágenes, 13 vistas y 2 planos")
@@ -314,7 +331,7 @@ if "formsubmit.co/ajax/" not in js:
 if "mailto:" in js.lower():
     fail("site.js: el formulario no debe abrir mailto (decisión 18)")
 
-for sheet in ("site.css", "portfolio.css", "chilches.css"):
+for sheet in ("site.css", "portfolio.css", "chilches.css", "almendrales.css"):
     css = open(os.path.join(ROOT, "assets", sheet), encoding="utf-8").read()
     for bad, why in [("#46e0d4", "turquesa antiguo"), ("#00a99d", "turquesa antiguo"), ("Geist", "fuente Geist")]:
         if bad.lower() in css.lower():

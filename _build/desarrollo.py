@@ -2,30 +2,34 @@
 from pathlib import Path
 from urllib.parse import quote
 
+ALMENDRALES_URL = "proyectos/los-almendrales/"
+ALMENDRALES_VER = hashlib.md5(Path("assets/scene/almendrales.js").read_bytes()).hexdigest()[:8]
+STOREYS = [("baja", "Planta baja", "Ground floor"), ("primera", "Planta alta", "Upper floor"),
+           ("sotano", "Sótano", "Basement")]
+
 CONCEPTS = [
     dict(slug="los-almendrales", folder="almendrales", name=("Los Almendrales",)*2,
-         place="Montes de Málaga", cover="jardin",
-         alt=("La villa entre jardines de piedra seca, con la piscina frente al porche",
-              "The villa among dry stone garden walls, with a pool facing the veranda"),
-         intro=("Una villa rural mediterránea contemporánea con piscina y pista de pádel, en las laderas de los Montes de Málaga, a unos 15 minutos del centro de la ciudad.",
-                "A contemporary Mediterranean country villa with a swimming pool and a padel court, on the slopes of the Montes de Málaga, about 15 minutes from the city centre."),
-         landscape=("La terraza se abre a la piscina bajo la sombra de la madera. Los muros de piedra seca acompañan la llegada a la casa y el camino hacia la pista de pádel.",
-                    "Timber shades the terrace beside the pool. Dry stone walls line the approach to the house and the path to the padel court."),
-         inside=("La cal blanca, la piedra clara y la madera natural dan continuidad al salón, el comedor y la terraza. En la planta alta, los dormitorios se distribuyen alrededor de un estar común.",
-                 "White limewash, pale stone and natural wood connect the living room, dining area and terrace. Upstairs, the bedrooms are arranged around a shared sitting room."),
+         place="Montes de Málaga", cover="aerea",
+         alt=("Vista aérea de Los Almendrales con la casa y la piscina sobre el olivar",
+              "Aerial view of Los Almendrales with the house and pool above the olive grove"),
+         intro=("Una villa mediterránea sobre la plataforma existente, con la piscina al sur y la pista de pádel al norte.",
+                "A Mediterranean villa on the existing hillside platform, with a pool to the south and a padel court to the north."),
+         landscape=("Los muros de piedra seca siguen la pendiente. Desde el porche, la vista se abre sobre la piscina y el olivar que se conserva.",
+                    "Dry stone walls follow the slope. The veranda looks out over the pool and the existing olive grove, which will be preserved."),
+         inside=("La cal, la piedra clara y la madera acompañan el paso del salón al porche. En la planta alta, el dormitorio principal se abre a la terraza.",
+                 "Limewash, pale stone and timber carry through from the living room to the veranda. Upstairs, the main bedroom opens onto the terrace."),
          exterior=[
-            ("piscina", "La piscina y la terraza de día", "Pool and terrace in daylight"),
-            ("acceso", "Entrada entre muros de piedra seca", "Entrance between dry stone walls"),
+            ("horizonte", "La villa y las laderas al atardecer", "The villa and surrounding hills at sunset"),
+            ("acceso", "Camino de entrada entre muros de piedra seca", "Approach to the house between dry stone walls"),
+            ("piscina", "La piscina desde la terraza en la luz de la tarde", "Pool seen from the terrace in the afternoon light"),
+            ("porche", "El comedor del porche al anochecer", "Outdoor dining on the veranda at dusk"),
             ("padel", "Pista de pádel entre olivos", "Padel court among olive trees"),
-            ("noche", "El porche iluminado al anochecer", "The veranda lit up at dusk")],
+            ("noche", "Fachada sur de noche desde el olivar", "South façade at night from the olive grove")],
          interior=[
-            ("salon", "El salón abierto a la terraza", "Living room opening onto the terrace"),
-            ("comedor", "Cocina de madera y mesa de comedor", "Timber kitchen and dining table"),
-            ("estar", "Estar junto a la escalera en la planta alta", "Upstairs sitting area by the stairs"),
-            ("terraza", "Dormitorio con salida a la terraza", "Bedroom with terrace access"),
-            ("dormitorio", "Dormitorio de la planta baja", "Ground-floor bedroom"),
-            ("sala", "Sala polivalente del sótano", "Multipurpose room in the basement"),
-            ("garaje", "Garaje en el sótano", "Basement garage")]),
+            ("salon", "El salón abierto al porche", "Living room opening onto the veranda"),
+            ("cocina", "Cocina y comedor", "Kitchen and dining area"),
+            ("dormitorio", "Dormitorio principal en la planta alta", "Main bedroom on the upper floor")],
+         plans=[("implantacion", "Implantación", "Site plan"), *STOREYS]),
     CHILCHES,
     dict(slug="el-limonar", folder="limonar", name=("Villas El Limonar",)*2,
          place="El Limonar, Málaga", cover="portada",
@@ -60,8 +64,27 @@ CONCEPTS = [
 
 DEVELOPMENT = ("En desarrollo", "In development")
 CONCEPT_LABEL = ("Imágenes conceptuales", "Conceptual images")
-STOREYS = [("baja", "Planta baja", "Ground floor"), ("primera", "Planta alta", "Upper floor"),
-           ("sotano", "Sótano", "Basement")]
+
+
+def almendrales_assets(prefix):
+    # Solo esta ficha dirige la importación diferida de site.js al modelo por capas.
+    scene = prefix + "assets/scene/"
+    imports = {"imports": {scene + "chilches.js?v=" + ALMENDRALES_VER:
+                           scene + "almendrales.js?v=" + ALMENDRALES_VER}}
+    css = hashlib.md5(Path("assets/almendrales.css").read_bytes()).hexdigest()[:8]
+    return (f'<link rel="stylesheet" href="{prefix}assets/almendrales.css?v={css}">'
+            f'<script type="importmap">{json.dumps(imports)}</script>')
+
+
+def almendrales_explorer(data):
+    levels = [(-1, "Casa completa", "Whole house", "aerea.webp")]
+    for i, key in enumerate(("sotano", "baja", "primera")):
+        es, en = next((es, en) for stem, es, en in data["plans"] if stem == key)
+        levels.append((i, es, en, key + ".webp"))
+    # Sin import maps, reservar el lienzo en 2D para que el controlador común
+    # muestre las vistas estáticas y no intente cargar un visor incompatible.
+    return (model_explorer(data["folder"], data["name"][0], levels, ALMENDRALES_VER)
+            + '<script>if(!HTMLScriptElement.supports?.("importmap"))document.querySelector("#studio canvas").getContext("2d")</script>')
 
 
 def active_concepts():
@@ -110,7 +133,8 @@ def concept_image(stem, alt, lead=False, wide=False, group="concept"):
     thumb = resized(stem, 178, "room", 74).split()[0]
     mobile = "90vw" if wide else "43vw"
     size = "100vw" if lead else f"(max-width:760px) {mobile}, min(54vw, 730px)"
-    return (f'<a data-gal="{group}" data-preview="{thumb}" data-full="{{P}}img/{stem}.webp" '
+    full = "jpg" if stem.startswith("almendrales/") else "webp"
+    return (f'<a data-gal="{group}" data-preview="{thumb}" data-full="{{P}}img/{stem}.{full}" '
             f'href="{{P}}img/{stem}.jpg" {localized_attr("aria-label", label)}>'
             f'{pic(stem, label, size, eager=lead, hero=lead)}</a>')
 
@@ -118,7 +142,10 @@ def concept_image(stem, alt, lead=False, wide=False, group="concept"):
 def concept_series(data, key, heading, copy):
     if not data[key]:
         return ""
-    photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en), wide=(i == 0 and len(data[key]) % 2))
+    wide = {0} if len(data[key]) % 2 else set()
+    if data["slug"] == "los-almendrales" and key == "exterior":
+        wide = {0, len(data[key]) - 1}
+    photos = "".join(concept_image(f'{data["folder"]}/{stem}', (es, en), wide=i in wide)
                      for i, (stem, es, en) in enumerate(data[key]))
     lead = f'<p class="lead">{t(*data[copy])}</p>' if data.get(copy) else ""
     return f"""
@@ -132,6 +159,11 @@ def concept_plans(data):
     if not data["plans"]:
         return ""
     drawings = []
+    hint = ("Selecciona una planta para verla en detalle.", "Select a floor to see the layout in detail.")
+    title = ("Planos", "Floor plans")
+    if data["slug"] == "los-almendrales":
+        title = ("Planos", "Site and floor plans")
+        hint = ("Amplía la implantación o una de las tres plantas.", "Select the site plan or a floor plan for a closer look.")
     for key, es, en in data["plans"]:
         caption = t(es, en)
         if data["slug"] == "casa-chilches":
@@ -142,8 +174,8 @@ def concept_plans(data):
         drawings.append(f'<figure>{plan}<figcaption>{caption}</figcaption></figure>')
     return f"""
 <section class="wrap concept-section" id="planos">
-  <div class="head"><h2>{t("Planos", "Floor plans")}</h2>
-    <p class="lead">{t("Selecciona una planta para verla en detalle.", "Select a floor to see the layout in detail.")}</p>
+  <div class="head"><h2>{t(*title)}</h2>
+    <p class="lead">{t(*hint)}</p>
   </div>
   <div class="concept-plans">{"".join(drawings)}</div>
 </section>"""
@@ -153,14 +185,18 @@ def concept_page(data):
     name = t(*data["name"])
     where = data.get("place", "")
     chilches = data["slug"] == "casa-chilches"
+    almendrales = data["slug"] == "los-almendrales"
     state = t(*data["status"]) + (" · " + where if where else "")
-    subtitle = ""
+    subtitle = explorer = ""
     if chilches:
         state = t(*data["work"]) + " · " + t(*data["status"])
         subtitle = f'<p class="house-place">{data["subtitle"]}</p>'
+        explorer = chilches_explorer()
+    elif almendrales:
+        explorer = almendrales_explorer(data)
     whatsapp = ("data-intent " if chilches else "") + project_whatsapp(data)
     explore = (f'<button type="button" class="btn" data-explore hidden aria-haspopup="dialog" aria-controls="studio">'
-               f'{t("Explorar en 3D", "Explore in 3D")}</button>') if chilches else ""
+               f'{t("Explorar en 3D", "Explore in 3D")}</button>') if explorer else ""
     plans = f'<a class="text-link" href="#planos">{t("Ver planos","Floor plans")}</a>' if data["plans"] else ""
     content = f"""
 <section class="concept-open">
@@ -183,7 +219,7 @@ def concept_page(data):
   </div>
 </section>
 {chilches_facts() if chilches else ""}
-{chilches_explorer() if chilches else ""}
+{explorer}
 {concept_series(data, "exterior", ("Exteriores", "Exteriors"), "landscape")}
 {concept_series(data, "interior", ("Interiores", "Interiors"), "inside")}
 {chilches_renders() if chilches else ""}

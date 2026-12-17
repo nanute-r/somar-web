@@ -118,23 +118,28 @@ def chilches_explorer():
         (0, "Planta baja", "Ground floor", "plantas/planta-baja.webp"),
         (1, "Planta alta", "Upper floor", "plantas/planta-alta.webp"),
     ]
+    version = hashlib.md5(Path("assets/scene/chilches.js").read_bytes()).hexdigest()[:8]
+    return model_explorer("casa-chilches", "Casa Chilches", levels, version)
+
+
+def model_explorer(folder, name, levels, version):
+    """Diálogo de las maquetas GLB y sus vistas estáticas de respaldo."""
     buttons = "".join(
-        f'<button type="button" data-floor="{i}" data-still="{{P}}img/casa-chilches/{still}" '
+        f'<button type="button" data-floor="{i}" data-still="{{P}}img/{folder}/{still}" '
         f'aria-pressed="{str(i == -1).lower()}">{t(es,en)}</button>' for i, es, en, still in levels
     )
-    version = hashlib.md5(Path("assets/scene/chilches.js").read_bytes()).hexdigest()[:8]
     return f"""
 <dialog class="studio" id="studio" aria-labelledby="studio-title"
-        data-model="{{P}}img/casa-chilches/modelo/" data-version="{version}">
+        data-model="{{P}}img/{folder}/modelo/" data-version="{version}">
   <div class="studio-head">
-    <div class="studio-title"><h2 id="studio-title">Casa Chilches</h2>{share_link()}</div>
+    <div class="studio-title"><h2 id="studio-title">{name}</h2>{share_link()}</div>
     <div class="studio-levels" role="group" {localized_attr("aria-label", ("Planta", "Floor"))}>{buttons}</div>
     <button type="button" class="studio-close" autofocus {localized_attr("aria-label", ("Cerrar", "Close"))}>×</button>
   </div>
   <div class="model-space">
     <p role="status">{t("Preparando la maqueta…", "Preparing the model…")}</p>
     <img class="studio-still" alt="" hidden>
-    <canvas hidden tabindex="0" aria-describedby="studio-help" {localized_attr("aria-label", ("Maqueta 3D de Casa Chilches", "Casa Chilches 3D model"))}></canvas>
+    <canvas hidden tabindex="0" aria-describedby="studio-help" {localized_attr("aria-label", ("Maqueta 3D de " + name, name + " 3D model"))}></canvas>
   </div>
   <div class="studio-tools" hidden>
     <button type="button" class="overhead" aria-pressed="false">

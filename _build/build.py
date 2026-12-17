@@ -40,7 +40,10 @@ def ensure_webp(stem):
             out = f"img/{stem}{suffix}.webp"
             if not os.path.exists(out):
                 image = original if width == w else original.resize((width, round(h * width / w)), Image.Resampling.LANCZOS)
-                image.save(out, quality=86, method=6)
+                # Las miniaturas de los renders de 2560 px no necesitan
+                # la misma calidad que los planos ni la imagen ampliada.
+                preview = suffix == "-800" and stem.startswith("almendrales/") and w == 2560
+                image.save(out, quality=76 if preview else 86, method=6)
     return w, h
 
 @lru_cache(maxsize=None)
@@ -66,7 +69,9 @@ def image_sources(stem, sizes, hero, eager):
     if stem == "r5-000" and eager and not hero and sizes == "100vw":
         # El recorte centrado cubre el primer plano vertical sin perder la alineación.
         yield "(max-width: 580px) and (max-aspect-ratio: 2/3)", resized(stem, 680, "jardin", 75, 1.28), sizes
-    elif hero and stem.startswith(("almendrales/", "limonar/", "casa-chilches/")):
+    elif hero and stem == "almendrales/aerea":
+        yield "(max-width: 620px)", resized(stem, 608, "vista", 66, 1.16), "100vw"
+    elif hero and stem.startswith(("limonar/", "casa-chilches/")):
         yield "(max-width: 620px)", resized(stem, 568, "vista", 62, 1.16), "100vw"
     elif hero:
         yield "(max-aspect-ratio: 2/3)", resized(stem, 620, "mobile", 76, .62), "100vw"
@@ -111,6 +116,8 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
         sizes = "(max-width:700px) 43vw, (max-width:1000px) 29vw, min(21vw, 280px)"
     elif gal == "camp":
         sizes = "min(80vw, 620px)"
+    elif gal == "concept-plans" and stem.startswith("almendrales/"):
+        sizes = "(max-width:760px) 90vw, min(44vw, 640px)"
     elif focus:
         sizes = "(max-width:700px) 145vw, (max-width:900px) 90vw, min(59vw, 770px)"
     elif gal.startswith("v"):
@@ -146,7 +153,8 @@ def gallery_link(stem, alt, gal, cls="", focus=None):
         photo = pic(stem, alt, sizes).replace("<picture>", "<picture>" + source, 1)
     else:
         photo = pic(stem, alt, sizes)
-    return (f'<a href="{{P}}img/{stem}.jpg" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.webp"{preview} '
+    full = "jpg" if stem == "almendrales/implantacion" else "webp"
+    return (f'<a href="{{P}}img/{stem}.jpg" class="{cls}" data-gal="{gal}" data-full="{{P}}img/{stem}.{full}"{preview} '
             f'{localized_attr("aria-label", label)}>{photo}{cue}</a>')
 
 
@@ -223,6 +231,11 @@ def structured_data(route, title, desc, image):
         }
     elif route == CHILCHES_URL:
         document["mainEntity"] = chilches_schema(url, image)
+    elif route == ALMENDRALES_URL:
+        document["mainEntity"] = {
+            "@type": "SingleFamilyResidence", "name": "Los Almendrales", "url": url, "image": image,
+            "description": desc,
+        }
     elif route == "proyectos/edificio-museo/":
         document["mainEntity"] = {
             "@type": "ApartmentComplex", "name": "Edificio Museo", "url": url, "image": image,
@@ -276,6 +289,8 @@ def page(path, title, desc, body, og="r5-014", contact_bar=""):
         sheet += f'<link rel="stylesheet" href="{P}assets/portfolio.css?v={PORTFOLIO_VER}">'
     if route == CHILCHES_URL:
         sheet += f'<link rel="stylesheet" href="{P}assets/chilches.css?v={hashlib.md5(Path("assets/chilches.css").read_bytes()).hexdigest()[:8]}">'
+    if route == ALMENDRALES_URL:
+        sheet += almendrales_assets(P)
     resources = (f'<link rel="preload" href="{P}fonts/Cormorant-Variable.woff2" as="font" type="font/woff2" crossorigin>\n'
                  + "".join(preloads) + "\n" + sheet)
     site_script = f'<script src="{P}assets/site.js?v={VER}" defer></script>'

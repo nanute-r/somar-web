@@ -41,7 +41,7 @@ ANDALUSIA = (
     "148,242 134,249 133,275 125,275 100,233 12,176 7,162 21,140 10,153 -2,157 4,174 -17,165Z"
 )
 MUNICIPALITIES = {
-    "Estepona": (-5.146, 36.427), "Málaga": (-4.42, 36.72), "Montes de Málaga": (-4.40, 36.77), "Casares": (-5.273, 36.445),
+    "Estepona": (-5.146, 36.427), "Málaga": (-4.42, 36.72), "Casares": (-5.273, 36.445),
     "Mijas": (-4.637, 36.595), "Benalmádena": (-4.573, 36.594), "Tolox": (-4.905, 36.687),
     "San Roque": (-5.386, 36.21), "Jerez de la Frontera": (-6.138, 36.686),
     "Cenes de la Vega": (-3.536, 37.16),
@@ -56,6 +56,9 @@ def marker(town):
         return "andalucia", (635, 280)
     if zone in INSETS:
         return INSETS[zone], OUTSIDE[INSETS[zone]][0]
+    if town == "Montes de Málaga":
+        # Rótulo sobre el relieve de fondo, sin marcar una ubicación concreta.
+        return "coast", (925 * .715, 600 * .105)
     if zone is None:
         # Centro del lienzo para un rótulo de ámbito regional, nunca una chincheta.
         return "coast", (462.5, 300)
@@ -74,6 +77,8 @@ def map_entry(i, p, P):
     # Desplazar las dos llamadas próximas sin cambiar su origen.
     dx = {"Mijas": -15, "Benalmádena": 15}.get(p.town, 0)
     style = f"left:{x/925:.4%};top:{y/600:.4%};--dx:{dx}px;--dy:0px"
+    if p.town == "Montes de Málaga":
+        style += ";width:max-content;padding-inline:10px;font-size:clamp(16px,5cqw,24px)"
     line = (f'<svg width="1" height="1" aria-hidden="true"><path d="M{-dx},0L0,0" pathLength="1"/>'
             f'<circle cx="{-dx}" cy="0" r="2"/></svg>') if dx else ""
     symbol = f'<strong>{p.town or name}</strong>' if regional else f'{line}<i></i>'
