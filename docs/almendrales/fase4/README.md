@@ -2,7 +2,7 @@
 
 Montes de Málaga · Fase 4 · Imágenes conceptuales
 
-[Plano bilingüe con las doce cámaras](../../../img/almendrales/implantacion.jpg) · [Capturas de la ficha y del visor en español e inglés](CAPTURAS.md)
+[Plano bilingüe con las doce cámaras](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/implantacion.jpg) · [Capturas de la ficha y del visor en español e inglés](CAPTURAS.md)
 
 ## Del camino público a la casa
 
@@ -32,27 +32,27 @@ Las doce vistas proceden de una sola escena de Blender, sin añadir ni ocultar o
 
 **De la finca al portón**
 
-| [01 · Conjunto desde el suroeste](../../../img/almendrales/aerea.jpg) | [02 · Cenital oblicua](../../../img/almendrales/cenital.jpg) | [03 · Portón de madera](../../../img/almendrales/acceso.jpg) |
+| [01 · Conjunto desde el suroeste](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/aerea.jpg) | [02 · Cenital oblicua](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/cenital.jpg) | [03 · Portón de madera](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/acceso.jpg) |
 | --- | --- | --- |
-| [![Conjunto desde el suroeste](../../../img/almendrales/aerea-small.webp)](../../../img/almendrales/aerea.jpg) | [![Cenital oblicua](../../../img/almendrales/cenital-small.webp)](../../../img/almendrales/cenital.jpg) | [![Portón de madera](../../../img/almendrales/acceso-small.webp)](../../../img/almendrales/acceso.jpg) |
+| [![Conjunto desde el suroeste](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/aerea-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/aerea.jpg) | [![Cenital oblicua](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/cenital-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/cenital.jpg) | [![Portón de madera](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/acceso-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/acceso.jpg) |
 
 **De la avenida a la terraza**
 
-| [04 · Avenida entre olivos](../../../img/almendrales/olivar.jpg) | [05 · Glorieta y pozo](../../../img/almendrales/glorieta.jpg) | [06 · Piscina hacia el sur](../../../img/almendrales/piscina.jpg) |
+| [04 · Avenida entre olivos](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/olivar.jpg) | [05 · Glorieta y pozo](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/glorieta.jpg) | [06 · Piscina hacia el sur](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/piscina.jpg) |
 | --- | --- | --- |
-| [![Avenida entre olivos](../../../img/almendrales/olivar-small.webp)](../../../img/almendrales/olivar.jpg) | [![Glorieta y pozo](../../../img/almendrales/glorieta-small.webp)](../../../img/almendrales/glorieta.jpg) | [![Piscina hacia el sur](../../../img/almendrales/piscina-small.webp)](../../../img/almendrales/piscina.jpg) |
+| [![Avenida entre olivos](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/olivar-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/olivar.jpg) | [![Glorieta y pozo](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/glorieta-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/glorieta.jpg) | [![Piscina hacia el sur](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/piscina-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/piscina.jpg) |
 
 **La vida al aire libre**
 
-| [07 · Comedor del porche](../../../img/almendrales/porche.jpg) | [08 · Pista de pádel](../../../img/almendrales/padel.jpg) | [09 · Casa y jardín al anochecer](../../../img/almendrales/noche.jpg) |
+| [07 · Comedor del porche](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/porche.jpg) | [08 · Pista de pádel](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/padel.jpg) | [09 · Casa y jardín al anochecer](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/noche.jpg) |
 | --- | --- | --- |
-| [![Comedor del porche](../../../img/almendrales/porche-small.webp)](../../../img/almendrales/porche.jpg) | [![Pista de pádel](../../../img/almendrales/padel-small.webp)](../../../img/almendrales/padel.jpg) | [![Casa y jardín al anochecer](../../../img/almendrales/noche-small.webp)](../../../img/almendrales/noche.jpg) |
+| [![Comedor del porche](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/porche-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/porche.jpg) | [![Pista de pádel](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/padel-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/padel.jpg) | [![Casa y jardín al anochecer](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/noche-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/noche.jpg) |
 
 **Los interiores**
 
-| [10 · Salón](../../../img/almendrales/salon.jpg) | [11 · Cocina y comedor](../../../img/almendrales/cocina.jpg) | [12 · Dormitorio principal](../../../img/almendrales/dormitorio.jpg) |
+| [10 · Salón](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/salon.jpg) | [11 · Cocina y comedor](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/cocina.jpg) | [12 · Dormitorio principal](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/dormitorio.jpg) |
 | --- | --- | --- |
-| [![Salón](../../../img/almendrales/salon-small.webp)](../../../img/almendrales/salon.jpg) | [![Cocina y comedor](../../../img/almendrales/cocina-small.webp)](../../../img/almendrales/cocina.jpg) | [![Dormitorio principal](../../../img/almendrales/dormitorio-small.webp)](../../../img/almendrales/dormitorio.jpg) |
+| [![Salón](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/salon-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/salon.jpg) | [![Cocina y comedor](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/cocina-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/cocina.jpg) | [![Dormitorio principal](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/dormitorio-small.webp)](https://raw.githubusercontent.com/nanute-r/somar-web/adfcafa0e20c655822e6d39f8829f33993840483/img/almendrales/dormitorio.jpg) |
 
 ### Tabla de coherencia
 
