@@ -4,13 +4,13 @@ Montes de Málaga · Imágenes conceptuales
 
 ## Del portón al porche
 
-[Plano de implantación ampliable](../../../img/almendrales/implantacion.jpg) · [Casa y olivar](../../../img/almendrales/aerea.jpg) · [Vista hacia las colinas](../../../img/almendrales/horizonte.jpg)
+[Plano de implantación ampliable](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/implantacion.jpg) · [Casa y olivar](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/aerea.jpg) · [Vista hacia las colinas](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/horizonte.jpg)
 
 | Llegada | Jardín y casa |
 | --- | --- |
-| [Portón sur](../../../img/almendrales/acceso.jpg) | [Piscina y terraza](../../../img/almendrales/piscina.jpg) |
-| [Camino entre olivos](../../../img/almendrales/olivar.jpg) | [Fachada de noche](../../../img/almendrales/noche.jpg) |
-| [Glorieta del pozo](../../../img/almendrales/glorieta.jpg) | [Planta baja](../../../img/almendrales/baja.jpg) |
+| [Portón sur](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/acceso.jpg) | [Piscina y terraza](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/piscina.jpg) |
+| [Camino entre olivos](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/olivar.jpg) | [Fachada de noche](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/noche.jpg) |
+| [Glorieta del pozo](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/glorieta.jpg) | [Planta baja](https://github.com/nanute-r/somar-web/blob/9915ebcf9386c96b231dc267ef9803207a5ba630/img/almendrales/baja.jpg) |
 
 El camino público conserva su trazado y su firme de tierra. El muro de caliza cierra la antigua entrada a mitad del lindero oeste. Mide unos 1,80 m de alto y lleva una albardilla de piedra. Al interior se alternan lentiscos, cipreses, romero y buganvillas.
 

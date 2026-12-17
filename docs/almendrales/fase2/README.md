@@ -18,10 +18,10 @@ Capturas de Chromium a 390 × 844 y 1440 × 900 px. En la primera fila se muestr
 
 | Exteriores | Interiores y planos |
 | --- | --- |
-| [Vista aérea](../../../img/almendrales/aerea.jpg) · [Colinas al atardecer](../../../img/almendrales/horizonte.jpg) | [Salón](../../../img/almendrales/salon.jpg) |
-| [Llegada por el camino](../../../img/almendrales/acceso.jpg) · [Terraza y piscina](../../../img/almendrales/piscina.jpg) | [Cocina y comedor](../../../img/almendrales/cocina.jpg) |
-| [Porche al anochecer](../../../img/almendrales/porche.jpg) · [Fachada sur](../../../img/almendrales/noche.jpg) | [Dormitorio principal](../../../img/almendrales/dormitorio.jpg) |
-| [Pista de pádel](../../../img/almendrales/padel.jpg) | [Implantación](../../../img/almendrales/implantacion.jpg) |
+| [Vista aérea](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/aerea.jpg) · [Colinas al atardecer](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/horizonte.jpg) | [Salón](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/salon.jpg) |
+| [Llegada por el camino](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/acceso.jpg) · [Terraza y piscina](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/piscina.jpg) | [Cocina y comedor](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/cocina.jpg) |
+| [Porche al anochecer](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/porche.jpg) · [Fachada sur](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/noche.jpg) | [Dormitorio principal](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/dormitorio.jpg) |
+| [Pista de pádel](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/padel.jpg) | [Implantación](https://github.com/nanute-r/somar-web/blob/378f30d99dce3a87eb2b4d33dd2d9df2c0b056f1/img/almendrales/implantacion.jpg) |
 
 ## Escena y referencias
 
