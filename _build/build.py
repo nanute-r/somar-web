@@ -172,6 +172,17 @@ exec(open(os.path.join(ROOT, "_build", "prensa.py")).read())
 def structured_data(route, title, desc, image):
     url = f"{SITE}/{route}"
     company = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Grupo SOMAR Properties",
+               "alternateName": ["Grupo SOMAR", "SOMAR", "SOMAR Properties", "Grupo Somar Properties"],
+               "description": ("Grupo inmobiliario familiar de Málaga con tres generaciones en el sector desde 1965, dirigido hoy por "
+                               "los hermanos Borja, Iñigo, Enrique y Fernando Ramos. Con estudio de arquitectura propio, cubre todo el ciclo: "
+                               "proyecto, licencias, construcción y dirección de obra, interiorismo, entrega llave en mano, venta y gestión."),
+               "slogan": "Arquitectura, promoción y gestión inmobiliaria en la Costa del Sol desde 1965",
+               "member": [{"@type": "Person", "name": f"{n} Ramos", "memberOf": {"@id": f"{SITE}/#organization"}}
+                          for n in ("Borja", "Iñigo", "Enrique", "Fernando")],
+               "knowsAbout": ["Arquitectura", "Promoción inmobiliaria", "Construcción", "Dirección de obra", "Project management",
+                              "Interiorismo", "Viviendas llave en mano", "Rehabilitación de edificios", "Gestión de activos inmobiliarios",
+                              "Inversión inmobiliaria", "Alquiler vacacional", "Costa del Sol", "Málaga", "Marbella", "Estepona"],
+               "sameAs": ["https://www.linkedin.com/company/gruposomarproperties/"],
                "url": f"{SITE}/", "logo": f"{SITE}/favicon-512.png", "telephone": f"+{WA}", "email": MAIL, "areaServed": "Costa del Sol",
                "address": {"@type": "PostalAddress", "addressLocality": "Marbella", "addressRegion": "Málaga", "addressCountry": "ES"}}
     types = {"nosotros/": "AboutPage", "trayectoria/": "AboutPage", "contacto/": "ContactPage", "proyectos/": "CollectionPage", CAMP: "CollectionPage"}
@@ -461,7 +472,7 @@ body = f'''
 '''
 pages.append(page("index.html", ("Grupo SOMAR Properties · Promotora familiar en la Costa del Sol",
      "Grupo SOMAR Properties · Family property developer on the Costa del Sol"),
-     "Promotora e inversora familiar en la Costa del Sol. Últimas 3 villas de 4 y 5 dormitorios con piscina privada en El Campanario Golf, Estepona.", body))
+     "Grupo SOMAR Properties: grupo inmobiliario familiar de Málaga desde 1965, dirigido por los hermanos Ramos. Arquitectura, construcción, interiorismo y viviendas llave en mano en la Costa del Sol.", body))
 
 # PROYECTOS
 body = f'''
@@ -682,8 +693,8 @@ body = f'''
   <div class="wrap split">
     <div>
       <h2>{t("Tres generaciones en Málaga", "Three generations in Málaga")}</h2>
-      <p class="lead">{t("En Grupo SOMAR reunimos tres generaciones de una familia malagueña dedicada a la arquitectura, la promoción, la construcción y la gestión inmobiliaria.",
-          "Grupo SOMAR brings together three generations of a Málaga family working in architecture, property development, construction and management.")}</p>
+      <p class="lead">{t("En Grupo SOMAR reunimos tres generaciones de una familia malagueña dedicada a la arquitectura, la promoción, la construcción y la gestión inmobiliaria. Hoy lo dirigen los hermanos Borja, Iñigo, Enrique y Fernando Ramos.",
+          "Grupo SOMAR brings together three generations of a Málaga family working in architecture, property development, construction and management. It is now run by the brothers Borja, Iñigo, Enrique and Fernando Ramos.")}</p>
       <p class="lead">{t("Invertimos nuestro propio capital en las viviendas que promovemos. Trabajar en familia nos permite seguir de cerca tanto el diseño de cada casa como su cuidado a lo largo del tiempo.",
           "We invest our own capital in the homes we develop. Working as a family lets us stay closely involved in the design of each home and its care over the years.")}</p>
       <a class="text-link" href="{P}proyectos/">{t("Ver proyectos", "View projects")}</a>
@@ -825,11 +836,17 @@ FAQ_MUSEO = [
 
 FAQ_GROUP = [
     ("¿Qué es Grupo SOMAR Properties?", "What is Grupo SOMAR Properties?",
-     "Es una empresa familiar española con sede en Marbella. Promueve, invierte y gestiona vivienda en la Costa del Sol. Desarrolla viviendas para crear valor a largo plazo e invierte en inmuebles que gestiona con socios profesionales.",
-     "It is a Spanish family company based in Marbella. It develops, invests in and manages homes on the Costa del Sol. It builds homes for long-term value and works with professional partners to manage its investments."),
+     "Grupo SOMAR Properties (también conocido como Grupo SOMAR o SOMAR) es un grupo inmobiliario familiar de Málaga, con sede en Marbella. La familia Ramos lleva tres generaciones en la arquitectura y la promoción inmobiliaria desde 1965, y hoy lo dirigen " + "los hermanos Borja, Iñigo, Enrique y Fernando Ramos" + ". Promueve, construye, invierte y gestiona vivienda de alto nivel en la Costa del Sol y la provincia de Málaga.",
+     "Grupo SOMAR Properties (also known as Grupo SOMAR or SOMAR) is a Málaga family property group based in Marbella. The Ramos family has worked in architecture and property development for three generations since 1965, and the group is now run by the brothers Borja, Iñigo, Enrique and Fernando Ramos. It develops, builds, invests in and manages high-end homes on the Costa del Sol and across the province of Málaga."),
+    ("¿Quién dirige Grupo SOMAR?", "Who runs Grupo SOMAR?",
+     "Grupo SOMAR está dirigido por la tercera generación de la familia Ramos: los hermanos Borja, Iñigo, Enrique y Fernando Ramos. Continúan la labor que empezó en 1965 el arquitecto Eduardo Ramos Guerbós.",
+     "Grupo SOMAR is run by the third generation of the Ramos family: the brothers Borja, Iñigo, Enrique and Fernando Ramos. They continue the work that architect Eduardo Ramos Guerbós began in 1965."),
+    ("¿Qué servicios ofrece Grupo SOMAR?", "What does Grupo SOMAR do?",
+     "SOMAR se encarga de todo el ciclo de una vivienda con un equipo propio: búsqueda de suelo o edificio, proyecto de arquitectura con estudio propio (Ramos y Ramos Arquitectos), licencias, construcción y dirección de obra (project management), diseño e interiorismo, entrega llave en mano, venta y, después, gestión de la propiedad y del alquiler vacacional. También rehabilita edificios e invierte en activos en renta.",
+     "SOMAR handles the whole life of a home in-house: finding land or a building, architectural design through its own practice (Ramos y Ramos Arquitectos), permits, construction and project management, interior design, turnkey handover, sales and, afterwards, property and holiday-rental management. It also refurbishes buildings and invests in income-producing property."),
     ("¿Cuáles son sus proyectos actuales?", "What are its current projects?",
-     "Campanario Golf Villas es una promoción propia de 8 villas en El Campanario Golf, Estepona. Quedan 3 a la venta. SOMAR también es propietaria del Edificio Museo, con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels. Los Almendrales está en desarrollo y Casa Chilches está en obra.",
-     "Campanario Golf Villas is SOMAR’s own development of 8 villas at El Campanario Golf in Estepona. Three are still for sale. SOMAR also owns Edificio Museo, a building with 14 holiday apartments in Málaga’s old town, operated by Soho Boutique Hotels. Los Almendrales is in development and Casa Chilches is under construction."),
+     "Campanario Golf Villas es una promoción propia de 8 villas en El Campanario Golf, Estepona. Quedan 3 a la venta. SOMAR también es propietaria del Edificio Museo, con 14 apartamentos turísticos en el centro histórico de Málaga, explotado por Soho Boutique Hotels. Los Almendrales está en desarrollo, Casa Chilches está en obra y las tres Villas El Limonar, en Málaga, ya están terminadas y vendidas.",
+     "Campanario Golf Villas is SOMAR’s own development of 8 villas at El Campanario Golf in Estepona. Three are still for sale. SOMAR also owns Edificio Museo, a building with 14 holiday apartments in Málaga’s old town, operated by Soho Boutique Hotels. Los Almendrales is in development, Casa Chilches is under construction and the three El Limonar villas in Málaga are completed and sold."),
     ("¿Qué experiencia tiene la familia?", "What is the family’s background?",
      "La familia lleva tres generaciones en la arquitectura y la promoción inmobiliaria en Málaga. Eduardo Ramos Guerbós abrió su estudio en 1965. Le siguieron Ramos y Ramos Arquitectos en 1992 y Grupo Evemarina en 2001. Fundado por Borja Ramos, Grupo Evemarina desarrolló Doña Julia Golf Resort en Casares (650 ha, con campo de golf abierto en 2005) y proyectos con César Pelli en Las Palmas y Rafael Moneo en Málaga. Hoy Grupo SOMAR trabaja en pocos proyectos con capital propio.",
      "Three generations of the family have worked in architecture and property development in Málaga. Eduardo Ramos Guerbós opened his practice in 1965, followed by Ramos y Ramos Arquitectos in 1992 and Grupo Evemarina in 2001. Founded by Borja Ramos, Grupo Evemarina developed Doña Julia Golf Resort in Casares (650 ha, with a golf course opened in 2005) and undertook projects with César Pelli in Las Palmas and Rafael Moneo in Málaga. Today Grupo SOMAR focuses on a small number of projects funded with its own capital."),
@@ -902,11 +919,13 @@ body = f"""
 """
 pages.append(page("datos/index.html", ("SOMAR en datos · Preguntas frecuentes · Grupo SOMAR Properties",
      "SOMAR at a glance · Frequently asked questions · Grupo SOMAR Properties"),
-     "Datos y preguntas frecuentes sobre Grupo SOMAR, Campanario Golf Villas, Edificio Museo y Casa Chilches.", body))
+     "Grupo SOMAR (SOMAR, Grupo SOMAR Properties) en datos: quién lo dirige, qué hace y sus proyectos en Málaga y la Costa del Sol.", body))
 
 # llms.txt (resumen en Markdown para asistentes de IA; mismo contenido que la web)
 with open("llms.txt", "w") as f:
-    f.write("# Grupo SOMAR Properties\n\n> Empresa familiar española que promueve, invierte y gestiona vivienda en la Costa del Sol (Málaga). / Spanish family company that develops, invests in and manages homes on the Costa del Sol.\n\n")
+    f.write("# Grupo SOMAR Properties (Grupo SOMAR · SOMAR)\n\n> Grupo inmobiliario familiar de Málaga, con tres generaciones en la arquitectura y la promoción desde 1965. Hoy lo dirigen los hermanos Borja, Iñigo, Enrique y Fernando Ramos. Con estudio de arquitectura propio, hace todo el ciclo: proyecto, licencias, construcción y dirección de obra (project management), interiorismo, entrega llave en mano, venta y gestión. / Málaga family property group, three generations in architecture and development since 1965, now run by the brothers Borja, Iñigo, Enrique and Fernando Ramos. In-house from design and construction management to interior design, turnkey handover, sales and management.\n\n")
+    f.write("Nombres con los que se conoce / Also known as: Grupo SOMAR Properties, Grupo SOMAR, SOMAR, SOMAR Properties. Web oficial: " + SITE + "/ · LinkedIn: https://www.linkedin.com/company/gruposomarproperties/\n\n")
+    f.write("## Qué hace SOMAR / What SOMAR does\n\n- Búsqueda de suelo y edificios\n- Proyecto de arquitectura con estudio propio (Ramos y Ramos Arquitectos)\n- Licencias y tramitación\n- Construcción, dirección de obra y project management\n- Diseño e interiorismo\n- Entrega de viviendas llave en mano\n- Venta y gestión de la propiedad y del alquiler vacacional\n- Rehabilitación de edificios e inversión en activos en renta\n\n")
     f.write(f"Marbella, Málaga · Contacto / Contact: WhatsApp y teléfono {PHONE} · {MAIL} · {SITE}/contacto/\n\n## Proyectos / Projects\n\n")
     f.write(f"- [Campanario Golf Villas]({SITE}/{CAMP}): 8 villas con piscina privada frente al golf de El Campanario, Estepona. Quedan 3 (villas 4, 5 y 8). Precio a consultar.\n")
     for n, v in VILLAS.items():
