@@ -1,6 +1,8 @@
 # Buscadores y asistentes de IA: bienvenidos. / Search engines and AI assistants: welcome.
 User-agent: *
 Allow: /
+Disallow: /docs/
+Disallow: /_build/
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -12,5 +14,7 @@ User-agent: PerplexityBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /docs/
+Disallow: /_build/
 
 Sitemap: https://www.gruposomarproperties.com/sitemap.xml
